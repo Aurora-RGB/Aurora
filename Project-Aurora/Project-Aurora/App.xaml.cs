@@ -103,10 +103,15 @@ public partial class App
                     Global.isDebug = true;
                     break;
                 case "-restart":
-                    var pid = int.Parse(e.Args[++i]);
+                    if (i + 1 >= e.Args.Length ||
+                        !int.TryParse(e.Args[i + 1], CultureInfo.InvariantCulture, out var pid) ||
+                        pid <= 0 || pid == Environment.ProcessId)
+                        break;
+
+                    i++;
                     try
                     {
-                        var previousAuroraProcess = Process.GetProcessById(pid);
+                        using var previousAuroraProcess = Process.GetProcessById(pid);
                         if (previousAuroraProcess.HasExited)
                         {
                             break;
@@ -120,8 +125,14 @@ public partial class App
                     IsSilent = true;
                     break;
                 case "-delay":
-                    if (i + 1 >= e.Args.Length || !int.TryParse(e.Args[i++], CultureInfo.InvariantCulture, out var delayTime))
-                        delayTime = 5000;
+                    var delayTime = 5000;
+                    if (i + 1 < e.Args.Length &&
+                        int.TryParse(e.Args[i + 1], CultureInfo.InvariantCulture, out var requestedDelay) &&
+                        requestedDelay >= 0)
+                    {
+                        delayTime = requestedDelay;
+                        i++;
+                    }
                     Thread.Sleep(delayTime);
                     break;
             }
