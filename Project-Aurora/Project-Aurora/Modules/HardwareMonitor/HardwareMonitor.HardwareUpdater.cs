@@ -17,7 +17,8 @@ public partial class HardwareMonitor
         protected IHardware? hw;
         protected bool inUse;
 
-        private Stopwatch _lastUsage = Stopwatch.StartNew();
+        private readonly object _usageLock = new();
+        private readonly Stopwatch _lastUsage = new();
         protected readonly Timer _useTimer; // Check if hw is used
         protected readonly Timer _updateTimer; // Update sensor value
         protected readonly Dictionary<Identifier, Queue<float>> _queues;
@@ -31,16 +32,18 @@ public partial class HardwareMonitor
             _useTimer = new Timer(5000);
             _useTimer.Elapsed += (a, b) =>
             {
-                if (_lastUsage.Elapsed.Seconds <= 5) return;
-                inUse = false;
-                _useTimer.Stop();
+                lock (_usageLock)
+                {
+                    if (_lastUsage.Elapsed.TotalSeconds < 5) return;
+                    System.Threading.Volatile.Write(ref inUse, false);
+                    _useTimer.Stop();
+                }
             };
-            _useTimer.Start();
 
             _updateTimer = new Timer(Global.Configuration.HardwareMonitorUpdateRate);
             _updateTimer.Elapsed += (a, b) =>
             {
-                if (inUse)
+                if (System.Threading.Volatile.Read(ref inUse))
                 {
                     try
                     {
@@ -50,7 +53,6 @@ public partial class HardwareMonitor
                     {
                         Global.logger.Error(ex, "[HardwareMonitor] Exception during hardware update for {HwName} of type {HwHardwareType}",
                             hw?.Name, hw?.HardwareType);
-                        _useTimer.Stop();
                     }
                 }
 
@@ -65,12 +67,15 @@ public partial class HardwareMonitor
             if (sensor is null)
                 return -1;
 
-            if (!inUse)
+            lock (_usageLock)
             {
-                _useTimer.Start();
+                _lastUsage.Restart();
+                if (!inUse)
+                {
+                    System.Threading.Volatile.Write(ref inUse, true);
+                    _useTimer.Start();
+                }
             }
-            inUse = true;
-            _lastUsage.Reset();
 
             var value = sensor.Value ?? 0;
 
