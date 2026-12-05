@@ -214,22 +214,22 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
 
         if (profile == null || string.IsNullOrWhiteSpace(profile.ProfileFilepath)) return;
         var profileIndex = Profiles.IndexOf(profile);
+        if (profileIndex < 0) return;
 
-        if (Profiles.Contains(profile))
-            Profiles.Remove(profile);
-
-        if (profile.Equals(Profile))
-            SwitchToProfile(Profiles[Math.Min(profileIndex, Profiles.Count - 1)]);
-
-        if (!File.Exists(profile.ProfileFilepath)) return;
         try
         {
-            File.Delete(profile.ProfileFilepath);
+            // Invalidate pending saves before switching away from the deleted profile.
+            profile.DeleteProfileFile();
         }
         catch (Exception exc)
         {
             Global.logger.Error(exc, "Could not delete profile with path \"{ProfileFilepath}\"", profile.ProfileFilepath);
+            return;
         }
+
+        Profiles.RemoveAt(profileIndex);
+        if (profile.Equals(Profile))
+            SwitchToProfile(Profiles[Math.Min(profileIndex, Profiles.Count - 1)]);
     }
 
     private string GetValidFilename(string filename)

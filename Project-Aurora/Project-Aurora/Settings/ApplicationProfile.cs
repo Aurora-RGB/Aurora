@@ -43,14 +43,21 @@ public abstract class ApplicationProfile : INotifyPropertyChanged, IDisposable
     public ObservableCollection<Layer> OverlayLayers { get; set; }
 
     private string? _savePath;
-    private Debouncer _saveDebouncer;
+    private readonly Debouncer _saveDebouncer;
+    private readonly object _saveLock = new();
+    private bool _deleted;
 
 
     protected ApplicationProfile()
     {
         _saveDebouncer = new Debouncer(() =>
         {
-            SaveProfile().Wait();
+            lock (_saveLock)
+            {
+                // A queued save may run after the profile has been deleted.
+                if (!_deleted)
+                    SaveProfile().GetAwaiter().GetResult();
+            }
         }, 850);
         
         Reset();
@@ -77,8 +84,23 @@ public abstract class ApplicationProfile : INotifyPropertyChanged, IDisposable
 
     public void SaveProfile(string path)
     {
-        _savePath = path;
+        lock (_saveLock)
+        {
+            if (_deleted)
+                return;
+            _savePath = path;
+        }
         _saveDebouncer.Debounce();
+    }
+
+    internal void DeleteProfileFile()
+    {
+        lock (_saveLock)
+        {
+            // Wait for any in-progress save, then prevent all subsequent saves.
+            File.Delete(ProfileFilepath);
+            _deleted = true;
+        }
     }
 
     private async Task SaveProfile()
