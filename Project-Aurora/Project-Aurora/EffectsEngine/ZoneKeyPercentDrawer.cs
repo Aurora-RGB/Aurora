@@ -273,17 +273,21 @@ public sealed class ZoneKeyPercentDrawer(EffectLayer effectLayer) : IDisposable
 
                 break;
             case PercentEffectType.Highest_Key:
-            {
-                effectLayer.Set(keys, in backgroundColor);
-                var highestKey = Math.Clamp((int)progress, 0, keys.Count - 1);
-                effectLayer.Set(keys[highestKey], in foregroundColor);
-                break;
-            }
             case PercentEffectType.Highest_Key_Blend:
             {
-                var highestKey = Math.Clamp((int)progress, 0, keys.Count - 1);
-                var blendColor = ColorUtils.BlendColors(in backgroundColor, in foregroundColor, progress);
-                effectLayer.Set(keys[highestKey], in blendColor);
+                if (keys.Count == 0)
+                    break;
+
+                var inactiveColor = Color.Transparent;
+                effectLayer.Set(keys, in inactiveColor);
+                if (double.IsNaN(progressTotal))
+                    break;
+
+                var highestKey = Math.Clamp((int)Math.Ceiling(progress) - 1, 0, keys.Count - 1);
+                var color = percentEffectType == PercentEffectType.Highest_Key
+                    ? foregroundColor
+                    : ColorUtils.BlendColors(in backgroundColor, in foregroundColor, progressTotal);
+                effectLayer.Set(keys[highestKey], in color);
                 break;
             }
         }
