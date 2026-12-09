@@ -108,34 +108,18 @@ public sealed class InputEvents : IInputEvents
     {
         var pressedKeys = new List<Keys>(_pressedKeySequence);
         pressedKeys.Reverse();
-        PressedKeys = [];
-        foreach (var pressedKey in pressedKeys)
-        {
-            KeyUp?.Invoke(this, new KeyboardKeyEventArgs(pressedKey, false, pressedKeys));
-        }
-        ClearHeldModifierKeys();
-        _pressedKeySequence.Clear();
-    }
 
-    private void ClearHeldModifierKeys()
-    {
+        // Publish the cleared state before notifying listeners, just as for normal key releases.
+        _pressedKeySequence.Clear();
+        PressedKeys = [];
         Windows = false;
         Control = false;
         Alt = false;
         Shift = false;
 
-        Keys[] modifierKeys =
-        [
-            Keys.LWin, Keys.RWin, Keys.LControlKey, Keys.RControlKey,
-            Keys.LShiftKey, Keys.RShiftKey, Keys.LMenu, Keys.RMenu
-        ];
-        foreach (var modifierKey in modifierKeys)
+        foreach (var pressedKey in pressedKeys)
         {
-            var removed = _pressedKeySequence.Remove(modifierKey);
-            if (removed)
-            {
-                KeyUp?.Invoke(this, new KeyboardKeyEventArgs(modifierKey, false, []));
-            }
+            KeyUp?.Invoke(this, new KeyboardKeyEventArgs(pressedKey, false, PressedKeys));
         }
     }
 

@@ -167,20 +167,12 @@ public class ShortcutAssistantLayerHandler() : LayerHandler<ShortcutAssistantLay
 
     private void OnKeyDown(object? sender, KeyboardKeyEventArgs e)
     {
-        var shouldActivate = ShouldActivate(e.PressedKeys);
-        if (shouldActivate)
-        {
-            _heldKeys = e.PressedKeys;
-        }
+        _heldKeys = ShouldActivate(e.PressedKeys) ? e.PressedKeys : null;
     }
 
     private void OnKeyUp(object? sender, KeyboardKeyEventArgs e)
     {
-        var shouldActivate = ShouldActivate(e.PressedKeys);
-        if (!shouldActivate)
-        {
-            _heldKeys = null;
-        }
+        _heldKeys = ShouldActivate(e.PressedKeys) ? e.PressedKeys : null;
     }
 
     private bool ShouldActivate(IEnumerable<Keys> heldKeys)
