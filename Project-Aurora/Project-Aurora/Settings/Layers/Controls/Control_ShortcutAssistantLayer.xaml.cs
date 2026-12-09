@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -122,10 +123,87 @@ public partial class ControlShortcutAssistantLayer
         buttonRemoveKeybind.Click += ButtonRemoveKeybind_Click;
 
 
+        var buttonEditKeybind = new Button
+        {
+            Content = "Edit",
+            ToolTip = "Enter key names directly, including Windows-reserved shortcuts",
+            VerticalAlignment = VerticalAlignment.Center,
+            Tag = keybindEditor
+        };
+        DockPanel.SetDock(buttonEditKeybind, Dock.Right);
+        buttonEditKeybind.Click += ButtonEditKeybind_Click;
+
         dp.Children.Add(buttonRemoveKeybind);
+        dp.Children.Add(buttonEditKeybind);
         dp.Children.Add(keybindEditor);
 
         stackPanelShortcuts.Children.Add(dp);
+    }
+
+    private void ButtonEditKeybind_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: Control_Keybind editor }) return;
+        var input = new System.Windows.Controls.TextBox
+        {
+            Text = editor.ContextKeybind?.ToArray().Length > 0 ? editor.ContextKeybind.ToString() : "",
+            Margin = new Thickness(0, 8, 0, 8)
+        };
+        var error = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        var apply = new Button { Content = "Apply", IsDefault = true, MinWidth = 70, Margin = new Thickness(0, 8, 8, 0) };
+        var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 70, Margin = new Thickness(0, 8, 0, 0) };
+        var buttons = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+        buttons.Children.Add(apply);
+        buttons.Children.Add(cancel);
+        var panel = new StackPanel { Margin = new Thickness(16) };
+        panel.Children.Add(new TextBlock
+        {
+            Text = "Enter key names in order, separated by +. Example: LControlKey + LMenu + Tab",
+            TextWrapping = TextWrapping.Wrap
+        });
+        panel.Children.Add(input);
+        panel.Children.Add(error);
+        panel.Children.Add(buttons);
+        var dialog = new Window
+        {
+            Title = "Edit shortcut",
+            Width = 400,
+            SizeToContent = SizeToContent.Height,
+            ResizeMode = ResizeMode.NoResize,
+            ShowInTaskbar = false,
+            Owner = Window.GetWindow(this),
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = panel
+        };
+        apply.Click += (_, _) =>
+        {
+            if (!TryParseShortcut(input.Text, out var keys))
+            {
+                error.Text = "Use distinct, valid key names (for example LControlKey, LMenu, Tab).";
+                return;
+            }
+            editor.ContextKeybind = new Keybind(keys);
+            dialog.DialogResult = true;
+        };
+        dialog.Loaded += (_, _) => { input.Focus(); input.SelectAll(); };
+        dialog.ShowDialog();
+    }
+
+    private static bool TryParseShortcut(string text, out Keys[] keys)
+    {
+        var parsed = new List<Keys>();
+        foreach (var part in text.Split('+', StringSplitOptions.TrimEntries))
+        {
+            if (!Enum.GetNames<Keys>().Contains(part, StringComparer.OrdinalIgnoreCase) ||
+                !Enum.TryParse<Keys>(part, true, out var key) ||
+                (int)key is <= 0 or >= 255 || parsed.Contains(key))
+            {
+                keys = [];
+                return false;
+            }
+            parsed.Add(key);
+        }
+        keys = parsed.ToArray();
+        return keys.Length > 0;
     }
 
     private void AddStackPanelButton()
