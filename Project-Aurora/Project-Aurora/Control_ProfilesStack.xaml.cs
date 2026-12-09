@@ -87,6 +87,8 @@ public partial class Control_ProfilesStack
         var profileLoadTasks = Global.Configuration.ProfileOrder
             .Where(profileName => lightingStateManager.ApplicationManager.Events.ContainsKey(profileName))
             .Select(profileName => lightingStateManager.ApplicationManager.Events[profileName])
+            // Profiles are initialized asynchronously; EventAdded refreshes the stack when they are ready.
+            .Where(application => application.Initialized && application.Profile != null)
             .OrderBy(item => item.Settings is { Hidden: false } ? 0 : 1)
             .Select(application => InsertApplicationImage(focusedKey, application, focusedSetTaskCompletion, cancellationToken))
             .Select(x => x.Task);
