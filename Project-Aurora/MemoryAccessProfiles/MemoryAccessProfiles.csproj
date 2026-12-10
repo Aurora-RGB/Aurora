@@ -28,4 +28,8 @@
                           ReferenceOutputAssembly="false"/>
     </ItemGroup>
 
+    <ItemGroup>
+      <PackageReference Include="RGB.NET.Core" />
+    </ItemGroup>
+
 </Project>
