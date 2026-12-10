@@ -84,6 +84,7 @@ public sealed class AuroraApp : IDisposable
 
         //Load config
         Global.Configuration = await ConfigManager.Load();
+        var startSilently = _isSilent || Global.Configuration.StartSilently;
         Global.SensitiveData = await ConfigManager.LoadSensitiveData();
 
         WindowListener.Initialize();
@@ -96,7 +97,7 @@ public sealed class AuroraApp : IDisposable
         ControlInterface.AuroraApp = this;
         await ControlInterface.Initialize();
         _trayIcon.DisplayWindow += TrayIcon_OnDisplayWindow;
-        if (!_isSilent)
+        if (!startSilently)
         {
             Application.Current.MainWindow = CreateWindow();
         }
@@ -104,7 +105,7 @@ public sealed class AuroraApp : IDisposable
         Global.logger.Information("Waiting for modules...");
         await Task.WhenAll(initModules);
         Global.logger.Information("Modules initiated");
-        if (!_isSilent)
+        if (!startSilently)
         {
             DisplayWindow();
         }
