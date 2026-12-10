@@ -46,7 +46,8 @@
                         <LineBreak/>
                         <LineBreak/>
                         <Run Text="The source code for this project is available on "/>
-                        <Hyperlink x:Name="LnkRepository" NavigateUri="https://github.com/Aurora-RGB/Aurora/" RequestNavigate="Hyperlink_RequestNavigate"><Run Text="Github"/></Hyperlink>
+                        <Hyperlink x:Name="LnkRepository" NavigateUri="https://github.com/Aurora-RGB/Aurora/" RequestNavigate="Hyperlink_RequestNavigate"><Run Text="Github"/></Hyperlink><Run Text=". Visit the "/>
+                        <Hyperlink NavigateUri="https://www.project-aurora.com/" RequestNavigate="Hyperlink_RequestNavigate"><Run Text="official website"/></Hyperlink><Run Text="."/>
                         <LineBreak/>
                         <LineBreak/>
                         <Run Text="Game logos and other images are owned by their respective owners."/>
