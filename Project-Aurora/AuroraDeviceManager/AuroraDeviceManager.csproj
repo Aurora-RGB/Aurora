@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFramework">
 
     <PropertyGroup>
-        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+        <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
         <RuntimeIdentifier>win-x64</RuntimeIdentifier>
         <OutputType>WinExe</OutputType>
         <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
@@ -99,40 +99,39 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="CS-Script" Version="4.6.2"/>
-        <PackageReference Include="hidlibrary" Version="3.3.40"/>
-        <PackageReference Include="JetBrains.Annotations" Version="2025.2.4" PrivateAssets="All" />
-        <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="4.3.0" PrivateAssets="All"/>
-        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.3.0" PrivateAssets="All"/>
-        <PackageReference Include="Microsoft.Win32.SystemEvents" Version="10.0.3" />
-        <PackageReference Include="Nito.AsyncEx.Coordination" Version="5.1.2" />
+        <PackageReference Include="CS-Script" VersionOverride="4.6.2"/>
+        <PackageReference Include="hidlibrary"/>
+        <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
+        <PackageReference Include="Microsoft.CodeAnalysis.Common" PrivateAssets="All"/>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="All"/>
+        <PackageReference Include="Microsoft.Win32.SystemEvents" />
+        <PackageReference Include="Nito.AsyncEx.Coordination" />
         <!--
         wait published 3.1.2 with fixed DevicesUpdated event
-        <PackageReference Include="OpenRGB.NET" Version="3.1.1"/>
+        <PackageReference Include="OpenRGB.NET"/>
         -->
         <!--
         Waiting for #338 and #339 on rgb.net
-        <PackageReference Include="RGB.NET.Core" Version="2.0.0-prerelease.83" />
-        <PackageReference Include="RGB.NET.Devices.OpenRGB" Version="2.0.0-prerelease.83" />
+        <PackageReference Include="RGB.NET.Core" VersionOverride="2.0.0-prerelease.83" />
+        <PackageReference Include="RGB.NET.Devices.OpenRGB" />
         -->
-        <PackageReference Include="RGB.NET.Devices.Asus" Version="3.2.0" />
-        <PackageReference Include="RGB.NET.Devices.CorsairLegacy" Version="3.2.0" />
-        <PackageReference Include="RGB.NET.Devices.CoolerMaster" Version="3.2.0" />
-        <PackageReference Include="RGB.NET.Devices.Logitech" Version="3.2.0" />
-        <PackageReference Include="RGB.NET.Devices.Msi" Version="3.2.0" />
-        <PackageReference Include="RGB.NET.Devices.Razer" Version="3.2.0" />
-        <PackageReference Include="RGB.NET.Devices.SteelSeries" Version="3.2.0" />
-        <PackageReference Include="RGB.NET.Devices.Wooting" Version="3.2.0" />
-        <PackageReference Include="Serilog.Exceptions" Version="8.4.0" />
-        <PackageReference Include="System.Drawing.Primitives" Version="4.3.0"/>
-        <PackageReference Include="System.Management" Version="10.0.3" />
-        <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.3" />
-        <PackageReference Include="Vulcan.NET" Version="2.2.0"/>
+        <PackageReference Include="RGB.NET.Devices.Asus" />
+        <PackageReference Include="RGB.NET.Devices.CorsairLegacy" />
+        <PackageReference Include="RGB.NET.Devices.CoolerMaster" />
+        <PackageReference Include="RGB.NET.Devices.Logitech" />
+        <PackageReference Include="RGB.NET.Devices.Msi" />
+        <PackageReference Include="RGB.NET.Devices.Razer" />
+        <PackageReference Include="RGB.NET.Devices.SteelSeries" />
+        <PackageReference Include="RGB.NET.Devices.Wooting" />
+        <PackageReference Include="Serilog.Exceptions" />
+        <PackageReference Include="System.Management" />
+        <PackageReference Include="System.ServiceProcess.ServiceController" />
+        <PackageReference Include="Vulcan.NET"/>
 
-        <PackageReference Include="Serilog.Aggregating.Filter" Version="1.1.0"/>
-        <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
-        <PackageReference Include="Serilog.Sinks.Debug" Version="3.0.0" />
-        <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+        <PackageReference Include="Serilog.Aggregating.Filter"/>
+        <PackageReference Include="Serilog.Sinks.Console" />
+        <PackageReference Include="Serilog.Sinks.Debug" />
+        <PackageReference Include="Serilog.Sinks.File" />
     </ItemGroup>
 
     <ItemGroup>

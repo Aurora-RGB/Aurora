@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFramework">
 
     <PropertyGroup>
-        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+        <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
         <RuntimeIdentifier>win-x64</RuntimeIdentifier>
         <Platforms>x64</Platforms>
         <OutputType>Exe</OutputType>
@@ -39,6 +39,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="CS-Script" Version="4.9.7" />
+        <PackageReference Include="CS-Script" />
     </ItemGroup>
 </Project>

@@ -1,6 +1,5 @@
 ﻿using System.Drawing;
 using Common;
-using SkiaSharp;
 
 namespace AuroraRgb.BrushAdapters;
 
@@ -27,12 +26,6 @@ public sealed class SingleColorBrush(SimpleColor color) : IAuroraBrush
         }
         
         return _brush;
-    }
-
-    public void SetPaint(SKPaint paint)
-    {
-        paint.Reset();
-        paint.Color = new SKColor((uint)Color.ToArgb());
     }
 
     public void Dispose()

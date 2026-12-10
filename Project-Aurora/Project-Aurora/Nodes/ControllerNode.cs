@@ -10,7 +10,7 @@ public class Controllers : Node
     public ControllerNode Controller4 { get; } = new(3);
 }
 
-public class ControllerNode(int userIndex) : Node
+public class ControllerNode(uint userIndex) : Node
 {
     private State _state;
     private BatteryInformation _battery;

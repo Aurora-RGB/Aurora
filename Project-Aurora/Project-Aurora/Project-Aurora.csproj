@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFramework">
 
     <PropertyGroup>
-        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+        <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
         <RuntimeIdentifier>win-x64</RuntimeIdentifier>
         <Platforms>x64</Platforms>
         <OutputType>WinExe</OutputType>
@@ -59,62 +59,58 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="ByteSize" Version="2.1.2" />
-        <PackageReference Include="Colore" Version="6.0.0" />
-        <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-        <PackageReference Include="Debounce.Core" Version="1.0.0" />
-        <PackageReference Include="Doner.Wrap" Version="0.1.1" />
-        <PackageReference Include="Dubya.WindowsMediaController" Version="2.5.0" />
-        <PackageReference Include="EasyAF.NewtonsoftJson.Compatibility" Version="4.0.0" />
-        <PackageReference Include="Extended.Wpf.Toolkit" Version="4.5.1" />
-        <PackageReference Include="FastMember" Version="1.5.0" />
-        <PackageReference Include="FluentWPF" Version="0.10.2" />
-        <PackageReference Include="Fody" Version="6.9.3">
+        <PackageReference Include="ByteSize" />
+        <PackageReference Include="Colore" />
+        <PackageReference Include="CommunityToolkit.Mvvm" />
+        <PackageReference Include="Debounce.Core" />
+        <PackageReference Include="Doner.Wrap" />
+        <PackageReference Include="Dubya.WindowsMediaController" />
+        <PackageReference Include="EasyAF.NewtonsoftJson.Compatibility" />
+        <PackageReference Include="Extended.Wpf.Toolkit" />
+        <PackageReference Include="FastMember" />
+        <PackageReference Include="FluentWPF" />
+        <PackageReference Include="Fody">
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="iCUE-ReverseEngineeredServer" Version="0.3.0" />
-        <PackageReference Include="JetBrains.Annotations" Version="2024.3.0" />
-        <PackageReference Include="JsonSubTypes" Version="2.0.1" />
-        <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.7-pre642" />
-        <PackageReference Include="LibUsbDotNet" Version="2.2.75" />
-        <PackageReference Include="MdXaml" Version="1.27.0" />
-        <PackageReference Include="Microsoft.AspNetCore.Hosting" Version="2.3.9" />
-        <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.9" />
-        <PackageReference Include="Microsoft.AspNetCore.Server.Kestrel" Version="2.3.9" />
-        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
-        <PackageReference Include="Microsoft.Experimental.Collections" Version="1.0.6-e190117-3" />
-        <PackageReference Include="NAudio.Core" Version="2.3.0" />
-        <PackageReference Include="NAudio.Wasapi" Version="22.0.0" />
-        <PackageReference Include="NAudio.WinMM" Version="2.3.0" />
-        <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-        <PackageReference Include="Nito.AsyncEx.Coordination" Version="5.1.2" />
-        <PackageReference Include="obs-websocket-dotnet" Version="5.0.1" />
-        <PackageReference Include="Octokit" Version="7.1.0" />
-        <PackageReference Include="PropertyChanged.Fody" Version="4.1.0" />
-        <PackageReference Include="RawInput.Sharp" Version="0.1.3" />
-        <PackageReference Include="RGB.NET.Devices.CorsairLegacy" Version="2.0.4-prerelease.14" />
-        <PackageReference Include="RGB.NET.Devices.Logitech" Version="2.0.4-prerelease.14" />
-        <PackageReference Include="SemanticVersioning" Version="2.0.2" />
-        <PackageReference Include="Serilog.Aggregating.Filter" Version="1.1.0" />
-        <PackageReference Include="Serilog.Exceptions" Version="8.4.0" />
-        <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
-        <PackageReference Include="Serilog.Sinks.Debug" Version="3.0.0" />
-        <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
-        <PackageReference Include="SharpDX.Direct3D11" Version="4.2.0" />
-        <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.1.0" />
-        <PackageReference Include="SharpZipLib" Version="1.4.2" />
-        <PackageReference Include="SkiaSharp" Version="3.119.0" />
-        <PackageReference Include="System.Drawing.Common" Version="10.0.3" />
-        <PackageReference Include="System.Management" Version="10.0.3" />
-        <PackageReference Include="System.Net.NameResolution" Version="4.3.0" />
-        <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.3" />
-        <PackageReference Include="System.Threading.AccessControl" Version="10.0.3" />
-        <PackageReference Include="TaskScheduler" Version="2.10.1" />
-        <PackageReference Include="VdfConverter" Version="1.0.3" />
-        <PackageReference Include="Vortice.XInput" Version="3.5.0" />
-        <PackageReference Include="WPFToolkits" Version="3.5.50211.1" />
-        <PackageReference Include="CoordinateSharp" Version="2.20.1.1" />
+        <PackageReference Include="iCUE-ReverseEngineeredServer" />
+        <PackageReference Include="JetBrains.Annotations" />
+        <PackageReference Include="JsonSubTypes" />
+        <PackageReference Include="LibreHardwareMonitorLib" />
+        <PackageReference Include="LibUsbDotNet" />
+        <PackageReference Include="MdXaml" />
+        <PackageReference Include="Microsoft.AspNetCore.Hosting" />
+        <PackageReference Include="Microsoft.AspNetCore.Http" />
+        <PackageReference Include="Microsoft.AspNetCore.Server.Kestrel" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="4.14.0" />
+        <PackageReference Include="Microsoft.Experimental.Collections" />
+        <PackageReference Include="NAudio.Core" />
+        <PackageReference Include="NAudio.Wasapi" />
+        <PackageReference Include="NAudio.WinMM" />
+        <PackageReference Include="Newtonsoft.Json" />
+        <PackageReference Include="Nito.AsyncEx.Coordination" />
+        <PackageReference Include="obs-websocket-dotnet" />
+        <PackageReference Include="Octokit" />
+        <PackageReference Include="PropertyChanged.Fody" />
+        <PackageReference Include="RawInput.Sharp" />
+        <PackageReference Include="RGB.NET.Devices.CorsairLegacy" VersionOverride="3.2.0" />
+        <PackageReference Include="RGB.NET.Devices.Logitech" VersionOverride="3.2.0" />
+        <PackageReference Include="SemanticVersioning" />
+        <PackageReference Include="Serilog.Aggregating.Filter" />
+        <PackageReference Include="Serilog.Exceptions" />
+        <PackageReference Include="Serilog.Sinks.Console" />
+        <PackageReference Include="Serilog.Sinks.Debug" />
+        <PackageReference Include="Serilog.Sinks.File" />
+        <PackageReference Include="SharpDX.Direct3D11" />
+        <PackageReference Include="Hardcodet.NotifyIcon.Wpf" />
+        <PackageReference Include="SharpZipLib" />
+        <PackageReference Include="System.Management" />
+        <PackageReference Include="System.ServiceProcess.ServiceController" />
+        <PackageReference Include="TaskScheduler" />
+        <PackageReference Include="VdfConverter" />
+        <PackageReference Include="Vortice.XInput" />
+        <PackageReference Include="WPFToolkits" />
+        <PackageReference Include="CoordinateSharp" />
 
         <Reference Include="RGB.NET.Core, Version=3.0.1.2">
             <HintPath>.\RGB.NET.Core.dll</HintPath>
