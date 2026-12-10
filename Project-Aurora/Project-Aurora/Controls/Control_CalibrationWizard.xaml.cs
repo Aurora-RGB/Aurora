@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Windows;
 using AuroraRgb.Devices;
+using AuroraRgb.Utils;
 using Common;
 using Common.Devices;
 using Common.Devices.RGBNet;
@@ -12,7 +13,7 @@ using Common.Utils;
 
 namespace AuroraRgb.Controls;
 
-public partial class Control_CalibrationWizard
+public partial class Control_CalibrationWizard : IDisposable
 {
     // Stage 1 (brightness) samples each channel at these mid levels; 0 and full are anchored.
     private static readonly byte[] CurveLevels = [85, 170];
@@ -67,6 +68,8 @@ public partial class Control_CalibrationWizard
     private SimpleColor _referenceColor;
     private SimpleColor _targetColor;
 
+    private readonly TransparencyComponent _transparencyComponent;
+
     public Control_CalibrationWizard(DeviceManager deviceManager, DeviceConfig deviceConfig, IReadOnlyList<RemappableDevice> devices)
     {
         _deviceManager = deviceManager;
@@ -76,6 +79,8 @@ public partial class Control_CalibrationWizard
         _worker = new SingleConcurrentThread("Calibration Wizard", WorkerOnDoWork, ExceptionCallback);
 
         InitializeComponent();
+
+        _transparencyComponent = new TransparencyComponent(this, null);
 
         foreach (var device in _devices)
         {
@@ -375,5 +380,11 @@ public partial class Control_CalibrationWizard
     private static void ExceptionCallback(object? sender, SingleThreadExceptionEventArgs eventArgs)
     {
         Global.logger.Error(eventArgs.Exception, "Control_CalibrationWizard._worker");
+    }
+
+
+    public void Dispose()
+    {
+        _transparencyComponent.Dispose();
     }
 }
