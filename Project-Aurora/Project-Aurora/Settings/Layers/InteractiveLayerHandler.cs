@@ -217,7 +217,7 @@ public sealed class InteractiveLayerHandler : LayerHandler<InteractiveLayerHandl
 
     private void DeviceKeyDown(DeviceKeys deviceKey)
     {
-        if (Time.GetMillisecondsSinceEpoch() - _previousTime > 1000L)
+        if (Time.GetMillisecondsSinceEpoch() - System.Threading.Volatile.Read(ref _currentTime) > 1000L)
             return; //This event wasn't used for at least 1 second
 
         var currentTime = Time.GetMillisecondsSinceEpoch();
@@ -344,7 +344,7 @@ public sealed class InteractiveLayerHandler : LayerHandler<InteractiveLayerHandl
     public override EffectLayer Render(IGameState gamestate)
     {
         _previousTime = _currentTime;
-        _currentTime = Time.GetMillisecondsSinceEpoch();
+        System.Threading.Volatile.Write(ref _currentTime, Time.GetMillisecondsSinceEpoch());
         foreach (var lengthPresses in _timeOfLastPress.Where(_keysToRemove))
         {
             _timeOfLastPress.TryRemove(lengthPresses.Key, out _);
