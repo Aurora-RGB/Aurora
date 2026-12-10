@@ -1,4 +1,4 @@
-﻿using AuroraDeviceManager.Utils;
+﻿using System.ServiceProcess;
 using Common.Devices;
 using RGB.NET.Core;
 using RGB.NET.Devices.Razer;
@@ -15,10 +15,17 @@ public class RazerRgbNetDevice : RgbNetDevice
     {
         await base.ConfigureProvider(cancellationToken);
         
-        var isRazerServiceRunning = ProcessUtils.IsProcessRunning("rzsdkservice");
-        if (!isRazerServiceRunning)
+        try
         {
-            throw new DeviceProviderException(new ApplicationException("Razer Chroma SDK Service is not running!"), false);
+            using var service = new ServiceController("Razer Chroma SDK Service");
+            if (service.Status != ServiceControllerStatus.Running)
+            {
+                throw new DeviceProviderException(new ApplicationException("Razer Chroma SDK Service is not running!"), false);
+            }
+        }
+        catch (InvalidOperationException e)
+        {
+            throw new DeviceProviderException(e, false);
         }
 
         var loadDevices = RazerEndpointType.None;
