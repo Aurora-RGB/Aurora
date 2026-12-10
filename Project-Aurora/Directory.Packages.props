@@ -1,0 +1,77 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="ByteSize" Version="2.1.2" />
+    <PackageVersion Include="Colore" Version="6.0.0" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="CoordinateSharp" Version="2.20.1.1" />
+    <PackageVersion Include="CS-Script" Version="4.9.7" />
+    <PackageVersion Include="Debounce.Core" Version="1.0.0" />
+    <PackageVersion Include="Doner.Wrap" Version="0.1.1" />
+    <PackageVersion Include="Dubya.WindowsMediaController" Version="2.5.0" />
+    <PackageVersion Include="EasyAF.NewtonsoftJson.Compatibility" Version="5.0.0" />
+    <PackageVersion Include="Extended.Wpf.Toolkit" Version="5.1.2" />
+    <PackageVersion Include="FastMember" Version="1.5.0" />
+    <PackageVersion Include="FluentWPF" Version="0.10.2" />
+    <PackageVersion Include="Fody" Version="6.9.3" />
+    <PackageVersion Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
+    <PackageVersion Include="hidlibrary" Version="3.3.40" />
+    <PackageVersion Include="iCUE-ReverseEngineeredServer" Version="0.3.0" />
+    <PackageVersion Include="IronPython" Version="3.4.2" />
+    <PackageVersion Include="JetBrains.Annotations" Version="2026.2.0" />
+    <PackageVersion Include="JsonSubTypes" Version="2.2.0" />
+    <PackageVersion Include="LibreHardwareMonitorLib" Version="0.9.7-pre642" />
+    <PackageVersion Include="LibUsbDotNet" Version="2.2.75" />
+    <PackageVersion Include="MdXaml" Version="1.27.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Hosting" Version="2.3.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.Http" Version="2.3.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.Server.Kestrel" Version="2.3.15" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="4.3.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.3.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.3.0" />
+    <PackageVersion Include="Microsoft.Experimental.Collections" Version="1.0.6-e190117-3" />
+    <PackageVersion Include="Microsoft.PowerShell.SDK" Version="7.7.1" />
+    <PackageVersion Include="Microsoft.Win32.SystemEvents" Version="11.0.1" />
+    <PackageVersion Include="NAudio.Core" Version="2.3.0" />
+    <PackageVersion Include="NAudio.Wasapi" Version="22.0.0" />
+    <PackageVersion Include="NAudio.WinMM" Version="2.3.0" />
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageVersion Include="Nito.AsyncEx.Coordination" Version="5.1.2" />
+    <PackageVersion Include="obs-websocket-dotnet" Version="5.7.0" />
+    <PackageVersion Include="Octokit" Version="14.0.0" />
+    <PackageVersion Include="OpenRGB.NET" Version="3.1.1" />
+    <PackageVersion Include="PropertyChanged.Fody" Version="4.1.0" />
+    <PackageVersion Include="Raiqub.Generators.EnumUtilities" Version="1.13.4" />
+    <PackageVersion Include="RawInput.Sharp" Version="0.2.0" />
+    <PackageVersion Include="RGB.NET.Core" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.Asus" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.CoolerMaster" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.CorsairLegacy" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.Logitech" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.Msi" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.OpenRGB" Version="2.0.0-prerelease.83" />
+    <PackageVersion Include="RGB.NET.Devices.Razer" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.SteelSeries" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.Wooting" Version="3.2.0" />
+    <PackageVersion Include="SemanticVersioning" Version="3.0.0" />
+    <PackageVersion Include="Serilog" Version="4.4.2" />
+    <PackageVersion Include="Serilog.Aggregating.Filter" Version="1.1.0" />
+    <PackageVersion Include="Serilog.Exceptions" Version="8.4.0" />
+    <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
+    <PackageVersion Include="Serilog.Sinks.Debug" Version="3.0.1" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
+    <PackageVersion Include="SharpDX.Direct3D11" Version="4.2.0" />
+    <PackageVersion Include="SharpZipLib" Version="1.4.2" />
+    <PackageVersion Include="SmartThreadPool.dll" Version="2.3.0" />
+    <PackageVersion Include="System.Management" Version="11.0.1" />
+    <PackageVersion Include="System.ServiceProcess.ServiceController" Version="11.0.1" />
+    <PackageVersion Include="TaskScheduler" Version="2.12.2" />
+    <PackageVersion Include="VdfConverter" Version="1.0.3" />
+    <PackageVersion Include="Vortice.XInput" Version="3.8.3" />
+    <PackageVersion Include="Vulcan.NET" Version="2.2.0" />
+    <PackageVersion Include="WPFToolkits" Version="3.5.50211.1" />
+  </ItemGroup>
+</Project>
