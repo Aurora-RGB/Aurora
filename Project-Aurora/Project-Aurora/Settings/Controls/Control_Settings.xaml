@@ -55,6 +55,8 @@
                         <LineBreak/>
                         <Run Text="Some icons are used with the free license from "/><Hyperlink NavigateUri="https://icons8.com" RequestNavigate="Hyperlink_RequestNavigate"><Run Text="Icons8"/></Hyperlink>
                         <LineBreak/>
+                        <Run Text="Digital signature provided by "/><Hyperlink NavigateUri="https://signpath.io/">SignPath</Hyperlink>
+                        <LineBreak/>
                         <LineBreak/>
                         <Hyperlink NavigateUri="https://discord.gg/YAuBmg9" RequestNavigate="Hyperlink_RequestNavigate"><Run Text="Aurora's Discord Server"/></Hyperlink>
                         <LineBreak/>
