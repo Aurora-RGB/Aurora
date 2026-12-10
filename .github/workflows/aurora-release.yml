@@ -51,13 +51,69 @@ jobs:
           APPVEYOR_BUILD_VERSION: v${{steps.buildnumber.outputs.build_number}}
           OWNER: ${{ steps.split.outputs._0 }}
           REPOSITORY: ${{ steps.split.outputs._1 }}
+
+      - name: Create SignPath artifact
+        shell: pwsh
+        run: |
+          $publish = "Build\Release\win10-x64\"
+          $staging = "signpathstage"
+          
+          Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Path $staging | Out-Null
+          New-Item -ItemType Directory -Path "$staging/AuroraDeviceManager" | Out-Null
+          
+          # Root files
+          @(
+            "Aurora-Updater.dll"
+            "Aurora-Updater.exe"
+            "Aurora.dll"
+            "Aurora.exe"
+            "AuroraCommon.dll"
+            "AuroraRgb.dll"
+            "AuroraRgb.exe"
+            "ColorBox.dll"
+            "PluginCompiler.dll"
+            "PluginCompiler.exe"
+          ) | ForEach-Object {
+            Copy-Item "$publish/$_" "$staging/" -Force
+          }
+          
+          # AuroraDeviceManager files
+          @(
+            "AuroraCommon.dll"
+            "AuroraDeviceManager.dll"
+            "AuroraDeviceManager.exe"
+          ) | ForEach-Object {
+            Copy-Item "$publish/AuroraDeviceManager/$_" "$staging/AuroraDeviceManager/" -Force
+          }
+
+        # required for the artifact to be available on the GitHub server
+      - name: upload unsigned artifact
+        id: upload-unsigned-artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: signpathstage
+          name: 'SignPath-stage'
+
+      - name: Sign build
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '${{ vars.SIGNPATH_ORG_ID }}'
+          project-slug: '${{ vars.SIGNPATH_PROJ_SLUG }}'
+          signing-policy-slug: '${{ vars.SIGNPATH_POLICY_SLUG }}'
+          github-artifact-id: '${{ steps.upload-unsigned-artifact.outputs.artifact-id }}'
+          wait-for-completion: true
+          output-artifact-directory: './SignPath'
       
-      # Decode the base 64 encoded pfx and save the Signing_Certificate
-      #- name: Decode the pfx
-      #  run: |
-      #    $pfx_cert_byte = [System.Convert]::FromBase64String("${{ secrets.Base64_Encoded_Pfx }}")
-      #   $certificatePath = Join-Path -Path $env:Wap_Project_Directory -ChildPath GitHubActionsWorkflow.pfx
-      #   [IO.File]::WriteAllBytes("$certificatePath", $pfx_cert_byte)
+      # Copy signed artifact from SignPath output to Build\Release\win10-x64\
+      - name: Copy signed artifact
+        shell: pwsh
+        run: |
+          $destination = "Build\Release\win10-x64"
+          $source = "SignPath"
+          
+          Copy-Item "$source\*" $destination -Recurse -Force
       
       # Create the app package by building and packaging the Windows Application Packaging project
       - name: Building the installer
@@ -65,6 +121,29 @@ jobs:
         with:
           path: Installer\installer.iss
           options: /DEXTERNAL_VERSION=${{steps.buildnumber.outputs.build_number}}
+
+        # required for the artifact to be available on the GitHub server
+      - name: Upload unsigned installer
+        id: upload-unsigned-installer-artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: Aurora-setup-v${{steps.buildnumber.outputs.build_number}}.exe
+          name: Aurora-setup-v${{steps.buildnumber.outputs.build_number}}.exe
+          archive: false
+
+      # Sign installer
+      - name: Sign build
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '${{ vars.SIGNPATH_ORG_ID }}'
+          project-slug: '${{ vars.SIGNPATH_PROJ_SLUG }}'
+          signing-policy-slug: '${{ vars.SIGNPATH_POLICY_SLUG }}'
+          github-artifact-id: '${{ steps.upload-unsigned-installer-artifact.outputs.artifact-id }}'
+          artifact-configuration-slug: 'installer_sign'
+          wait-for-completion: true
+          skip-decompress: true
+          output-artifact-directory: './'
 
       - name: Archive Build
         shell: pwsh
