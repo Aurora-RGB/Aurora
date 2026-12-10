@@ -222,7 +222,7 @@ public sealed class EqualizerLayerHandler : LayerHandler<EqualizerLayerHandlerPr
         var deviceProxyValue = sender as AudioDeviceProxy;
         if (deviceProxyValue?.Device == null || deviceProxyValue.WaveIn == null)
             return;
-        _freq = deviceProxyValue.Device.AudioClient.MixFormat.SampleRate;
+        _freq = deviceProxyValue.WaveIn.WaveFormat.SampleRate;
         _frequencyCalculatorClassic.Channels = deviceProxyValue.WaveIn.WaveFormat.Channels;
     }
 
