@@ -749,9 +749,28 @@ public static class ProfileImporter
             };
             var inProf = (ApplicationProfile)JsonConvert.DeserializeObject(json, app.Profile.GetType(), jsonSerializerSettings)!;
 
+            // Imported shortcuts can activate a profile even while it is not selected.
+            // Require explicit consent before enabling them; default to importing only the lighting.
+            var triggerKeybind = new Keybind();
+            if (Environment.UserInteractive && inProf.TriggerKeybind is { } importedKeybind &&
+                importedKeybind.ToArray() is { Length: > 0 } keys)
+            {
+                var conflict = app.Profiles.Any(profile =>
+                    profile.TriggerKeybind?.ToArray().SequenceEqual(keys) == true);
+                var message = $"This profile includes the profile-switching shortcut {importedKeybind}. "
+                              + "It can activate the profile while another profile is selected.";
+                if (conflict)
+                    message += "\n\nThis shortcut is already assigned in this application. It will cycle matching profiles.";
+
+                message += "\n\nEnable this shortcut? You can also assign it later in the profile settings.";
+                if (MessageBox.Show(message, "Import profile shortcut", MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                    triggerKeybind = importedKeybind.Clone();
+            }
+
             // Create a new profile on the current application (so that profiles can be imported from different applications)
             var newProf = app.AddNewProfile(inProf.ProfileName);
-            newProf.TriggerKeybind = inProf.TriggerKeybind.Clone();
+            newProf.TriggerKeybind = triggerKeybind;
 
             // Copy any valid layers from the read profile to the new one
             void ImportLayers(ObservableCollection<Layer> source, ICollection<Layer> target)
