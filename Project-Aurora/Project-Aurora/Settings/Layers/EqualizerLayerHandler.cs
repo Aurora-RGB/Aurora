@@ -16,7 +16,6 @@ using Common;
 using Common.Utils;
 using NAudio.CoreAudioApi;
 using NAudio.Dsp;
-using NAudio.Wave;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.Settings.Layers;
@@ -219,11 +218,9 @@ public sealed class EqualizerLayerHandler : LayerHandler<EqualizerLayerHandlerPr
 
     private void DeviceChanged(object? sender, EventArgs e)
     {
-        var deviceProxyValue = sender as AudioDeviceProxy;
-        if (deviceProxyValue?.Device == null || deviceProxyValue.WaveIn == null)
-            return;
-        _freq = deviceProxyValue.WaveIn.WaveFormat.SampleRate;
-        _frequencyCalculatorClassic.Channels = deviceProxyValue.WaveIn.WaveFormat.Channels;
+        if (sender is not AudioDeviceProxy { WaveIn.WaveFormat: { } format }) return;
+        _freq = format.SampleRate;
+        _frequencyCalculatorClassic.Channels = format.Channels;
     }
 
     private readonly List<float> _fluxArray = [];
@@ -253,16 +250,12 @@ public sealed class EqualizerLayerHandler : LayerHandler<EqualizerLayerHandlerPr
                 DeviceFlow.Input => DataFlow.Capture,
                 DeviceFlow.Output => DataFlow.Render,
             };
-            var deviceProxy = new AudioDeviceProxy(deviceProxyFlow);
+            var deviceProxy = new AudioDeviceProxy(Properties.DeviceId, deviceProxyFlow);
             deviceProxy.DeviceChanged += DeviceChanged;
+            DeviceChanged(deviceProxy, EventArgs.Empty);
             deviceProxy.WaveInDataAvailable += OnDataAvailable;
-            deviceProxy.DeviceId = Properties.DeviceId;
             return deviceProxy;
         });
-        _deviceProxy.ValueCreated += (_, _) =>
-        {
-            DeviceChanged(this, EventArgs.Empty);
-        };
         _deviceProxy.ValueDisposed += (_, e) =>
         {
             var deviceProxy = e.Value;
@@ -429,9 +422,10 @@ public sealed class EqualizerLayerHandler : LayerHandler<EqualizerLayerHandlerPr
         return EffectLayer;
     }
 
-    private void OnDataAvailable(object? sender, WaveInEventArgs e)
+    private void OnDataAvailable(ReadOnlySpan<byte> e, AudioClientBufferFlags flags,
+        long devicePosition, long qpcPosition)
     {
-        _frequencyCalculatorClassic.OnDataAvailable(e);
+        _frequencyCalculatorClassic.OnDataAvailable((flags & AudioClientBufferFlags.Silent) == 0 ? e : []);
     }
 
     private int FreqToBin(float freq, int length)

@@ -1,12 +1,10 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using NAudio.CoreAudioApi;
-using NAudio.CoreAudioApi.Interfaces;
 using NAudio.Wave;
 
 namespace AuroraRgb.Modules.AudioCapture;
@@ -16,11 +14,10 @@ namespace AuroraRgb.Modules.AudioCapture;
 /// Will handle the creation of devices if required. If another AudioDevice is using that device, they will share the same reference.
 /// Can be hot-swapped to a different device, moving all events to the newly selected device.
 /// </summary>
-public sealed class AudioDeviceProxy : IDisposable, IMMNotificationClient
+public sealed class AudioDeviceProxy : IDisposable
 {
-    // capacity 1, so calling threads will block if thread is busy
-    // but not block if it is already available
-    private static readonly BlockingCollection<Action> ThreadTasks = new(1);
+    // Windows audio notifications must be able to queue work without blocking.
+    private static readonly BlockingCollection<Action> ThreadTasks = new();
 
     private static readonly CancellationTokenSource ThreadCancelSource = new();
     private static readonly Thread NAudioThread = new(() =>
@@ -58,12 +55,13 @@ public sealed class AudioDeviceProxy : IDisposable, IMMNotificationClient
 
     private static List<AudioDeviceProxy> Instances { get; } = [];
     private static readonly MMDeviceEnumerator DeviceEnumerator = new();
+    private MMDeviceNotificationClient? _notifications;
 
     public event EventHandler<EventArgs>? DeviceChanged;
 
     // Stores event handlers added to the proxy, so they can easily be added and removed from the MMDevice when it changes without
     // needing to rely on the consumer manually removing and re-adding the events.
-    private EventHandler<WaveInEventArgs>? _waveInDataAvailable;
+    private CaptureDataAvailableHandler? _waveInDataAvailable;
 
     // ID of currently selected device.
     private string? _deviceId;
@@ -80,7 +78,12 @@ public sealed class AudioDeviceProxy : IDisposable, IMMNotificationClient
         ThreadTasks.Add(() =>
         {
             // device DCOM objects need to be accessed from the same thread
-            DeviceEnumerator.RegisterEndpointNotificationCallback(this);
+            _notifications = DeviceEnumerator.CreateNotificationClient(useSynchronizationContext: false);
+            _notifications.DeviceAdded += (_, e) => RunOnNaudioThread(() => OnDeviceAdded(e.DeviceId));
+            _notifications.DeviceRemoved += (_, e) => RunOnNaudioThread(() => OnDeviceRemoved(e.DeviceId));
+            _notifications.DeviceStateChanged += (_, e) => RunOnNaudioThread(() => OnDeviceStateChanged(e.DeviceId, e.NewState));
+            _notifications.DefaultDeviceChanged += (_, e) =>
+                RunOnNaudioThread(() => OnDefaultDeviceChanged(e.Flow, e.Role, e.DeviceId));
         });
         Flow = flow;
         DeviceId = deviceId ?? AudioDevices.DefaultDeviceId;
@@ -90,31 +93,36 @@ public sealed class AudioDeviceProxy : IDisposable, IMMNotificationClient
 
     /// <summary>Indicates recorded data is available on the selected device.</summary>
     /// <remarks>This event is automatically reassigned to the new device when it is swapped.</remarks>
-    public event EventHandler<WaveInEventArgs> WaveInDataAvailable
+    public event CaptureDataAvailableHandler WaveInDataAvailable
     {
         add
         {
-            _waveInDataAvailable += value; // Update stored event listeners
-            if (WaveIn == null) return;
-            WaveIn.StartRecording();
-            WaveIn.DataAvailable += value; // If the device is valid, pass the event handler on
+            RunOnNaudioThread(() =>
+            {
+                if (_disposed) return;
+                var startRecording = _waveInDataAvailable == null;
+                _waveInDataAvailable += value;
+                if (WaveIn is not { } recorder) return;
+                recorder.DataAvailable += value;
+                if (startRecording)
+                    recorder.StartRecording();
+            });
         }
         remove
         {
-            _waveInDataAvailable -= value; // Update stored event listeners
-            if (_waveInDataAvailable == null)
+            RunOnNaudioThread(() =>
             {
-                WaveIn?.StopRecording();
-            }
-            if (WaveIn != null)
-            {
-                WaveIn.DataAvailable -= value; // If the device is valid, pass the event handler on
-            }
+                _waveInDataAvailable -= value;
+                if (WaveIn is not { } recorder) return;
+                recorder.DataAvailable -= value;
+                if (_waveInDataAvailable == null)
+                    recorder.StopRecording();
+            });
         }
     }
 
     public MMDevice? Device { get; private set; }
-    public WasapiCapture? WaveIn { get; private set; }
+    public WasapiRecorder? WaveIn { get; private set; }
     public string? DeviceName { get; private set; }
 
     public bool IsMuted { get; private set; }
@@ -171,7 +179,6 @@ public sealed class AudioDeviceProxy : IDisposable, IMMNotificationClient
             return;
         }
 
-        // below line will block when NAudioThread is already busy
         ThreadTasks.Add(action);
     }
 
@@ -183,29 +190,16 @@ public sealed class AudioDeviceProxy : IDisposable, IMMNotificationClient
             DisposeCurrentDeviceOnThread();
             if (_disposed) return;
 
-            // Get a new device with this ID and flow direction
-            var mmDevice = _deviceId == AudioDevices.DefaultDeviceId
-                ? GetDefaultAudioEndpoint() // Get default if no ID is provided
-                : DeviceEnumerator.EnumerateAudioEndPoints(Flow, DeviceState.Active)
-                    .FirstOrDefault(d => d.ID == DeviceId); // Otherwise, get the one with this ID
-
-            if (mmDevice == null) return;
-
-            SetDevice(mmDevice.ID);
+            if (_deviceId == AudioDevices.DefaultDeviceId)
+            {
+                if (DeviceEnumerator.TryGetDefaultAudioEndpoint(Flow, Role.Multimedia, out var device))
+                    OpenDeviceOnThread(device);
+            }
+            else if (_deviceId is { } deviceId)
+            {
+                SetDeviceOnThread(deviceId);
+            }
         });
-    }
-
-    private MMDevice? GetDefaultAudioEndpoint()
-    {
-        try
-        {
-            return DeviceEnumerator.HasDefaultAudioEndpoint(Flow, Role.Multimedia) ? DeviceEnumerator.GetDefaultAudioEndpoint(Flow, Role.Multimedia) : null;
-        }
-        catch (Exception e)
-        {
-            Global.logger.Error(e, "Default audio device could not be found");
-            return null;
-        }
     }
 
     private void SetDevice(string deviceId)
@@ -215,52 +209,64 @@ public sealed class AudioDeviceProxy : IDisposable, IMMNotificationClient
 
     private void SetDeviceOnThread(string deviceId)
     {
-        var mmDevice = DeviceEnumerator.GetDevice(deviceId);
-        if (mmDevice is not { State: DeviceState.Active })
+        if (_disposed) return;
+        try
         {
-            RunOnNaudioThread(DisposeCurrentDeviceOnThread);
+            OpenDeviceOnThread(DeviceEnumerator.GetDevice(deviceId));
+        }
+        catch (Exception e) when (e.HResult == unchecked((int)0x80070490)) // Endpoint no longer exists.
+        {
+            DisposeCurrentDeviceOnThread();
+        }
+    }
+
+    private void OpenDeviceOnThread(MMDevice mmDevice)
+    {
+        if (mmDevice.State != DeviceState.Active || mmDevice.DataFlow != Flow)
+        {
+            mmDevice.Dispose();
             return;
         }
 
-        var fallbackWaveIn = WaveIn;
-        var fallbackDevice = Device;
+        if (Device != null)
+            DisposeCurrentDeviceOnThread();
+
+        Device = mmDevice;
         try
         {
             // Get a WaveIn from the device and start it, adding any events as required
-            WaveIn = Flow == DataFlow.Render ? new WasapiLoopbackCapture(mmDevice) : new WasapiCapture(mmDevice);
+            WaveFormat mixFormat;
+            using (var audioClient = mmDevice.CreateAudioClient())
+                mixFormat = audioClient.MixFormat;
+            var builder = new WasapiRecorderBuilder().WithDevice(mmDevice);
+            var isFloat = mixFormat.Encoding == WaveFormatEncoding.IeeeFloat ||
+                mixFormat is WaveFormatExtensible extensible && extensible.SubFormat == AudioMediaSubtypes.MEDIASUBTYPE_IEEE_FLOAT;
+            if (!isFloat)
+            {
+                builder.WithFormat(WaveFormat.CreateIeeeFloatWaveFormat(mixFormat.SampleRate, mixFormat.Channels));
+            }
+            if (Flow == DataFlow.Render)
+                builder.WithLoopbackCapture();
+            WaveIn = builder.Build();
             if (_waveInDataAvailable != null)
             {
                 WaveIn.DataAvailable += _waveInDataAvailable;
             }
             WaveIn.RecordingStopped += WaveInOnRecordingStopped;
 
-            Device = mmDevice;
             DeviceName = Device.FriendlyName;
-            if (_waveInDataAvailable != null)
-            {
-                WaveIn.StartRecording();
-            }
-            fallbackWaveIn?.Dispose();
-            fallbackWaveIn = null;
-            fallbackDevice?.Dispose();
-            fallbackDevice = null;
 
             IsMuted = Device.AudioEndpointVolume.Mute;
             Volume = Device.AudioEndpointVolume.MasterVolumeLevelScalar;
             Device.AudioEndpointVolume.OnVolumeNotification += AudioEndpointVolumeOnOnVolumeNotification;
 
             DeviceChanged?.Invoke(this, EventArgs.Empty);
+            if (_waveInDataAvailable != null)
+                WaveIn.StartRecording();
         }
         catch (Exception e)
         {
-            if (e.Message.Equals("0x88890004"))
-            {
-                return;
-            }
-            WaveIn = fallbackWaveIn;
-            Device = fallbackDevice;
-            DeviceName = Device?.FriendlyName ?? "";
-            DeviceChanged?.Invoke(this, EventArgs.Empty);
+            DisposeCurrentDeviceOnThread();
             Global.logger.Error(e, "Error while switching sound device");
         }
     }
@@ -279,15 +285,19 @@ public sealed class AudioDeviceProxy : IDisposable, IMMNotificationClient
             return;
         }
 
-        if (audioException.Message.Equals("0x88890004") && Device?.State == DeviceState.Active)
+        RunOnNaudioThread(() =>
         {
-            SetDevice(Device.ID);
-        }
-        else if (Device != null)
-        {
-            Global.logger.Error(audioException, "Audio proxy error");
-            RunOnNaudioThread(DisposeCurrentDeviceOnThread);
-        }
+            if (_disposed || !ReferenceEquals(sender, WaveIn) || Device == null) return;
+            if (audioException.HResult == unchecked((int)0x88890004) && Device.State == DeviceState.Active)
+            {
+                SetDeviceOnThread(Device.ID);
+            }
+            else
+            {
+                Global.logger.Error(audioException, "Audio proxy error");
+                DisposeCurrentDeviceOnThread();
+            }
+        });
     }
 
     private void DisposeCurrentDeviceOnThread()
@@ -397,7 +407,7 @@ public sealed class AudioDeviceProxy : IDisposable, IMMNotificationClient
 
     private void DisposeOnThread()
     {
-        DeviceEnumerator.UnregisterEndpointNotificationCallback(this);
+        _notifications?.Dispose();
     }
 
     #endregion

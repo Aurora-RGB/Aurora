@@ -1,6 +1,6 @@
 ﻿using System;
+using System.Runtime.InteropServices;
 using NAudio.Dsp;
-using NAudio.Wave;
 
 namespace AuroraRgb.Settings.Layers.AudioVisualizer;
 
@@ -24,17 +24,17 @@ public sealed class AudioFrequencyRangeCalculatorClassic : IAudioFrequencyRangeC
         _sampleAggregator.FftCalculated += FftCalculated;
     }
 
-    public void OnDataAvailable(WaveInEventArgs e)
+    public void OnDataAvailable(ReadOnlySpan<byte> e)
     {
-        var waveBuffer = new WaveBuffer(e.Buffer) { ByteBufferCount = e.BytesRecorded };
-        var bufferCount = waveBuffer.FloatBufferCount;
+        var buffer = MemoryMarshal.Cast<byte, float>(e);
+        var channels = Channels;
+        var bufferCount = buffer.Length - buffer.Length % channels;
         var fftIndexRatio = (double)_fftLength / bufferCount;
-        var buffer = waveBuffer.FloatBuffer;
         PeakValue = 1;
 
-        for (var freqPlusChannel = 0; freqPlusChannel < bufferCount; freqPlusChannel += Channels)
+        for (var freqPlusChannel = 0; freqPlusChannel < bufferCount; freqPlusChannel += channels)
         {
-            var nextFreq = freqPlusChannel + Channels;
+            var nextFreq = freqPlusChannel + channels;
 
             var max = buffer[freqPlusChannel];
             for (var i = freqPlusChannel + 1; i < nextFreq; i++)
@@ -47,7 +47,6 @@ public sealed class AudioFrequencyRangeCalculatorClassic : IAudioFrequencyRangeC
             PeakValue = Math.Max(PeakValue, max);
         }
 
-        waveBuffer.Clear();
         _sampleAggregator.Complete();
     }
 

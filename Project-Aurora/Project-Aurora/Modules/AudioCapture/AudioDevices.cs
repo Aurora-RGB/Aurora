@@ -6,17 +6,21 @@ using NAudio.CoreAudioApi;
 
 namespace AuroraRgb.Modules.AudioCapture;
 
-public sealed class AudioDevices : IDisposable, NAudio.CoreAudioApi.Interfaces.IMMNotificationClient
+public sealed class AudioDevices : IDisposable
 {
     public const string DefaultDeviceId = ""; // special ID to indicate the default device
 
     private readonly MMDeviceEnumerator _deviceEnumerator = new();
+    private readonly MMDeviceNotificationClient _notifications;
 
     #region Init
 
     public AudioDevices()
     {
-        _deviceEnumerator.RegisterEndpointNotificationCallback(this);
+        _notifications = _deviceEnumerator.CreateNotificationClient();
+        _notifications.DeviceAdded += (_, e) => OnDeviceAdded(e.DeviceId);
+        _notifications.DeviceRemoved += (_, e) => OnDeviceRemoved(e.DeviceId);
+        _notifications.DeviceStateChanged += (_, e) => OnDeviceStateChanged(e.DeviceId, e.NewState);
         RefreshDeviceLists();
     }
 
@@ -161,7 +165,7 @@ public sealed class AudioDevices : IDisposable, NAudio.CoreAudioApi.Interfaces.I
     public void Dispose()
     {
         if (_disposed) return;
-        _deviceEnumerator.UnregisterEndpointNotificationCallback(this);
+        _notifications.Dispose();
         _deviceEnumerator.Dispose();
         _disposed = true;
     }
