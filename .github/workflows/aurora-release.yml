@@ -9,9 +9,11 @@ env:
 
 jobs:
   build:
-
-    runs-on: windows-latest  # For a list of available runner types, refer to
-    # https://help.github.com/en/actions/reference/workflow-syntax-for-github-actions#jobsjob_idruns-on
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    outputs:
+      build_number: ${{ steps.buildnumber.outputs.build_number }}
 
     env:
       Solution_Name: Project-Aurora/Project-Aurora.sln
@@ -24,17 +26,17 @@ jobs:
           split-by: '/'
 
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
           submodules: true
-        
+
         # Install the .NET Core workload
       - name: Install .NET Core
-        uses: actions/setup-dotnet@v2
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 11.0.x
-        
+
         # Restore the application to populate the obj folder with RuntimeIdentifiers
       - name: Restore the application
         run: dotnet restore $env:Solution_Name
@@ -52,16 +54,43 @@ jobs:
           OWNER: ${{ steps.split.outputs._0 }}
           REPOSITORY: ${{ steps.split.outputs._1 }}
 
+      - name: Upload build output
+        uses: actions/upload-artifact@v7
+        with:
+          name: aurora-build
+          path: Build/Release/win10-x64
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+
+  sign:
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      actions: read
+      contents: read
+    env:
+      BUILD_NUMBER: ${{ needs.build.outputs.build_number }}
+
+    steps:
+      - name: Checkout installer sources
+        uses: actions/checkout@v6
+
+      - name: Download build output
+        uses: actions/download-artifact@v8
+        with:
+          name: aurora-build
+          path: Build/Release/win10-x64
+
       - name: Create SignPath artifact
         shell: pwsh
         run: |
           $publish = "Build\Release\win10-x64\"
           $staging = "signpathstage"
-          
-          Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
+
           New-Item -ItemType Directory -Path $staging | Out-Null
           New-Item -ItemType Directory -Path "$staging/AuroraDeviceManager" | Out-Null
-          
+
           # Root files
           @(
             "Aurora-Updater.dll"
@@ -77,7 +106,7 @@ jobs:
           ) | ForEach-Object {
             Copy-Item "$publish/$_" "$staging/" -Force
           }
-          
+
           # AuroraDeviceManager files
           @(
             "AuroraCommon.dll"
@@ -87,15 +116,16 @@ jobs:
             Copy-Item "$publish/AuroraDeviceManager/$_" "$staging/AuroraDeviceManager/" -Force
           }
 
-        # required for the artifact to be available on the GitHub server
-      - name: upload unsigned artifact
+      - name: Upload unsigned binaries
         id: upload-unsigned-artifact
         uses: actions/upload-artifact@v7
         with:
           path: signpathstage
-          name: 'SignPath-stage'
+          name: SignPath-stage
+          if-no-files-found: error
+          overwrite: true
 
-      - name: Sign build
+      - name: Sign binaries
         uses: signpath/github-action-submit-signing-request@v2
         with:
           api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
@@ -105,34 +135,37 @@ jobs:
           github-artifact-id: '${{ steps.upload-unsigned-artifact.outputs.artifact-id }}'
           wait-for-completion: true
           output-artifact-directory: './SignPath'
-      
-      # Copy signed artifact from SignPath output to Build\Release\win10-x64\
+
       - name: Copy signed artifact
         shell: pwsh
         run: |
           $destination = "Build\Release\win10-x64"
           $source = "SignPath"
-          
+
           Copy-Item "$source\*" $destination -Recurse -Force
-      
-      # Create the app package by building and packaging the Windows Application Packaging project
-      - name: Building the installer
+
+      - name: Build installer
         uses: Minionguyjpro/Inno-Setup-Action@v1.2.7
         with:
           path: Installer\installer.iss
-          options: /DEXTERNAL_VERSION=${{steps.buildnumber.outputs.build_number}}
+          options: /DEXTERNAL_VERSION=${{ env.BUILD_NUMBER }}
 
-        # required for the artifact to be available on the GitHub server
       - name: Upload unsigned installer
         id: upload-unsigned-installer-artifact
         uses: actions/upload-artifact@v7
         with:
-          path: Aurora-setup-v${{steps.buildnumber.outputs.build_number}}.exe
-          name: Aurora-setup-v${{steps.buildnumber.outputs.build_number}}.exe
+          path: Aurora-setup-v${{ env.BUILD_NUMBER }}.exe
           archive: false
+          if-no-files-found: error
+          overwrite: true
 
-      # Sign installer
-      - name: Sign build
+      - name: Archive signed build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path release-assets | Out-Null
+          Compress-Archive .\Build\Release\win10-x64\* "release-assets/Aurora-v$env:BUILD_NUMBER.zip"
+
+      - name: Sign installer
         uses: signpath/github-action-submit-signing-request@v2
         with:
           api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
@@ -143,20 +176,68 @@ jobs:
           artifact-configuration-slug: 'installer_sign'
           wait-for-completion: true
           skip-decompress: true
-          output-artifact-directory: './'
+          output-artifact-directory: './release-assets'
 
-      - name: Archive Build
+      - name: Verify signed installer output
         shell: pwsh
+        run: Get-Item -LiteralPath "release-assets/Aurora-setup-v$env:BUILD_NUMBER.exe" | Out-Null
+
+      - name: Upload signed release assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: aurora-release-assets
+          path: release-assets
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  publish:
+    needs: [build, sign]
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: v${{ needs.build.outputs.build_number }}
+
+    steps:
+      - name: Download signed release assets
+        uses: actions/download-artifact@v8
+        with:
+          name: aurora-release-assets
+          path: release-assets
+
+      - name: Generate release body
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          Compress-Archive .\Build\Release\win10-x64\* Aurora-v${{steps.buildnumber.outputs.build_number}}.zip
+          $request = @{
+            tag_name = $env:RELEASE_TAG
+            target_commitish = $env:GITHUB_SHA
+          } | ConvertTo-Json -Compress
+          $notes = Invoke-RestMethod `
+            -Uri "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/releases/generate-notes" `
+            -Method Post `
+            -Headers @{ Accept = 'application/vnd.github+json'; Authorization = "Bearer $env:GH_TOKEN" } `
+            -ContentType 'application/json' `
+            -Body $request
+
+          $releaseBody = @(
+            'Digital signature provided by [SignPath](https://signpath.io/).'
+            $notes.body.TrimEnd()
+            '["Aurora", "DeviceManager"]'
+          ) -join "`n`n"
+          Set-Content -LiteralPath "$env:RUNNER_TEMP/aurora-release-body.md" -Value $releaseBody -Encoding utf8 -NoNewline
 
       - name: Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           draft: true
+          body_path: ${{ runner.temp }}/aurora-release-body.md
+          target_commitish: ${{ github.sha }}
           files: |
-            Aurora-setup-v${{steps.buildnumber.outputs.build_number}}.exe
-            Aurora-v${{steps.buildnumber.outputs.build_number}}.zip
-          tag_name: v${{steps.buildnumber.outputs.build_number}}
-          allow_override: true
+            release-assets/Aurora-setup-${{ env.RELEASE_TAG }}.exe
+            release-assets/Aurora-${{ env.RELEASE_TAG }}.zip
+          fail_on_unmatched_files: true
+          tag_name: ${{ env.RELEASE_TAG }}

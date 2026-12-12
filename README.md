@@ -37,6 +37,24 @@ You can find the list of **Supported Devices** [here](https://www.project-aurora
 
 [Most recent release (potentially unstable)](https://github.com/Aurora-RGB/Aurora/releases)
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+The [Windows release workflow](.github/workflows/aurora-release.yml) builds Aurora from this repository's `master` branch and submits Aurora's own executables and libraries, along with the Windows installer, to SignPath. To verify a signed installer, right-click the `.exe` in Windows and open **Properties → Digital Signatures**. The signer is **SignPath Foundation**.
+
+### Team roles
+
+- **Committers and reviewers** are Aurora maintainers with write access to this repository. A maintainer reviews outside contributions before they are merged. [Aurora-RGB organization members](https://github.com/orgs/Aurora-RGB/people)
+- **Signing approvers:**
+Aytac Kayadelen is the only approver currently.
+
+### Privacy
+
+- Aurora contacts GitHub to check for releases and download updates, online settings, and device layouts. [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+- When no location is stored, or when you reset the location in settings, Aurora requests approximate coordinates from IP-API using your public IP address. Aurora stores the returned coordinates in the encrypted `Sensitive.json` file under `%APPDATA%\Aurora`. [IP-API privacy policy](https://ip-api.com/docs/legal#privacy-policy) · [Aurora user data documentation](https://project-aurora.com/Docs/basic-topics/user-data/)
+- If you install Razer Chroma components through Aurora, it downloads them from Razer. [Razer privacy policy](https://www.razer.com/legal/customer-privacy-policy)
+
 ## Discord Server
 
 Having issues? Want to discuss changes or talk about possible features? Want to be involved in the development and design process of Aurora? Join our [Discord server](https://discord.gg/YAuBmg9) and get involved!
