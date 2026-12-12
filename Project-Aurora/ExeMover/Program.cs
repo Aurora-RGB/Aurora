@@ -2,6 +2,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Management.Automation;
+using ExeMover;
 
 const int csidlCommonStartmenu = 0x16; // All Users\Start Menu
 const int csidlStartmenu = 0xb;
@@ -31,40 +32,7 @@ if (currentPath == null)
     return;
 }
 
-const string script = """
-                      param (
-                          [Parameter(Mandatory = $true)]
-                          [string]$TargetPath,
-                      
-                          [Parameter(Mandatory = $true)]
-                          [string[]]$LnkFiles
-                      )
-                      
-                      Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Unrestricted
-
-                      foreach ($lnkFile in $LnkFiles) {
-                          # Create a Shell object
-                          $shell = New-Object -ComObject WScript.Shell
-                      
-                          # Check if the file exists
-                          if (Test-Path $lnkFile) {
-                              # Get the shortcut object
-                              $shortcut = $shell.CreateShortcut($lnkFile)
-                      
-                              # Change the target path
-                              $shortcut.TargetPath = $TargetPath
-                      
-                              # Save the changes
-                              $shortcut.Save()
-                      
-                              Write-Output "Changed target for $($lnkFile) to $TargetPath"
-                          } else {
-                              Write-Output "File $($lnkFile) does not exist."
-                          }
-                      }
-
-                      Write-Output "All .lnk files have been updated to target $TargetPath"
-                      """;
+var script = EmbeddedResource_Script.replaceShortcuts_ps1.ReadAllText();
 
 var newPath = Path.Combine(currentPath, "AuroraRgb.exe");
 

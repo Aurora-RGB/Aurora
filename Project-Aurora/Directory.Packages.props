@@ -44,6 +44,7 @@
     <PackageVersion Include="Octokit" Version="14.0.0" />
     <PackageVersion Include="OpenRGB.NET" Version="3.1.1" />
     <PackageVersion Include="PropertyChanged.Fody" Version="4.1.0" />
+    <PackageVersion Include="Raffinert.EmbeddedResourceAccessGenerator" Version="1.0.10" />
     <PackageVersion Include="Raiqub.Generators.EnumUtilities" Version="1.13.4" />
     <PackageVersion Include="RawInput.Sharp" Version="0.2.0" />
     <PackageVersion Include="RGB.NET.Core" Version="3.2.0" />
