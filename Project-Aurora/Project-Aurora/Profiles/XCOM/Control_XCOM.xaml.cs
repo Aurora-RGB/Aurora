@@ -50,8 +50,9 @@ public partial class Control_XCOM
         if (!File.Exists(path))
             Directory.CreateDirectory(Path.GetDirectoryName(path));
 
-        using var lightfxWrapper86 = new BinaryWriter(new FileStream(path, FileMode.Create));
-        lightfxWrapper86.Write(Properties.Resources.Aurora_LightFXWrapper86);
+        using var wrapper = EmbeddedResource_Resources_Win32.Aurora_LightFXWrapper_dll.GetStream();
+        using var destination = File.Create(path);
+        wrapper.CopyTo(destination);
 
         return true;
 

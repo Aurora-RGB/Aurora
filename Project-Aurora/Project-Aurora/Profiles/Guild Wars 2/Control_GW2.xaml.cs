@@ -35,8 +35,9 @@ public partial class Control_GW2
         if (!File.Exists(path))
             Directory.CreateDirectory(Path.GetDirectoryName(path));
 
-        using var lightfxWrapper = new BinaryWriter(new FileStream(path, FileMode.Create));
-        lightfxWrapper.Write( Properties.Resources.Aurora_LightFXWrapper64 );
+        using var wrapper = EmbeddedResource_Resources_Win64.Aurora_LightFXWrapper_dll.GetStream();
+        using var destination = File.Create(path);
+        wrapper.CopyTo(destination);
 
         return true;
 

@@ -52,9 +52,10 @@ public partial class Control_TalosPrinciple
         if (!File.Exists(path))
             Directory.CreateDirectory(Path.GetDirectoryName(path));
 
-        using (var lightfx_wrapper_86 = new BinaryWriter(new FileStream(path, FileMode.Create)))
+        using (var wrapper = EmbeddedResource_Resources_Win32.Aurora_LightFXWrapper_dll.GetStream())
+        using (var destination = File.Create(path))
         {
-            lightfx_wrapper_86.Write(Properties.Resources.Aurora_LightFXWrapper86);
+            wrapper.CopyTo(destination);
         }
 
         //64
@@ -63,9 +64,10 @@ public partial class Control_TalosPrinciple
         if (!File.Exists(path64))
             Directory.CreateDirectory(Path.GetDirectoryName(path64));
 
-        using (var lightfxWrapper64 = new BinaryWriter(new FileStream(path64, FileMode.Create)))
+        using (var wrapper = EmbeddedResource_Resources_Win64.Aurora_LightFXWrapper_dll.GetStream())
+        using (var destination = File.Create(path64))
         {
-            lightfxWrapper64.Write(Properties.Resources.Aurora_LightFXWrapper64);
+            wrapper.CopyTo(destination);
         }
 
         return true;

@@ -34,7 +34,7 @@ public class Dota2 : GsiApplication
         return await SteamUtils.InstallGsiFile(
             570,
             Path.Combine("game", "dota", "cfg", "gamestate_integration", "gamestate_integration_aurora.cfg"),
-            Properties.Resources.gamestate_integration_aurora_dota2
+            await EmbeddedResource_Profiles_Dota_2_GSI.gamestate_integration_aurora_cfg.ReadAllBytesAsync()
         );
     }
 }

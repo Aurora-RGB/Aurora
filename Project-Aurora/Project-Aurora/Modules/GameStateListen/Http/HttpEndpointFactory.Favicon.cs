@@ -17,7 +17,7 @@ public static partial class HttpEndpointFactory
         
         void ReturnFavicon(HttpContext context)
         {
-            var favicon = Properties.Resources.aurora_icon_bytes;
+            var favicon = EmbeddedResource_Resources.aurora_icon_ico.ReadAllBytes();
             var response = context.Response;
             response.StatusCode = (int)HttpStatusCode.OK;
             response.ContentType = "image/x-icon";

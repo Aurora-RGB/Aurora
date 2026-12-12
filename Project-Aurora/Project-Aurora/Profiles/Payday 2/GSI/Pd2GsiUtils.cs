@@ -1,7 +1,6 @@
 ﻿using System.IO;
 using System.Net;
 using System.Threading.Tasks;
-using AuroraRgb.Properties;
 using AuroraRgb.Utils.Steam;
 using ICSharpCode.SharpZipLib.Zip;
 
@@ -37,8 +36,11 @@ public static class Pd2GsiUtils
         Directory.CreateDirectory(gsiConfigDir);
 
         //copy gsi config file
-        using var gsiConfigFile = new MemoryStream(Resources.PD2_GSI);
-        await File.WriteAllBytesAsync(Path.Combine(pd2Path, "GSI", "Aurora.xml"), gsiConfigFile.ToArray());
+        await using (var config = EmbeddedResource_Profiles_Payday_2_GSI_mod.Aurora_xml.GetStream())
+        await using (var destination = File.Create(Path.Combine(gsiConfigDir, "Aurora.xml")))
+        {
+            await config.CopyToAsync(destination);
+        }
 
         // extract mod
         await ExtractPd2Mod(pd2Path);

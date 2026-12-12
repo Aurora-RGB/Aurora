@@ -92,6 +92,10 @@
         <PackageReference Include="obs-websocket-dotnet" />
         <PackageReference Include="Octokit" />
         <PackageReference Include="PropertyChanged.Fody" />
+        <PackageReference Include="Raffinert.EmbeddedResourceAccessGenerator">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>build; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
         <PackageReference Include="RawInput.Sharp" />
         <PackageReference Include="RGB.NET.Devices.CorsairLegacy" VersionOverride="3.2.0" />
         <PackageReference Include="RGB.NET.Devices.Logitech" VersionOverride="3.2.0" />
@@ -160,19 +164,23 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Resource Include="Profiles\CSGO\GSI\gamestate_integration_aurora.cfg" />
-        <Resource Include="Profiles\Dota 2\GSI\gamestate_integration_aurora.cfg" />
-        <Resource Include="Profiles\ETS2\GSI\ets2-telemetry-server-x64.dll" />
-        <Resource Include="Profiles\ETS2\GSI\ets2-telemetry-server-x86.dll" />
-        <Resource Include="Profiles\Osu\GSI\OsuSyncAuroraPlugin.dll" />
-        <Resource Include="Profiles\Payday 2\GSI\mod\Aurora.xml" />
-        <Resource Include="Profiles\Witcher3\GSI\Resources\witcher3-mod.zip" />
+        <EmbeddedResource Include="Profiles\CSGO\GSI\gamestate_integration_aurora.cfg" />
+        <EmbeddedResource Include="Profiles\Dota 2\GSI\gamestate_integration_aurora.cfg" />
+        <EmbeddedResource Include="Profiles\ETS2\GSI\ets2-telemetry-server-x64.dll" />
+        <EmbeddedResource Include="Profiles\ETS2\GSI\ets2-telemetry-server-x86.dll" />
+        <EmbeddedResource Include="Profiles\Osu\GSI\OsuSyncAuroraPlugin.dll" />
+        <EmbeddedResource Include="Profiles\Payday 2\GSI\mod\Aurora.xml" />
+        <EmbeddedResource Include="Profiles\Witcher3\GSI\Resources\witcher3-mod.zip" />
+        <EmbeddedResource Include="Resources\aurora_icon.ico" />
+        <EmbeddedResource Include="Resources\net10_extra_files.txt" />
+        <EmbeddedResource Include="Resources\Win32\Aurora-LightFXWrapper.dll" />
+        <EmbeddedResource Include="Resources\Win64\Aurora-LightFXWrapper.dll" />
+        <!-- WPF's temporary compilation skips BeforeCompile, where the package sets this metadata. -->
+        <EmbeddedResource Update="@(EmbeddedResource)" GenerateEmbeddedResourceAccess="true" />
     </ItemGroup>
 
     <ItemGroup>
         <Resource Include="Resources\*.png" />
         <Resource Include="Resources\aurora_icon.ico" />
-
-        <Resource Include="Resources\Win64\Aurora-LightFXWrapper.dll" />
     </ItemGroup>
 </Project>

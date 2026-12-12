@@ -44,9 +44,12 @@ public partial class Ets2
         if (!File.Exists(installPath))
             Directory.CreateDirectory(Path.GetDirectoryName(installPath));
 
-        using var cfgStream = File.Create(installPath);
-        var sourceDll = x64 ? Properties.Resources.ets2_telemetry_server_x64 : Properties.Resources.ets2_telemetry_server_x86;
-        cfgStream.Write(sourceDll, 0, sourceDll.Length);
+        var resource = x64
+            ? EmbeddedResource_Profiles_ETS2_GSI.ets2_telemetry_server_x64_dll
+            : EmbeddedResource_Profiles_ETS2_GSI.ets2_telemetry_server_x86_dll;
+        using var sourceDll = resource.GetStream();
+        using var destination = File.Create(installPath);
+        sourceDll.CopyTo(destination);
 
         return true;
     }

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using AuroraRgb.Utils;
@@ -71,10 +70,7 @@ public sealed partial class UpdateCleanup : AuroraModule
 
     private static void Net10V1Migration()
     {
-        // read net10_extra_files.txt from Resources and delete any files that exist in the list
-        var resource = Properties.Resources.net10_extra_files;
-        
-        var files = from line in Encoding.UTF8.GetString(resource)
+        var files = from line in EmbeddedResource_Resources.net10_extra_files_txt.ReadAllText()
                 .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
             let file = line.Trim()
             where !string.IsNullOrEmpty(file)

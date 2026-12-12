@@ -35,8 +35,11 @@ public partial class Control_Osu
     private void InstallPlugin_Click(object? sender, RoutedEventArgs e) {
         SelectOsuSync(dir => {
             try {
-                using (var stream = new MemoryStream(Properties.Resources.OsuSyncAuroraPlugin))
-                    stream.CopyTo(new FileStream(GetPluginPath(dir), FileMode.Create));
+                using (var plugin = EmbeddedResource_Profiles_Osu_GSI.OsuSyncAuroraPlugin_dll.GetStream())
+                using (var destination = File.Create(GetPluginPath(dir)))
+                {
+                    plugin.CopyTo(destination);
+                }
                 MessageBox.Show("Aurora OsuSync Plugin successfully installed.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             } catch (Exception ex) {
                 MessageBox.Show("Aurora OsuSync Plugin was not removed.\n\n" + ex.Message, "Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);

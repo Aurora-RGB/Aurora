@@ -58,8 +58,9 @@ public partial class Control_DyingLight
         if (!File.Exists(path))
             Directory.CreateDirectory(Path.GetDirectoryName(path));
 
-        using var lightfxWrapper64 = new BinaryWriter(new FileStream(path, FileMode.Create));
-        lightfxWrapper64.Write(Properties.Resources.Aurora_LightFXWrapper64);
+        using var wrapper = EmbeddedResource_Resources_Win64.Aurora_LightFXWrapper_dll.GetStream();
+        using var destination = File.Create(path);
+        wrapper.CopyTo(destination);
 
         return true;
 

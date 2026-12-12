@@ -32,9 +32,10 @@ public partial class Control_SettingsDevicesAndWrappers
             var result = dialog.ShowDialog();
 
             if (result != DialogResult.OK) return;
-            using (var lightfxWrapper86 = new BinaryWriter(new FileStream(Path.Combine(dialog.SelectedPath, "LightFX.dll"), FileMode.Create)))
+            using (var wrapper = EmbeddedResource_Resources_Win32.Aurora_LightFXWrapper_dll.GetStream())
+            using (var destination = File.Create(Path.Combine(dialog.SelectedPath, "LightFX.dll")))
             {
-                lightfxWrapper86.Write(Properties.Resources.Aurora_LightFXWrapper86);
+                wrapper.CopyTo(destination);
             }
 
             MessageBox.Show("Aurora Wrapper Patch for LightFX (32 bit) applied to\r\n" + dialog.SelectedPath);
@@ -54,9 +55,10 @@ public partial class Control_SettingsDevicesAndWrappers
             var result = dialog.ShowDialog();
 
             if (result != DialogResult.OK) return;
-            using (var lightfxWrapper64 = new BinaryWriter(new FileStream(Path.Combine(dialog.SelectedPath, "LightFX.dll"), FileMode.Create)))
+            using (var wrapper = EmbeddedResource_Resources_Win64.Aurora_LightFXWrapper_dll.GetStream())
+            using (var destination = File.Create(Path.Combine(dialog.SelectedPath, "LightFX.dll")))
             {
-                lightfxWrapper64.Write(Properties.Resources.Aurora_LightFXWrapper64);
+                wrapper.CopyTo(destination);
             }
 
             MessageBox.Show("Aurora Wrapper Patch for LightFX (64 bit) applied to\r\n" + dialog.SelectedPath);

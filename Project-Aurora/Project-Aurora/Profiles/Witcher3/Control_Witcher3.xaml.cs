@@ -88,7 +88,7 @@ public partial class Control_Witcher3
 
     private static void ExtractZip(string root)
     {
-        using var w3Mod = new MemoryStream(Properties.Resources.witcher3_mod);
+        using var w3Mod = EmbeddedResource_Profiles_Witcher3_GSI_Resources.witcher3_mod_zip.GetStream();
         using var zip = new ZipArchive(w3Mod);
         foreach (var entry in zip.Entries)
         {

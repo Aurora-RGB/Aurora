@@ -35,7 +35,7 @@ public class CSGO : GsiApplication
         return await SteamUtils.InstallGsiFile(
             730,
             Path.Combine("game", "csgo", "cfg", "gamestate_integration_aurora.cfg"),
-            Properties.Resources.gamestate_integration_aurora_csgo
+            await EmbeddedResource_Profiles_CSGO_GSI.gamestate_integration_aurora_cfg.ReadAllBytesAsync()
         );
     }
 }
