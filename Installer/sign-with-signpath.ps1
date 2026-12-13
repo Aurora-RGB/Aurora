@@ -4,6 +4,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$logPath = Join-Path $env:RUNNER_TEMP 'aurora-signing.log'
+trap {
+    Add-Content -LiteralPath $logPath -Value ($_ | Out-String)
+    Write-Error -ErrorRecord $_ -ErrorAction Continue
+    exit 1
+}
+
 $file = Get-Item -LiteralPath $FilePath
 $installerName = "Aurora-setup-v$env:BUILD_NUMBER"
 if ($file.Name -match '^uninst\.e(32|64)\.tmp$') {
@@ -28,15 +35,18 @@ ${env:INPUT_INCLUDE-HIDDEN-FILES} = 'false'
 ${env:INPUT_IF-NO-FILES-FOUND} = 'error'
 
 $uploadAction = Join-Path $env:GITHUB_WORKSPACE '.release-actions/upload-artifact/dist/upload/index.js'
-& node $uploadAction
+& node $uploadAction 2>&1 | Tee-Object -FilePath $logPath -Append
 if ($LASTEXITCODE -ne 0) {
     throw "Uploading $artifactName failed with exit code $LASTEXITCODE."
 }
-if ((Get-Content -LiteralPath $env:GITHUB_OUTPUT -Raw) -notmatch '(?m)^artifact-id=(\d+)\r?$') {
+
+# @actions/core writes outputs in name<<delimiter form, including single-line IDs.
+$uploadOutput = Get-Content -LiteralPath $env:GITHUB_OUTPUT -Raw
+if ($uploadOutput -notmatch '(?m)^artifact-id<<(?<delimiter>[^\r\n]+)\r?\n(?<id>[0-9]+)\r?\n\k<delimiter>\r?$') {
     throw "GitHub did not return an artifact ID for $artifactName."
 }
 
-${env:INPUT_GITHUB-ARTIFACT-ID} = $Matches[1]
+${env:INPUT_GITHUB-ARTIFACT-ID} = $Matches['id']
 ${env:INPUT_API-TOKEN} = $env:SIGNPATH_API_TOKEN
 ${env:INPUT_GITHUB-TOKEN} = $env:SIGNPATH_GITHUB_TOKEN
 ${env:INPUT_ORGANIZATION-ID} = $env:SIGNPATH_ORG_ID
@@ -53,7 +63,7 @@ $signedDir = Join-Path $staging.FullName 'signed'
 ${env:INPUT_OUTPUT-ARTIFACT-DIRECTORY} = $signedDir
 
 $signPathAction = Join-Path $env:GITHUB_WORKSPACE '.release-actions/signpath/index.js'
-& node $signPathAction
+& node $signPathAction 2>&1 | Tee-Object -FilePath $logPath -Append
 if ($LASTEXITCODE -ne 0) {
     throw "SignPath signing for $artifactName failed with exit code $LASTEXITCODE."
 }
