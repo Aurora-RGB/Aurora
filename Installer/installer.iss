@@ -23,6 +23,11 @@ OutputBaseFilename=Aurora-setup-v{#Version}
 Compression=lzma
 SolidCompression=yes
 UninstallDisplayIcon={app}\AuroraRgb.exe
+#ifdef SIGN_WITH_SIGNPATH
+SignTool=aurora-signpath
+SignedUninstaller=yes
+SignToolRetryCount=0
+#endif
 SetupIconFile=Aurora_updater.ico
 WizardImageFile=Aurora-wizard.bmp
 CloseApplications=no 

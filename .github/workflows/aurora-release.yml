@@ -147,43 +147,51 @@ jobs:
 
           Copy-Item "$source\*" $destination -Recurse -Force
 
-      - name: Build installer
-        uses: Minionguyjpro/Inno-Setup-Action@v1.2.7
+      # ISCC waits for its signing callback, so load the two action entry points
+      # before compilation. The callback runs them with the current job's artifact context.
+      - name: Check out artifact uploader
+        uses: actions/checkout@v6
+        with:
+          repository: actions/upload-artifact
+          ref: cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          path: .release-actions/upload-artifact
+          persist-credentials: false
+
+      - name: Check out SignPath action
+        uses: actions/checkout@v6
+        with:
+          repository: signpath/github-action-submit-signing-request
+          ref: c92b958760219087e01f8d67a1669ed57afe2627 # v2
+          path: .release-actions/signpath
+          persist-credentials: false
+
+      - name: Set up Node.js for the signing callback
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Build signed installer
+        uses: Minionguyjpro/Inno-Setup-Action@36abc9fdddc244a69f4895566fa5b2d8d5854e43 # v1.2.7
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_GITHUB_TOKEN: ${{ github.token }}
+          SIGNPATH_ORG_ID: ${{ vars.SIGNPATH_ORG_ID }}
+          SIGNPATH_PROJ_SLUG: ${{ vars.SIGNPATH_PROJ_SLUG }}
+          SIGNPATH_POLICY_SLUG: ${{ vars.SIGNPATH_POLICY_SLUG }}
         with:
           path: Installer\installer.iss
-          options: /DEXTERNAL_VERSION=${{ env.BUILD_NUMBER }}
+          options: |
+            /DEXTERNAL_VERSION=${{ env.BUILD_NUMBER }}
+            /DSIGN_WITH_SIGNPATH
+            /Saurora-signpath=pwsh.exe -NoProfile -NonInteractive -File $q${{ github.workspace }}\Installer\sign-with-signpath.ps1$q $f
 
-      - name: Upload unsigned installer
-        id: upload-unsigned-installer-artifact
-        uses: actions/upload-artifact@v7
-        with:
-          path: Aurora-setup-v${{ env.BUILD_NUMBER }}.exe
-          archive: false
-          if-no-files-found: error
-          overwrite: true
-
-      - name: Archive signed build
+      - name: Collect signed release assets
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path release-assets | Out-Null
+          Copy-Item -LiteralPath "Aurora-setup-v$env:BUILD_NUMBER.exe" -Destination release-assets
           Compress-Archive .\Build\Release\win10-x64\* "release-assets/Aurora-v$env:BUILD_NUMBER.zip"
-
-      - name: Sign installer
-        uses: signpath/github-action-submit-signing-request@v2
-        with:
-          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
-          organization-id: '${{ vars.SIGNPATH_ORG_ID }}'
-          project-slug: '${{ vars.SIGNPATH_PROJ_SLUG }}'
-          signing-policy-slug: '${{ vars.SIGNPATH_POLICY_SLUG }}'
-          github-artifact-id: '${{ steps.upload-unsigned-installer-artifact.outputs.artifact-id }}'
-          artifact-configuration-slug: 'installer_sign'
-          wait-for-completion: true
-          skip-decompress: true
-          output-artifact-directory: './release-assets'
-
-      - name: Verify signed installer output
-        shell: pwsh
-        run: Get-Item -LiteralPath "release-assets/Aurora-setup-v$env:BUILD_NUMBER.exe" | Out-Null
 
       - name: Upload signed release assets
         uses: actions/upload-artifact@v7
