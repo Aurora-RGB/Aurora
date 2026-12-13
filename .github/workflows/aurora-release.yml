@@ -147,61 +147,109 @@ jobs:
 
           Copy-Item "$source\*" $destination -Recurse -Force
 
-      # ISCC waits for its signing callback, so load the two action entry points
-      # before compilation. The callback runs them with the current job's artifact context.
-      - name: Check out artifact uploader
-        uses: actions/checkout@v6
-        with:
-          repository: actions/upload-artifact
-          ref: cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-          path: .release-actions/upload-artifact
-          persist-credentials: false
-
-      - name: Check out SignPath action
-        uses: actions/checkout@v6
-        with:
-          repository: signpath/github-action-submit-signing-request
-          ref: c92b958760219087e01f8d67a1669ed57afe2627 # v2
-          path: .release-actions/signpath
-          persist-credentials: false
-
-      - name: Set up Node.js for the signing callback
-        uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          package-manager-cache: false
-
-      - name: Build signed installer
-        id: build-signed-installer
+      # ISCC writes the uninstaller and stops until it finds a signed copy.
+      - name: Generate unsigned uninstaller
+        id: generate-uninstaller
+        continue-on-error: true
         uses: Minionguyjpro/Inno-Setup-Action@36abc9fdddc244a69f4895566fa5b2d8d5854e43 # v1.2.7
-        env:
-          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
-          SIGNPATH_GITHUB_TOKEN: ${{ github.token }}
-          SIGNPATH_ORG_ID: ${{ vars.SIGNPATH_ORG_ID }}
-          SIGNPATH_PROJ_SLUG: ${{ vars.SIGNPATH_PROJ_SLUG }}
-          SIGNPATH_POLICY_SLUG: ${{ vars.SIGNPATH_POLICY_SLUG }}
         with:
           path: Installer\installer.iss
           options: |
             /DEXTERNAL_VERSION=${{ env.BUILD_NUMBER }}
-            /DSIGN_WITH_SIGNPATH
-            /Saurora-signpath=pwsh.exe -NoProfile -NonInteractive -File $q${{ github.workspace }}\Installer\sign-with-signpath.ps1$q $f
+            /DSIGNED_UNINSTALLER_DIR=${{ runner.temp }}\aurora-uninstaller
 
-      - name: Show installer signing log
-        if: failure() && steps.build-signed-installer.outcome == 'failure'
+      - name: Stage unsigned uninstaller
+        id: stage-uninstaller
         shell: pwsh
+        env:
+          COMPILE_OUTCOME: ${{ steps.generate-uninstaller.outcome }}
         run: |
-          $logPath = Join-Path $env:RUNNER_TEMP 'aurora-signing.log'
-          if (Test-Path -LiteralPath $logPath) {
-            Get-Content -LiteralPath $logPath
+          $uninstallerDir = Join-Path $env:RUNNER_TEMP 'aurora-uninstaller'
+          $uninstallers = @(Get-ChildItem -LiteralPath $uninstallerDir -Filter 'uninst-*.e32' -File)
+          if ($env:COMPILE_OUTCOME -ne 'failure' -or $uninstallers.Count -ne 1) {
+            throw "Expected ISCC to stop after generating one unsigned uninstaller."
           }
 
-      - name: Collect signed release assets
+          $uninstaller = $uninstallers[0]
+          $artifactPath = Join-Path $uninstallerDir "Aurora-setup-v$env:BUILD_NUMBER-uninstaller.exe"
+          Copy-Item -LiteralPath $uninstaller.FullName -Destination $artifactPath
+          "uninstaller-path=$($uninstaller.FullName)" >> $env:GITHUB_OUTPUT
+          "artifact-path=$artifactPath" >> $env:GITHUB_OUTPUT
+
+      - name: Upload unsigned uninstaller
+        id: upload-unsigned-uninstaller
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.stage-uninstaller.outputs.artifact-path }}
+          archive: false
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Sign uninstaller
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '${{ vars.SIGNPATH_ORG_ID }}'
+          project-slug: '${{ vars.SIGNPATH_PROJ_SLUG }}'
+          signing-policy-slug: '${{ vars.SIGNPATH_POLICY_SLUG }}'
+          github-artifact-id: '${{ steps.upload-unsigned-uninstaller.outputs.artifact-id }}'
+          artifact-configuration-slug: 'installer_sign'
+          wait-for-completion: true
+          skip-decompress: true
+          output-artifact-directory: '${{ runner.temp }}/aurora-uninstaller-signed'
+
+      - name: Restore signed uninstaller
+        shell: pwsh
+        env:
+          UNINSTALLER_PATH: ${{ steps.stage-uninstaller.outputs.uninstaller-path }}
+        run: |
+          $signedUninstaller = "$env:RUNNER_TEMP/aurora-uninstaller-signed/Aurora-setup-v$env:BUILD_NUMBER-uninstaller.exe"
+          $signature = Get-AuthenticodeSignature -LiteralPath $signedUninstaller
+          if ($signature.Status -ne 'Valid') {
+            throw "Uninstaller Authenticode verification failed: $($signature.StatusMessage)"
+          }
+
+          Copy-Item -LiteralPath $signedUninstaller -Destination $env:UNINSTALLER_PATH -Force
+
+      - name: Build installer with signed uninstaller
+        uses: Minionguyjpro/Inno-Setup-Action@36abc9fdddc244a69f4895566fa5b2d8d5854e43 # v1.2.7
+        with:
+          path: Installer\installer.iss
+          options: |
+            /DEXTERNAL_VERSION=${{ env.BUILD_NUMBER }}
+            /DSIGNED_UNINSTALLER_DIR=${{ runner.temp }}\aurora-uninstaller
+
+      - name: Upload unsigned installer
+        id: upload-unsigned-installer-artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: Aurora-setup-v${{ env.BUILD_NUMBER }}.exe
+          archive: false
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Archive signed build
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path release-assets | Out-Null
-          Copy-Item -LiteralPath "Aurora-setup-v$env:BUILD_NUMBER.exe" -Destination release-assets
           Compress-Archive .\Build\Release\win10-x64\* "release-assets/Aurora-v$env:BUILD_NUMBER.zip"
+
+      - name: Sign installer
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '${{ vars.SIGNPATH_ORG_ID }}'
+          project-slug: '${{ vars.SIGNPATH_PROJ_SLUG }}'
+          signing-policy-slug: '${{ vars.SIGNPATH_POLICY_SLUG }}'
+          github-artifact-id: '${{ steps.upload-unsigned-installer-artifact.outputs.artifact-id }}'
+          artifact-configuration-slug: 'installer_sign'
+          wait-for-completion: true
+          skip-decompress: true
+          output-artifact-directory: './release-assets'
+
+      - name: Verify signed installer output
+        shell: pwsh
+        run: Get-Item -LiteralPath "release-assets/Aurora-setup-v$env:BUILD_NUMBER.exe" | Out-Null
 
       - name: Upload signed release assets
         uses: actions/upload-artifact@v7
