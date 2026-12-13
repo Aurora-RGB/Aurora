@@ -32,12 +32,24 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeviceManagerSourceGenerato
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AuroraSourceGenerator", "AuroraSourceGenerator\AuroraSourceGenerator\AuroraSourceGenerator.csproj", "{B695C41A-4809-489A-802C-ACBEA4C77614}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Aurora.Ipc", "Aurora.Ipc\Aurora.Ipc.csproj", "{4B22A03E-8CB9-40CF-935E-75E31B060CD6}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AuroraTray", "AuroraTray\AuroraTray.csproj", "{6CE3DFDC-EFEE-4272-ABBB-A075E342F30B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
 		Release|x64 = Release|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4B22A03E-8CB9-40CF-935E-75E31B060CD6}.Debug|x64.ActiveCfg = Debug|x64
+		{4B22A03E-8CB9-40CF-935E-75E31B060CD6}.Debug|x64.Build.0 = Debug|x64
+		{4B22A03E-8CB9-40CF-935E-75E31B060CD6}.Release|x64.ActiveCfg = Release|x64
+		{4B22A03E-8CB9-40CF-935E-75E31B060CD6}.Release|x64.Build.0 = Release|x64
+		{6CE3DFDC-EFEE-4272-ABBB-A075E342F30B}.Debug|x64.ActiveCfg = Debug|x64
+		{6CE3DFDC-EFEE-4272-ABBB-A075E342F30B}.Debug|x64.Build.0 = Debug|x64
+		{6CE3DFDC-EFEE-4272-ABBB-A075E342F30B}.Release|x64.ActiveCfg = Release|x64
+		{6CE3DFDC-EFEE-4272-ABBB-A075E342F30B}.Release|x64.Build.0 = Release|x64
 		{6F81D40A-6AA0-4C8B-A395-779EF3003CA4}.Release|x64.ActiveCfg = Release|x64
 		{6F81D40A-6AA0-4C8B-A395-779EF3003CA4}.Release|x64.Build.0 = Release|x64
 		{6F81D40A-6AA0-4C8B-A395-779EF3003CA4}.Debug|x64.ActiveCfg = Debug|x64

@@ -7,6 +7,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+using Aurora.Ipc;
 using AuroraRgb.Modules;
 using AuroraRgb.Utils;
 using Common;
@@ -22,10 +23,10 @@ public sealed class DevicesUpdatedEventArgs(ImmutableList<DeviceContainer> devic
 
 public sealed class DeviceManager : IDisposable
 {
-    private const string DeviceManagerProcess = "AuroraDeviceManager";
+    private const string DeviceManagerProcess = AuroraProtocol.DevicesProcess;
 
     private const string DeviceManagerFolder = @".\AuroraDeviceManager\";
-    public const string DeviceManagerExe = "AuroraDeviceManager.exe";
+    public const string DeviceManagerExe = DeviceManagerProcess + ".exe";
 
     private bool _disposed;
 
@@ -110,17 +111,30 @@ public sealed class DeviceManager : IDisposable
             RedirectStandardOutput = false,
             RedirectStandardInput = false,
         };
-        _process = Process.Start(updaterProc);
-        _process?.WaitForExitAsync().ContinueWith(DeviceManagerClosed);
+        var process = Process.Start(updaterProc);
+        _process = process;
+        if (process != null)
+            _ = process.WaitForExitAsync().ContinueWith(task => DeviceManagerClosed(process, task));
     }
 
-    private void DeviceManagerClosed(Task processTask)
+    private void DeviceManagerClosed(Process process, Task processTask)
     {
         if (processTask.IsFaulted)
         {
             Global.logger.Error(processTask.Exception, "Device Manager closed unexpectedly");
         }
+        if (!ReferenceEquals(process, _process))
+        {
+            return;
+        }
+
         DevicesUpdated?.Invoke(this, new DevicesUpdatedEventArgs([]));
+        // A direct quit through the Device Manager pipe is an intentional exit.
+        if (processTask.IsCompletedSuccessfully && process.ExitCode == 0)
+        {
+            Interlocked.CompareExchange(ref _process, null, process);
+            return;
+        }
 
         if (_dmStartCount++ > 3)
         {
@@ -129,7 +143,7 @@ public sealed class DeviceManager : IDisposable
             return;
         }
 
-        if (_process != null)
+        if (ReferenceEquals(process, _process) && !_detached)
         {
             AttachOrCreateProcess();
         }

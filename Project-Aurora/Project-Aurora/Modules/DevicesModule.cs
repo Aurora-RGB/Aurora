@@ -15,6 +15,7 @@ public sealed class DevicesModule(AuroraControlInterface auroraControlInterface)
         Global.logger.Information("Loading Device Manager...");
 
         _deviceManager = new DeviceManager(auroraControlInterface);
+        auroraControlInterface.DeviceManager = _deviceManager;
         _taskSource.SetResult(_deviceManager);
 
         await _deviceManager.InitializeDevices();

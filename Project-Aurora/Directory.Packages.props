@@ -16,7 +16,6 @@
     <PackageVersion Include="FastMember" Version="1.5.0" />
     <PackageVersion Include="FluentWPF" Version="0.10.2" />
     <PackageVersion Include="Fody" Version="6.9.3" />
-    <PackageVersion Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
     <PackageVersion Include="hidlibrary" Version="3.3.40" />
     <PackageVersion Include="iCUE-ReverseEngineeredServer" Version="0.3.0" />
     <PackageVersion Include="IronPython" Version="3.4.2" />

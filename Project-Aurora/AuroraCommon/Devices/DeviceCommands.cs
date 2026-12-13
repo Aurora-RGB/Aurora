@@ -2,7 +2,7 @@
 
 public static class DeviceCommands
 {
-    public const string Quit = "quit";
+    public const string Quit = Aurora.Ipc.AuroraProtocol.QuitDeviceManager;
     public const string Enable = "enable";
     public const string Disable = "disable";
     public const string EnableDevice = "enableDevice";

@@ -2,15 +2,14 @@ using System;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.IO.Pipes;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
+using Aurora.Ipc;
 using AuroraRgb.Modules;
 using AuroraRgb.Settings;
 using Serilog.Core;
-using Constants = Common.Constants;
 using MessageBox = System.Windows.MessageBox;
 
 namespace AuroraRgb;
@@ -31,11 +30,19 @@ public partial class App
     protected override void OnStartup(StartupEventArgs e)
     {
         UseArgs(e);
-        AuroraApp = new AuroraApp(IsSilent);
         CheckRunningProcesses();
+        AuroraApp = new AuroraApp(IsSilent);
         base.OnStartup(e);
 
         Global.Initialize();
+        try
+        {
+            TrayIntegration.Start(Global.ExecutingDirectory);
+        }
+        catch (System.ComponentModel.Win32Exception exception)
+        {
+            Global.logger.Warning(exception, "Could not start the Aurora tray");
+        }
 
         var currentDomain = AppDomain.CurrentDomain;
         currentDomain.AppendPrivatePath("x64");
@@ -58,14 +65,8 @@ public partial class App
             if (Mutex.WaitOne(TimeSpan.FromMilliseconds(0), true)) return;
             try
             {
-                var client = new NamedPipeClientStream(
-                    ".", Constants.AuroraInterfacePipe, PipeDirection.Out, PipeOptions.Asynchronous);
-                client.Connect(2);
-                if (!client.IsConnected)
-                    throw new InvalidOperationException();
-                var command = "restore"u8.ToArray();
-                client.Write(command, 0, command.Length);
-                client.Close();
+                PipeClient.SendAsync(AuroraProtocol.AuroraPipe, AuroraProtocol.Restore, 500)
+                    .GetAwaiter().GetResult();
             }
             catch
             {
@@ -74,7 +75,6 @@ public partial class App
             }
 
             Closing = true;
-            AuroraApp?.Dispose();
             Environment.Exit(0);
         }
         catch (AbandonedMutexException)
@@ -158,7 +158,6 @@ public partial class App
         PreventShutdown.Release();
 
         AuroraApp!.Shutdown().Wait();
-        AuroraApp.Dispose();
         AuroraModule.DisposeStatic();
         Global.logger.Information("All modules closed successfully");
         (Global.logger as Logger)?.Dispose();

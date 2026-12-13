@@ -2,6 +2,7 @@
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text.Json;
+using Aurora.Ipc;
 using AuroraDeviceManager.Devices;
 using AuroraDeviceManager.Utils;
 using Common;
@@ -17,6 +18,7 @@ public sealed class AuroraPipe : IDisposable
     private readonly DeviceManager _deviceManager;
 
     private readonly List<NamedPipeServerStream> _pipes = [];
+    private readonly SemaphoreSlim _restartLock = new(1, 1);
 
     public AuroraPipe(DeviceManager deviceManager)
     {
@@ -38,20 +40,40 @@ public sealed class AuroraPipe : IDisposable
             Constants.DeviceManagerPipe, PipeDirection.In,
             NamedPipeServerStream.MaxAllowedServerInstances,
             PipeTransmissionMode.Message, PipeOptions.Asynchronous, 5 * 1024, 5 * 1024, pipeSecurity);
-        _pipes.Add(pipe);
+        lock (_pipes)
+        {
+            _pipes.Add(pipe);
+        }
         
         Task.Run(() => { pipe.BeginWaitForConnection(ReceiveCommand, pipe); });
     }
 
     async void ReceiveCommand(IAsyncResult ar)
     {
-        Global.Logger.Information("Pipe connection established");
-
         var pipe = (NamedPipeServerStream)ar.AsyncState!;
+        try
+        {
+            pipe.EndWaitForConnection(ar);
+            CreatePipe();
+            await ReceiveCommands(pipe);
+        }
+        catch (Exception e)
+        {
+            Global.Logger.Warning(e, "Device Manager pipe connection failed");
+        }
+        finally
+        {
+            await pipe.DisposeAsync();
+            lock (_pipes)
+            {
+                _pipes.Remove(pipe);
+            }
+        }
+    }
 
-        CreatePipe();
-
-        using var sr = new StreamReader(pipe);
+    private async Task ReceiveCommands(NamedPipeServerStream pipe)
+    {
+        using var sr = new StreamReader(pipe, leaveOpen: true);
         while (pipe.IsConnected && await sr.ReadLineAsync() is { } command)
         {
             using var splits = command.Split(Constants.StringSplit).AsEnumerable().GetEnumerator();
@@ -64,6 +86,23 @@ public sealed class AuroraPipe : IDisposable
                     Global.Logger.Information("Received close command");
                     Shutdown?.Invoke(this, EventArgs.Empty);
                     return;
+                case AuroraProtocol.ReloadControllers:
+                    if (await _restartLock.WaitAsync(0))
+                    {
+                        try
+                        {
+                            await _deviceManager.ShutdownDevices();
+                            if (!App.Closing)
+                            {
+                                await _deviceManager.InitializeDevices();
+                            }
+                        }
+                        finally
+                        {
+                            _restartLock.Release();
+                        }
+                    }
+                    break;
                 case DeviceCommands.Enable:
                 {
                     var deviceController = splits.Next();
@@ -143,19 +182,17 @@ public sealed class AuroraPipe : IDisposable
                 }
             }
         }
-        Global.Logger.Information("Pipe disconnected");
-        CreatePipe();
-
-        await pipe.DisposeAsync();
-        _pipes.Remove(pipe);
     }
 
     public void Dispose()
     {
-        foreach (var namedPipe in _pipes)
+        lock (_pipes)
         {
-            namedPipe.Dispose();
+            foreach (var namedPipe in _pipes)
+            {
+                namedPipe.Dispose();
+            }
+            _pipes.Clear();
         }
-        _pipes.Clear();
     }
 }

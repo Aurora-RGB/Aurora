@@ -57,6 +57,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Aurora.Ipc\Aurora.Ipc.csproj" />
     <PackageReference Include="SemanticVersioning" />
     <PackageReference Include="Octokit" />
   </ItemGroup>

@@ -84,12 +84,6 @@
         "resolved": "6.9.3",
         "contentHash": "1CUGgFdyECDKgi5HaUBhdv6k+VG9Iy4OCforGfHyar3xQXAJypZkzymgKtWj/4SPd6nSG0Qi7NH71qHrDSZLaA=="
       },
-      "Hardcodet.NotifyIcon.Wpf": {
-        "type": "Direct",
-        "requested": "[2.0.1, )",
-        "resolved": "2.0.1",
-        "contentHash": "dtxmeZXzV2GzSm91aZ3hqzgoeVoARSkDPVCYfhVUNyyKBWYxMgNC0EcLiSYxD4Uc4alq/2qb3SmV8DgAENLRLQ=="
-      },
       "iCUE-ReverseEngineeredServer": {
         "type": "Direct",
         "requested": "[0.3.0, )",
@@ -839,9 +833,13 @@
           "System.Reactive": "6.0.0"
         }
       },
+      "aurora.ipc": {
+        "type": "Project"
+      },
       "auroracommon": {
         "type": "Project",
         "dependencies": {
+          "Aurora.Ipc": "[1.0.0, )",
           "IronPython": "[3.4.2, )",
           "Microsoft.Win32.SystemEvents": "[11.0.1, )",
           "RGB.NET.Core": "[3.2.0, )",

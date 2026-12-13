@@ -4,8 +4,9 @@ using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
-using Common;
+using Aurora.Ipc;
 
 namespace AuroraRgb.Modules.GameStateListen;
 
@@ -18,7 +19,8 @@ public class IpcListener
     public event EventHandler<string>? AuroraCommandReceived;
 
     private NamedPipeServerStream? _ipcPipeStream;
-    private NamedPipeServerStream? _auroraInterfacePipeStream;
+    private readonly CancellationTokenSource _stop = new();
+    private Task? _commandServer;
 
     private static NamedPipeServerStream CreatePipe(string pipeName)
     {
@@ -42,13 +44,17 @@ public class IpcListener
     /// <summary>
     /// Starts listening for GameState requests
     /// </summary>
-    public bool Start()
+    public void Start(bool enableWrapper)
     {
-        if (_isRunning) return false;
-        _isRunning = true;
+        var commands = new NamedPipeServerStream(AuroraProtocol.AuroraPipe, PipeDirection.In, 1,
+            PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+        _commandServer = ReceiveAuroraCommands(commands, _stop.Token);
 
-        BeginIpcServer();
-        return true;
+        if (enableWrapper)
+        {
+            _isRunning = true;
+            BeginIpcServer();
+        }
     }
 
     /// <summary>
@@ -65,12 +71,12 @@ public class IpcListener
             _ipcPipeStream = null;
         }
 
-        if (_auroraInterfacePipeStream != null)
+        await _stop.CancelAsync();
+        if (_commandServer != null)
         {
-            _auroraInterfacePipeStream.Close();
-            await _auroraInterfacePipeStream.DisposeAsync();
-            _auroraInterfacePipeStream = null;
+            await _commandServer;
         }
+        _stop.Dispose();
     }
 
     private void BeginIpcServer()
@@ -81,10 +87,6 @@ public class IpcListener
         _ipcPipeStream = CreatePipe("Aurora\\server");
         _ipcPipeStream.BeginWaitForConnection(ReceiveGameState, null);
         Global.logger.Information("[IPCServer] Pipe created {PipeName}", _ipcPipeStream?.GetHashCode() ?? -1);
-
-        _auroraInterfacePipeStream = CreatePipe(Constants.AuroraInterfacePipe);
-        _auroraInterfacePipeStream.BeginWaitForConnection(ReceiveAuroraCommand, null);
-        Global.logger.Information("[AuroraCommandsServerIPC] Pipe created {PipeName}", _auroraInterfacePipeStream?.GetHashCode() ?? -1);
     }
 
     private void ReceiveGameState(IAsyncResult result)
@@ -133,25 +135,47 @@ public class IpcListener
         });
     }
 
-    private void ReceiveAuroraCommand(IAsyncResult result)
+    private async Task ReceiveAuroraCommands(NamedPipeServerStream pipe, CancellationToken stop)
     {
-        if (!_isRunning || _auroraInterfacePipeStream == null)
+        await using (pipe)
         {
-            return;
+            while (!stop.IsCancellationRequested)
+            {
+                var connected = false;
+                try
+                {
+                    await pipe.WaitForConnectionAsync(stop).ConfigureAwait(false);
+                    connected = true;
+                    using var reader = new StreamReader(pipe, leaveOpen: true);
+                    while (await reader.ReadLineAsync(stop).ConfigureAwait(false) is { } command)
+                    {
+                        try
+                        {
+                            Global.logger.Information("Received command: {Command}", command);
+                            AuroraCommandReceived?.Invoke(this, command);
+                        }
+                        catch (Exception e)
+                        {
+                            Global.logger.Error(e, "Could not handle command {Command}", command);
+                        }
+                    }
+                }
+                catch (OperationCanceledException) when (stop.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch (IOException e)
+                {
+                    Global.logger.Debug(e, "Aurora control pipe connection ended");
+                }
+                finally
+                {
+                    if (connected)
+                    {
+                        pipe.Disconnect();
+                    }
+                }
+            }
         }
-        Global.logger.Information("[AuroraCommandsServerIPC] Pipe connection established");
-
-        using var sr = new StreamReader(_auroraInterfacePipeStream);
-        while (sr.ReadLine() is { } command)
-        {
-            Global.logger.Information("Received command: {Command}", command);
-            AuroraCommandReceived?.Invoke(this, command);
-        }
-        if (!_isRunning)
-        {
-            return;
-        }
-        _auroraInterfacePipeStream = CreatePipe(Constants.AuroraInterfacePipe);
-        _auroraInterfacePipeStream.BeginWaitForConnection(ReceiveAuroraCommand, null);
     }
 }

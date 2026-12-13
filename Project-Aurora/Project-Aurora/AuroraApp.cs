@@ -14,13 +14,13 @@ using LibUsbDotNet;
 
 namespace AuroraRgb;
 
-public sealed class AuroraApp : IDisposable
+public sealed class AuroraApp
 {
     public AuroraControlInterface ControlInterface { get; }
 
     private static readonly UpdateModule UpdateModule = new();
     private static readonly PluginsModule PluginsModule = new();
-    private static readonly IpcListenerModule IpcListenerModule = new();
+    private readonly IpcListenerModule _ipcListenerModule;
 
     private readonly HttpListenerModule _httpListenerModule = new();
     private readonly ProcessesModule _processesModule = new();
@@ -30,17 +30,17 @@ public sealed class AuroraApp : IDisposable
 
     private readonly List<AuroraModule> _modules;
 
-    private readonly AuroraTrayIcon _trayIcon;
     private readonly bool _isSilent;
 
     public AuroraApp(bool isSilent)
     {
         _isSilent = isSilent;
 
-        ControlInterface = new AuroraControlInterface(IpcListenerModule.IpcListener);
+        ControlInterface = new AuroraControlInterface(this);
+        _ipcListenerModule = new IpcListenerModule(ControlInterface.OnAuroraCommandReceived);
         _devicesModule = new DevicesModule(ControlInterface);
         var lightingStateManagerModule = new LightingStateManagerModule(
-            PluginsModule.PluginManager, IpcListenerModule.IpcListener, _httpListenerModule.HttpListener,
+            PluginsModule.PluginManager, _ipcListenerModule.IpcListener, _httpListenerModule.HttpListener,
             _devicesModule.DeviceManager, ProcessesModule.ActiveProcessMonitor, ProcessesModule.RunningProcessMonitor,
             _devicesModule
         );
@@ -58,7 +58,7 @@ public sealed class AuroraApp : IDisposable
             new AudioCaptureModule(),
             new PointerUpdateModule(),
             new HardwareMonitorModule(),
-            IpcListenerModule,
+            _ipcListenerModule,
             _httpListenerModule,
             _processesModule,
             new LogitechSdkModule(ProcessesModule.RunningProcessMonitor),
@@ -73,8 +73,6 @@ public sealed class AuroraApp : IDisposable
             _firstTimeWizardModule,
             new AutomaticGsiPatcher(_firstTimeWizardModule.AutoGsiValueTask),
         ];
-
-        _trayIcon = new AuroraTrayIcon(ControlInterface);
     }
 
     public async Task OnStartup()
@@ -92,14 +90,9 @@ public sealed class AuroraApp : IDisposable
             .Where(t => t != null)
             .ToArray();
 
-        ControlInterface.TrayIcon = _trayIcon.TrayIcon;
-        ControlInterface.DeviceManager = await _devicesModule.DeviceManager;
-        ControlInterface.AuroraApp = this;
-        await ControlInterface.Initialize();
-        _trayIcon.DisplayWindow += TrayIcon_OnDisplayWindow;
         if (!startSilently)
         {
-            Application.Current.MainWindow = CreateWindow();
+            Application.Current.MainWindow ??= CreateWindow();
         }
 
         Global.logger.Information("Waiting for modules...");
@@ -160,7 +153,7 @@ public sealed class AuroraApp : IDisposable
         Global.logger.Information("Loading ConfigUI...");
         var stopwatch = Stopwatch.StartNew();
         var configUi = new ConfigUi(PluginsModule.PluginManager, _layoutsModule.LayoutManager,
-            _httpListenerModule.HttpListener, IpcListenerModule.IpcListener, _devicesModule.DeviceManager,
+            _httpListenerModule.HttpListener, _ipcListenerModule.IpcListener, _devicesModule.DeviceManager,
             LightingStateManagerModule.LightningStateManager, ControlInterface, UpdateModule);
         Global.logger.Debug("new ConfigUI() took {Elapsed}", stopwatch.Elapsed);
 
@@ -170,15 +163,5 @@ public sealed class AuroraApp : IDisposable
         stopwatch.Stop();
 
         return configUi;
-    }
-
-    private void TrayIcon_OnDisplayWindow(object? sender, EventArgs e)
-    {
-        DisplayWindow();
-    }
-
-    public void Dispose()
-    {
-        _trayIcon.Dispose();
     }
 }

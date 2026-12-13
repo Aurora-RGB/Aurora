@@ -4,8 +4,8 @@ namespace Common;
 
 public static class Constants
 {
-    public const string DeviceManagerPipe = "Aurora\\DeviceManager";
-    public const string AuroraInterfacePipe = "aurora\\interface";
+    public const string DeviceManagerPipe = Aurora.Ipc.AuroraProtocol.DevicesPipe;
+    public const string AuroraInterfacePipe = Aurora.Ipc.AuroraProtocol.AuroraPipe;
 
     public static readonly int MaxKeyId = DeviceKeysMetadata.MaximumValue;
     

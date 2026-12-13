@@ -4,61 +4,60 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using Aurora.Ipc;
 using AuroraRgb.Devices;
-using AuroraRgb.Modules.GameStateListen;
-using Hardcodet.Wpf.TaskbarNotification;
 
 namespace AuroraRgb;
 
-public sealed class AuroraControlInterface(Task<IpcListener?> listener)
+public sealed class AuroraControlInterface(AuroraApp auroraApp)
 {
-    public TaskbarIcon? TrayIcon { private get; set; }
     public DeviceManager? DeviceManager { private get; set; }
-    public AuroraApp? AuroraApp { private get; set; }
 
-    public async Task Initialize()
+    public async void ShowErrorNotification(string message)
     {
-        var ipcListener = await listener;
-        if (ipcListener != null)
+        try
         {
-            ipcListener.AuroraCommandReceived += OnAuroraCommandReceived;
+            await PipeClient.SendAsync(TrayIntegration.NotificationPipe,
+                message.Replace('\r', ' ').Replace('\n', ' '), 500).ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is IOException or TimeoutException or OperationCanceledException or UnauthorizedAccessException)
+        {
+            Global.logger.Debug(e, "Could not notify the Aurora tray");
         }
     }
 
-    public void ShowErrorNotification(string message)
-    {
-        TrayIcon?.ShowBalloonTip("Aurora", message, BalloonIcon.Error);
-    }
-
-    private void OnAuroraCommandReceived(object? sender, string e)
+    public void OnAuroraCommandReceived(object? sender, string e)
     {
         switch (e)
         {
-            case "restartAurora":
+            case AuroraProtocol.RestartAurora:
                 RestartAurora();
                 break;
-            case "restartAll":
+            case AuroraProtocol.RestartAll:
                 ShutdownDevices().Wait();
                 RestartAurora();
                 break;
-            case "shutdown":
+            case AuroraProtocol.QuitAll:
                 ShutdownDevices().Wait();
                 ExitApp();
                 break;
-            case "restartDevices":
+            case AuroraProtocol.QuitAurora:
+                ExitApp();
+                break;
+            case AuroraProtocol.RestartDevices:
                 RestartDevices().Wait();
                 break;
-            case "quitDevices":
+            case AuroraProtocol.QuitDevices:
                 ShutdownDevices().Wait();
                 break;
-            case "startDevices":
+            case AuroraProtocol.StartDevices:
                 if (DeviceManager == null)
                 {
                     return;
                 }
                 DeviceManager.InitializeDevices().Wait();
                 break;
-            case "restore":
+            case AuroraProtocol.Restore:
                 ShowWindow();
                 break;
         }
@@ -66,7 +65,7 @@ public sealed class AuroraControlInterface(Task<IpcListener?> listener)
 
     public void ShowWindow()
     {
-        AuroraApp?.DisplayWindow();
+        auroraApp.DisplayWindow();
     }
 
     public void ExitApp()
@@ -79,7 +78,7 @@ public sealed class AuroraControlInterface(Task<IpcListener?> listener)
         }
         else
         {
-            Application.Current.Dispatcher.Invoke(() =>
+            Application.Current.Dispatcher.BeginInvoke(() =>
             {
                 Application.Current.Shutdown();
             });
@@ -109,7 +108,7 @@ public sealed class AuroraControlInterface(Task<IpcListener?> listener)
         //so that we don't restart device manager
         DeviceManager?.Detach();
 
-        Application.Current.Dispatcher.Invoke(RestartAuroraApplicationCall);
+        Application.Current.Dispatcher.BeginInvoke(RestartAuroraApplicationCall);
     }
 
     private void RestartAuroraApplicationCall()

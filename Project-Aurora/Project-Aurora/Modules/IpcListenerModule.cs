@@ -5,7 +5,7 @@ using AuroraRgb.Modules.GameStateListen;
 
 namespace AuroraRgb.Modules;
 
-public sealed class IpcListenerModule : AuroraModule
+public sealed class IpcListenerModule(EventHandler<string> controlHandler) : AuroraModule
 {
     private readonly TaskCompletionSource<IpcListener?> _taskSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private IpcListener? _listener;
@@ -14,37 +14,18 @@ public sealed class IpcListenerModule : AuroraModule
 
     protected override Task Initialize()
     {
-        if (!Global.Configuration.EnableIpcListener)
-        {
-            Global.logger.Information("IpcListener is disabled");
-            _taskSource.SetResult(null);
-            return Task.CompletedTask;
-        }
-        Global.logger.Information("Starting IpcListener");
+        _listener = new IpcListener();
+        _listener.AuroraCommandReceived += controlHandler;
         try
         {
-            _listener = new IpcListener();
+            _listener.Start(Global.Configuration.EnableIpcListener);
         }
         catch (Exception exc)
         {
-            Global.logger.Error(exc, "IpcListener Exception");
-            MessageBox.Show("IpcListener Exception.\r\n" +
-                            "Ipc pipe could not be created. Wrapper integrations won't work." +
-                            "\r\n" + exc);
-            _taskSource.SetResult(null);
-            return Task.CompletedTask;
+            Global.logger.Error(exc, "Could not start an Aurora IPC pipe");
+            MessageBox.Show($"An Aurora IPC pipe could not be created.\r\n{exc}");
         }
 
-        if (!_listener.Start())
-        {
-            Global.logger.Error("IpcListener could not start");
-            MessageBox.Show("IpcListener could not start. Try running this program as Administrator.\r\n" +
-                            "Wrapper integrations won't work.");
-            _taskSource.SetResult(null);
-            return Task.CompletedTask;
-        }
-
-        Global.logger.Information("Listening for wrapper integration calls...");
         _taskSource.SetResult(_listener);
         return Task.CompletedTask;
     }

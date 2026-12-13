@@ -14,6 +14,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Timers;
 using System.Windows.Forms;
+using Aurora.Ipc;
 using Aurora_Updater.Data;
 using Octokit;
 using Timer = System.Timers.Timer;
@@ -23,8 +24,8 @@ namespace Aurora_Updater;
 
 public class UpdateManager
 {
-    private const string DeviceManagerProcessName = "AuroraDeviceManager";
-    private const string AuroraProcessName = "AuroraRgb";
+    private const string DeviceManagerProcessName = AuroraProtocol.DevicesProcess;
+    private const string AuroraProcessName = AuroraProtocol.AuroraProcess;
 
     private readonly string[] _ignoreFiles = [];
     private readonly ObservableCollection<LogEntry> _log = [];
@@ -366,9 +367,10 @@ public class UpdateManager
 
         _log.Add(new LogEntry("Unpacking update..."));
 
+        var trayStopped = false;
         try
         {
-            var updateFile = ZipFile.OpenRead(Path.Combine(Program.ExePath, "update.zip"));
+            using var updateFile = ZipFile.OpenRead(Path.Combine(Program.ExePath, "update.zip"));
             var countOfEntries = updateFile.Entries.Count;
             _log.Add(new LogEntry($"{countOfEntries} files detected."));
 
@@ -385,6 +387,23 @@ public class UpdateManager
 
                 if (_ignoreFiles.Contains(fileEntry.FullName))
                     continue;
+
+                if (fileEntry.FullName.Equals(AuroraProtocol.TrayProcess + ".exe", StringComparison.OrdinalIgnoreCase))
+                {
+                    foreach (var tray in Process.GetProcessesByName(AuroraProtocol.TrayProcess))
+                    {
+                        using (tray)
+                        {
+                            if (tray.HasExited || tray.SessionId != TrayIntegration.SessionId)
+                                continue;
+
+                            tray.Kill();
+                            trayStopped = true;
+                            if (!tray.WaitForExit(2000))
+                                throw new IOException("The Aurora tray did not exit before the update.");
+                        }
+                    }
+                }
 
                 try
                 {
@@ -441,6 +460,20 @@ public class UpdateManager
             _log.Add(new LogEntry(exc.Message, Color.Red));
 
             return false;
+        }
+        finally
+        {
+            if (trayStopped)
+            {
+                try
+                {
+                    TrayIntegration.Start(Program.ExePath);
+                }
+                catch (System.ComponentModel.Win32Exception e)
+                {
+                    _log.Add(new LogEntry(e.Message, Color.Red));
+                }
+            }
         }
 
         _log.Add(new LogEntry("All files updated."));

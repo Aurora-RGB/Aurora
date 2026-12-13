@@ -4,10 +4,20 @@ using AuroraDeviceManager.Devices;
 using AuroraDeviceManager.Utils;
 using Common;
 using Common.Data;
+using Aurora.Ipc;
 
 SetShutdownPriority();
 
 Global.Initialize();
+
+try
+{
+    TrayIntegration.Start(Path.GetFullPath(Path.Combine(Global.ExecutingDirectory, "..")));
+}
+catch (System.ComponentModel.Win32Exception e)
+{
+    Global.Logger.Warning(e, "Could not start the Aurora tray");
+}
 
 AppDomain.CurrentDomain.UnhandledException += (_, eventArgs) =>
 {
@@ -29,7 +39,7 @@ var configManager = new ConfigManager();
 var loadConfigTask = configManager.Load(deviceManager);
 measurer.Measure("= configManager.Load(deviceManager)");
 
-var endTaskSource = new TaskCompletionSource();
+var endTaskSource = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 var pipe = new AuroraPipe(deviceManager);
 pipe.Shutdown += (_, _) => endTaskSource.TrySetResult();
 measurer.Measure("new AuroraPipe(deviceManager)");

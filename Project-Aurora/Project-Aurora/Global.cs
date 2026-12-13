@@ -21,7 +21,7 @@ namespace AuroraRgb;
 /// </summary>
 public static class Global
 {
-    public const string AuroraExe = "AuroraRgb.exe";
+    public const string AuroraExe = Aurora.Ipc.AuroraProtocol.AuroraProcess + ".exe";
     public static readonly string ScriptDirectory = "Scripts";
 
     /// <summary>
