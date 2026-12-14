@@ -114,7 +114,7 @@ public class JournalFile : Node
 
     public void ProcessEventForFSD(JournalEvent journalEvent)
     {
-        switch(journalEvent.Event) {
+        switch(journalEvent.@event) {
             case EventType.StartJump:
                 StartJump startJump = (StartJump) journalEvent;
                 if(startJump.JumpType == JumpType.Hyperspace)
@@ -157,7 +157,7 @@ public class JournalFile : Node
 
     public void ProcessEvent(JournalEvent journalEvent)
     {
-        switch (journalEvent.Event) {
+        switch (journalEvent.@event) {
             case EventType.LaunchFighter:
                 fighterStatus = FighterStatus.Launched;
                 nextLoadoutIsFighter = true;
