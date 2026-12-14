@@ -33,8 +33,15 @@ public interface ILightEvent : IDisposable, IAsyncDisposable
 /// </summary>
 public class LightEvent : ILightEvent
 {
-    public Application Application { get; set; }
-    public LightEventConfig Config { get; }
+    private Application? _application;
+
+    public Application Application
+    {
+        get => _application ?? throw new InvalidOperationException("The light event has not been attached to an application.");
+        set => _application = value;
+    }
+
+    public LightEventConfig Config => field ?? Application.Config;
 
     public IGameState GameState { get; protected set; } = new NewtonsoftGameState();
 
@@ -55,7 +62,9 @@ public class LightEvent : ILightEvent
     public virtual void UpdateLights(EffectFrame frame) {
         UpdateTick();
 
-        var layers = Application.Profile.Layers
+        if (_application?.Profile is not { } profile) return;
+
+        var layers = profile.Layers
             .Where(l => l.Enabled)
             .Reverse()
             .Select(l => l.Render(GameState));
@@ -68,7 +77,9 @@ public class LightEvent : ILightEvent
     public virtual void UpdateOverlayLights(EffectFrame frame) {
         try
         {
-            var appLayers = Application.Profile.OverlayLayers;
+            if (_application?.Profile is not { } profile) return;
+
+            var appLayers = profile.OverlayLayers;
             // Iterate through the layers in reverse order to ensure that the topmost layers are rendered last
             for (var i = appLayers.Count - 1; i >= 0; i--)
             {
@@ -103,15 +114,16 @@ public class LightEvent : ILightEvent
     /// Returns whether or not this LightEvent is active
     /// </summary>
     /// <returns>A boolean value representing if this LightEvent is active</returns>
-    public virtual bool IsEnabled => Application?.Settings?.IsEnabled ?? true;
+    public virtual bool IsEnabled => _application?.Settings?.IsEnabled ?? true;
 
-    public virtual bool IsOverlayEnabled => Application?.Settings?.IsOverlayEnabled ?? true;
+    public virtual bool IsOverlayEnabled => _application?.Settings?.IsOverlayEnabled ?? true;
 
     public bool Initialized { get; private set; }
 
     public virtual void ResetGameState()
     {
-        GameState = (IGameState)Activator.CreateInstance(Application.Config.GameStateType);
+        GameState = Activator.CreateInstance(Config.GameStateType) as IGameState
+                    ?? throw new InvalidOperationException($"Could not create game state {Config.GameStateType}.");
     }
         
     public virtual void OnStart()

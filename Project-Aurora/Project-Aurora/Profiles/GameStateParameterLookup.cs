@@ -52,7 +52,7 @@ public sealed class GameStateParameterLookup
             if (GSIPropertyTypeConverter.TypeToPropertyType(type) != GSIPropertyType.None)
                 _lookup.Add(path, GameStateParameterLookupEntry.Property(name, path, type));
 
-            else if (type.Namespace.Contains("AuroraRgb."))
+            else if (type.Namespace?.Contains("AuroraRgb.") == true)
             {
                 // Else if this not a handlable property, check if it's a node or list of nodes and if so make a folder and visit it's children
                 if (path != "") // If it's the root folder, don't add it

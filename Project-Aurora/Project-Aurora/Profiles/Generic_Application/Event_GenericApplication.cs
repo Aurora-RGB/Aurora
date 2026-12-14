@@ -9,8 +9,9 @@ public class Event_GenericApplication : GameEvent_Generic
 {
     public override void UpdateLights(EffectFrame frame)
     {
+        if (Application.Profile is not GenericApplicationProfile settings) return;
+
         var layers = new Queue<EffectLayer>();
-        var settings = (GenericApplicationProfile)Application.Profile;
         var timeLayers = settings.Layers;
 
         foreach (var layer in timeLayers.Reverse().ToArray())

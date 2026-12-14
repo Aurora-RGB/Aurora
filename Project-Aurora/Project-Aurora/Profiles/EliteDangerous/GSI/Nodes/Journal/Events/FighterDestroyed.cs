@@ -1,7 +1,6 @@
-﻿namespace AuroraRgb.Profiles.EliteDangerous.Journal.Events
+﻿namespace AuroraRgb.Profiles.EliteDangerous.GSI.Nodes.Journal.Events;
+
+public class FighterDestroyed : JournalEvent
 {
-    public class FighterDestroyed : JournalEvent
-    {
         
-    }
 }

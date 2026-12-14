@@ -44,7 +44,7 @@ public class EliteDangerousBackgroundLayerHandler() : LayerHandler<EliteDangerou
 
     public override EffectLayer Render(IGameState state)
     {
-        var gameState = state as GameState_EliteDangerous;
+        if (state is not GameState_EliteDangerous gameState) return EmptyLayer.Instance;
 
         var color = gameState.Status.IsFlagSet(Flag.HUD_DISCOVERY_MODE) ? Properties.DiscoveryModeColor : Properties.CombatModeColor;
         EffectLayer.FillOver(color);

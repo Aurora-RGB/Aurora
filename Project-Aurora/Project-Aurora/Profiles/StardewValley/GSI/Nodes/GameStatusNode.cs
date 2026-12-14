@@ -11,8 +11,8 @@ namespace AuroraRgb.Profiles.StardewValley.GSI.Nodes {
     public class GameStatusNode : AutoJsonNode<GameStatusNode>
     {
         public GameStatus Status;
-        public string CurrentMenu;
-        public string CurrentMinigameCutscene;
+        public string CurrentMenu = string.Empty;
+        public string CurrentMinigameCutscene = string.Empty;
         public bool IsMultiplayer;
         public bool IsChatOpened;
 

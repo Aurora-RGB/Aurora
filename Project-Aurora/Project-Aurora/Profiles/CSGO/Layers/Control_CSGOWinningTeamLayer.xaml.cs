@@ -43,13 +43,13 @@ public partial class Control_CSGOWinningTeamLayer
 
     private void ColorPicker_CT_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
     {
-        if (IsLoaded && settingsset && DataContext is CSGOWinningTeamLayerHandler layerHandler && sender is Xceed.Wpf.Toolkit.ColorPicker && (sender as Xceed.Wpf.Toolkit.ColorPicker).SelectedColor.HasValue)
-            layerHandler.Properties.CtColor = ColorUtils.MediaColorToDrawingColor((sender as Xceed.Wpf.Toolkit.ColorPicker).SelectedColor.Value);
+        if (IsLoaded && settingsset && DataContext is CSGOWinningTeamLayerHandler layerHandler && e.NewValue is { } color)
+            layerHandler.Properties.CtColor = ColorUtils.MediaColorToDrawingColor(color);
     }
 
     private void ColorPicker_T_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
     {
-        if (IsLoaded && settingsset && DataContext is CSGOWinningTeamLayerHandler layerHandler && sender is Xceed.Wpf.Toolkit.ColorPicker && (sender as Xceed.Wpf.Toolkit.ColorPicker).SelectedColor.HasValue)
-            layerHandler.Properties.CtColor = ColorUtils.MediaColorToDrawingColor((sender as Xceed.Wpf.Toolkit.ColorPicker).SelectedColor.Value);
+        if (IsLoaded && settingsset && DataContext is CSGOWinningTeamLayerHandler layerHandler && e.NewValue is { } color)
+            layerHandler.Properties.CtColor = ColorUtils.MediaColorToDrawingColor(color);
     }
 }

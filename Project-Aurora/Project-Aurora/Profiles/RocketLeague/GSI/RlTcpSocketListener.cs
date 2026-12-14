@@ -67,10 +67,8 @@ public sealed class RlTcpSocketListener(IPAddress ipAddress, int port) : IDispos
 
                 ProcessReceivedMessage(rlMessage);
             }
-            catch (JsonException ex)
+            catch (JsonException)
             {
-                // happens way too often, skip
-                // Global.logger.Error(ex, $"[RocketLeagueTcp] Failed to parse JSON");
                 await stream.FlushAsync();
             }
         }
@@ -85,7 +83,8 @@ public sealed class RlTcpSocketListener(IPAddress ipAddress, int port) : IDispos
             case "UpdateState":
             {
                 var tickData = JsonSerializer.Deserialize<RlData>(m.Data, RocketLeagueJsonContext.Default.RlData);
-                RlMessageReceived?.Invoke(this, new RlMessageReceivedEventArgs(m.EventName, tickData));
+                if (tickData is not null)
+                    RlMessageReceived?.Invoke(this, new RlMessageReceivedEventArgs(m.EventName, tickData));
                 break;
             }
             case "MatchCreated":

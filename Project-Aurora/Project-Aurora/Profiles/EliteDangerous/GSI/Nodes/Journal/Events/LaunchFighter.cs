@@ -1,8 +1,7 @@
-﻿namespace AuroraRgb.Profiles.EliteDangerous.Journal.Events
+﻿namespace AuroraRgb.Profiles.EliteDangerous.GSI.Nodes.Journal.Events;
+
+public class LaunchFighter : JournalEvent
 {
-    public class LaunchFighter : JournalEvent
-    {
-        public string Loadout;
-        public bool PlayerControlled;
-    }
+    public string? Loadout;
+    public bool PlayerControlled;
 }

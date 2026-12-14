@@ -24,7 +24,7 @@ public class PlayerNode
     /// <summary>
     /// Player's name
     /// </summary>
-    public string Name  { get; set; }
+    public string Name  { get; set; } = string.Empty;
 
     /// <summary>
     /// Player's team
@@ -35,7 +35,7 @@ public class PlayerNode
     /// <summary>
     /// Player's clan tag
     /// </summary>
-    public string Clan  { get; set; }
+    public string Clan  { get; set; } = string.Empty;
 
     /// <summary>
     /// Player's current activity state

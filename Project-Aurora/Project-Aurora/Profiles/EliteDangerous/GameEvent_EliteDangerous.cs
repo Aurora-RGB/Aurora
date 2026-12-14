@@ -7,8 +7,8 @@ using System.Xml;
 using AuroraRgb.Modules;
 using AuroraRgb.Profiles.EliteDangerous.GSI;
 using AuroraRgb.Profiles.EliteDangerous.GSI.Nodes;
+using AuroraRgb.Profiles.EliteDangerous.GSI.Nodes.Journal;
 using AuroraRgb.Profiles.EliteDangerous.Helpers;
-using AuroraRgb.Profiles.EliteDangerous.Journal;
 using AuroraRgb.Profiles.Generic;
 using Newtonsoft.Json;
 
@@ -47,7 +47,8 @@ public class GameEvent_EliteDangerous : GameEvent_Generic
 
     private void UpdateStatus(Status newStatus)
     {
-        var status = (GameState as GameState_EliteDangerous).Status;
+        if (GameState is not GameState_EliteDangerous state) return;
+        var status = state.Status;
 
         status.timestamp = newStatus.timestamp;
         status.@event = newStatus.@event;
@@ -64,10 +65,10 @@ public class GameEvent_EliteDangerous : GameEvent_Generic
         try
         {
             var newEvent = JsonConvert.DeserializeObject<JournalEvent>(lineValue, _journalSerializerSettings);
-            if (newEvent != null)
+            if (newEvent != null && GameState is GameState_EliteDangerous state)
             {
                 //If the event is known, do something with it
-                (GameState as GameState_EliteDangerous).Journal.ProcessEvent(newEvent);
+                state.Journal.ProcessEvent(newEvent);
             }
         }
         catch (JsonSerializationException e)
@@ -94,19 +95,26 @@ public class GameEvent_EliteDangerous : GameEvent_Generic
 
     private void ReadAllJournalFiles()
     {
-        if (!Directory.Exists(EliteConfig.JournalApiDir))
+        if (!Directory.Exists(EliteConfig.JournalApiDir) || GameState is not GameState_EliteDangerous state)
         {
             return;
         }
             
-        (GameState as GameState_EliteDangerous).Journal.initialJournalRead = true;
-        foreach (var logFile in Directory.GetFiles(EliteConfig.JournalApiDir, "*.log")
-                     .OrderBy(p => new FileInfo(p).CreationTime))
+        var journal = state.Journal;
+        journal.initialJournalRead = true;
+        try
         {
-            _currentJournalFile = logFile;
-            FileWatcher.ReadFileLines(logFile, JournalReadCallback);
+            foreach (var logFile in Directory.GetFiles(EliteConfig.JournalApiDir, "*.log")
+                         .OrderBy(p => new FileInfo(p).CreationTime))
+            {
+                _currentJournalFile = logFile;
+                FileWatcher.ReadFileLines(logFile, JournalReadCallback);
+            }
         }
-        (GameState as GameState_EliteDangerous).Journal.initialJournalRead = false;
+        finally
+        {
+            journal.initialJournalRead = false;
+        }
     }
 
     private void SwitchToNewJournalFile(object? sender, FileSystemEventArgs e)
@@ -189,33 +197,32 @@ public class GameEvent_EliteDangerous : GameEvent_Generic
     {
         if (!File.Exists(EliteConfig.BindingsPresetFile)) return;
         var currentBindPrefix = File.ReadAllText(EliteConfig.BindingsPresetFile).Split("\n");
-        _currentBindFile = SearchForBindsFile(EliteConfig.BindingsDir, currentBindPrefix[1].Trim());
+        if (currentBindPrefix.Length < 2) return;
+        var bindPrefix = currentBindPrefix[1].Trim();
+        _currentBindFile = SearchForBindsFile(EliteConfig.BindingsDir, bindPrefix);
 
         if (_currentBindFile == null)
         {
             Global.logger.Error("Custom binds not found. Should check default directory");
-            var currentGamePath = ((EliteDangerousSettings) Application.Settings).GamePath;
-
+            var settings = Application.Settings as EliteDangerousSettings;
+            var currentGamePath = settings?.GamePath;
             var defaultBindsDirectory = GetDefaultBindsDirectoryFromGamePath(currentGamePath);
             if (defaultBindsDirectory == null)
             {
-                currentGamePath = null;
-            }
-
-            if (currentGamePath == null)
-            {
-                var active = GetActiveProcess();
+                using var active = GetActiveProcess();
                 currentGamePath = active.MainModule?.FileName;
                 defaultBindsDirectory = GetDefaultBindsDirectoryFromGamePath(currentGamePath);
-                        
+
                 Global.logger.Information("Game process path: {Path}", currentGamePath);
                 Global.logger.Information("Directory from process path: {Directory}", defaultBindsDirectory);
             }
 
             if (defaultBindsDirectory != null)
             {
-                ((EliteDangerousSettings) Application.Settings).GamePath = currentGamePath;
-                _currentBindFile = SearchForBindsFile(defaultBindsDirectory, currentBindPrefix[1]);
+                if (settings is not null && currentGamePath is not null)
+                    settings.GamePath = currentGamePath;
+
+                _currentBindFile = SearchForBindsFile(defaultBindsDirectory, bindPrefix);
                 if (_currentBindFile != null)
                 {
                     Global.logger.Information("Found default binds file: {File}", _currentBindFile);
@@ -223,9 +230,9 @@ public class GameEvent_EliteDangerous : GameEvent_Generic
             }
         }
 
-        if (_currentBindFile != null)
+        if (_currentBindFile is { } bindFile)
         {
-            ParseBindFile();
+            ParseBindFile(bindFile);
         }
         else
         {
@@ -233,40 +240,22 @@ public class GameEvent_EliteDangerous : GameEvent_Generic
         }
     }
 
-    private string? GetDefaultBindsDirectoryFromGamePath(string gamePath)
+    private static string? GetDefaultBindsDirectoryFromGamePath(string? gamePath)
     {
-        string defaultBindsDirectory = null;
-        if (!File.Exists(gamePath)) return defaultBindsDirectory;
-        var bindsDirectory = Path.Combine(Path.GetDirectoryName(gamePath), "ControlSchemes");
-        if (Directory.Exists(bindsDirectory))
-        {
-            defaultBindsDirectory = bindsDirectory;
-        }
-
-        return defaultBindsDirectory;
+        if (!File.Exists(gamePath) || Path.GetDirectoryName(gamePath) is not { } gameDirectory) return null;
+        var bindsDirectory = Path.Combine(gameDirectory, "ControlSchemes");
+        return Directory.Exists(bindsDirectory) ? bindsDirectory : null;
     }
 
-    private string? SearchForBindsFile(string directory, string filePrefix)
+    private static string? SearchForBindsFile(string directory, string filePrefix)
     {
-        string returnBindsFile = null;
-        foreach (var bindFile in Directory.GetFiles(directory, filePrefix + "*.binds")
-                )
-        {
-            returnBindsFile = bindFile;
-        }
-
-        if (returnBindsFile != null) return returnBindsFile;
-        foreach (var bindFile in Directory.GetFiles(directory, filePrefix + ".binds"))
-        {
-            returnBindsFile = bindFile;
-        }
-
-        return returnBindsFile;
+        return Directory.GetFiles(directory, filePrefix + "*.binds").LastOrDefault()
+            ?? Directory.GetFiles(directory, filePrefix + ".binds").LastOrDefault();
     }
 
-    private void ParseBindFile()
+    private void ParseBindFile(string bindFile)
     {
-        Global.logger.Error("Current bind file: {File}", _currentBindFile);
+        Global.logger.Error("Current bind file: {File}", bindFile);
 
         HashSet<string> modifierKeys = new();
 
@@ -276,31 +265,32 @@ public class GameEvent_EliteDangerous : GameEvent_Generic
         var doc = new XmlDocument();
         try
         {
-            doc.Load(_currentBindFile);
-            var commands = doc.DocumentElement.ChildNodes;
+            doc.Load(bindFile);
+            if (doc.DocumentElement is not { } root) return;
+            var commands = root.ChildNodes;
             foreach (XmlNode command in commands)
             {
                 var bind = new Bind(command.Name);
                 foreach (XmlNode xmlMapping in command.ChildNodes)
                 {
                     if (xmlMapping.Name != "Primary" && xmlMapping.Name != "Secondary") continue;
-                    if(xmlMapping.Attributes["Key"] == null) continue;
+                    if (xmlMapping.Attributes?["Key"] is not { } key) continue;
 
                     var mapping = new Bind.Mapping();
-                    if (xmlMapping.Attributes["Device"].Value == "Keyboard")
+                    if (xmlMapping.Attributes?["Device"]?.Value == "Keyboard")
                     {
-                        mapping.SetKey(xmlMapping.Attributes["Key"].Value);
+                        mapping.SetKey(key.Value);
                     }
 
                     foreach (XmlNode property in xmlMapping.ChildNodes)
                     {
                         if (property.Name != "Modifier") continue;
 
-                        if (property.Attributes["Device"].Value == "Keyboard" &&
-                            !string.IsNullOrEmpty(property.Attributes["Key"].Value))
+                        if (property.Attributes?["Device"]?.Value == "Keyboard" &&
+                            property.Attributes["Key"]?.Value is { Length: > 0 } modifierKey)
                         {
-                            modifierKeys.Add(property.Attributes["Key"].Value);
-                            mapping.AddModifier(property.Attributes["Key"].Value);
+                            modifierKeys.Add(modifierKey);
+                            mapping.AddModifier(modifierKey);
                         }
                     }
 
@@ -317,10 +307,11 @@ public class GameEvent_EliteDangerous : GameEvent_Generic
         }
         catch (FileNotFoundException)
         {
-            Global.logger.Error("Error loading binds file: {File}", _currentBindFile);
+            Global.logger.Error("Error loading binds file: {File}", bindFile);
         }
 
-        var controls = (GameState as GameState_EliteDangerous).Controls;
+        if (GameState is not GameState_EliteDangerous state) return;
+        var controls = state.Controls;
         controls.modifierKeys = modifierKeys;
         controls.commandToBind = commandToBind;
         controls.bindToCommand = bindToCommand;

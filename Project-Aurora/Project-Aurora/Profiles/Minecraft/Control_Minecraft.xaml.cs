@@ -35,7 +35,8 @@ public partial class Control_Minecraft
 
     private void GoToModDownloadPage_Click(object? sender, RoutedEventArgs e)
     {
-        Process.Start("explorer", ((sender as Button).DataContext as ModDetails).Link);
+        if (sender is Button { DataContext: ModDetails mod })
+            Process.Start("explorer", mod.Link);
     }
 
     private void GoToFabricDownloadPage(object? sender, RoutedEventArgs e)
@@ -82,84 +83,99 @@ public partial class Control_Minecraft
 
     #region Preview Handlers
 
-    private GameStateMinecraft State => _profile.Config.Event.GameState as GameStateMinecraft;
+    private GameStateMinecraft? State => _profile.Config.Event.GameState as GameStateMinecraft;
 
     private void InGameCh_Checked(object? sender, RoutedEventArgs e)
     {
-        State.Player.InGame = (sender as CheckBox).IsChecked ?? false;
+        if (State is not { } state || sender is not CheckBox checkBox) return;
+        state.Player.InGame = checkBox.IsChecked == true;
     }
 
     private void HealthSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        State.Player.Health = (float)e.NewValue;
-        State.Player.HealthMax = 20f;
+        if (State is not { } state) return;
+        state.Player.Health = (float)e.NewValue;
+        state.Player.HealthMax = 20f;
     }
 
     private void Slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        State.Player.Absorption = (float)e.NewValue;
+        if (State is not { } state) return;
+        state.Player.Absorption = (float)e.NewValue;
     }
 
     private void HungerSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        State.Player.FoodLevel = (int)e.NewValue;
+        if (State is not { } state) return;
+        state.Player.FoodLevel = (int)e.NewValue;
     }
 
     private void ArmorSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        State.Player.Armor = (int)e.NewValue;
+        if (State is not { } state) return;
+        state.Player.Armor = (int)e.NewValue;
     }
 
     private void ExperienceSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        State.Player.Experience = (float)e.NewValue;
+        if (State is not { } state) return;
+        state.Player.Experience = (float)e.NewValue;
     }
 
     private void IsBurningCh_Checked(object? sender, RoutedEventArgs e)
     {
-        State.Player.IsBurning = (sender as CheckBox).IsChecked ?? false;
+        if (State is not { } state || sender is not CheckBox checkBox) return;
+        state.Player.IsBurning = checkBox.IsChecked == true;
     }
 
     private void IsInWaterCh_Checked(object? sender, RoutedEventArgs e)
     {
-        State.Player.IsInWater = (sender as CheckBox).IsChecked ?? false;
+        if (State is not { } state || sender is not CheckBox checkBox) return;
+        state.Player.IsInWater = checkBox.IsChecked == true;
     }
 
     private void IsSneakingCh_Checked(object? sender, RoutedEventArgs e)
     {
-        State.Player.IsSneaking = (sender as CheckBox).IsChecked ?? false;
+        if (State is not { } state || sender is not CheckBox checkBox) return;
+        state.Player.IsSneaking = checkBox.IsChecked == true;
     }
 
     private void IsRidingCh_Checked(object? sender, RoutedEventArgs e)
     {
-        State.Player.IsRidingHorse = (sender as CheckBox).IsChecked ?? false;
+        if (State is not { } state || sender is not CheckBox checkBox) return;
+        state.Player.IsRidingHorse = checkBox.IsChecked == true;
     }
 
     private void HasWitherCh_Checked(object? sender, RoutedEventArgs e)
     {
-        State.Player.MinecraftPlayerEffects.HasWither = (sender as CheckBox).IsChecked ?? false;
+        if (State is not { } state || sender is not CheckBox checkBox) return;
+        state.Player.MinecraftPlayerEffects.HasWither = checkBox.IsChecked == true;
     }
 
     private void HasPoisonCh_Checked(object? sender, RoutedEventArgs e)
     {
-        State.Player.MinecraftPlayerEffects.HasPoison = (sender as CheckBox).IsChecked ?? false;
+        if (State is not { } state || sender is not CheckBox checkBox) return;
+        state.Player.MinecraftPlayerEffects.HasPoison = checkBox.IsChecked == true;
     }
 
     private void HasRegenCh_Checked(object? sender, RoutedEventArgs e)
     {
-        State.Player.MinecraftPlayerEffects.HasRegeneration = (sender as CheckBox).IsChecked ?? false;
+        if (State is not { } state || sender is not CheckBox checkBox) return;
+        state.Player.MinecraftPlayerEffects.HasRegeneration = checkBox.IsChecked == true;
     }
 
     private void RainStrengthSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        State.World.RainStrength = (float)e.NewValue;
-        State.World.IsRaining = e.NewValue > 0;
+        if (State is not { } state) return;
+        state.World.RainStrength = (float)e.NewValue;
+        state.World.IsRaining = e.NewValue > 0;
     }
 
     private void WorldTimeSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        State.World.WorldTime = (long)(e.NewValue * 24000); // 24000 is max time in Minecraft before next day
-        State.World.IsDayTime = e.NewValue <= 0.5; // At half point, it becomes night time?
+        if (State is not { } state) return;
+        state.World.WorldTime = (long)(e.NewValue * 24000); // 24000 is max time in Minecraft before next day
+        state.World.IsDayTime = e.NewValue <= 0.5; // At half point, it becomes night time?
     }
 
     #endregion

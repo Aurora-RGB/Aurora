@@ -11,11 +11,11 @@ namespace AuroraRgb.Profiles.Slime_Rancher;
 /// </summary>
 public partial class Control_Slime_Rancher
 {
-    private Application profile;
+    private readonly Application _profile;
 
     public Control_Slime_Rancher(Application profile)
     {
-        this.profile = profile;
+        _profile = profile;
 
         InitializeComponent();
     }
@@ -35,36 +35,40 @@ public partial class Control_Slime_Rancher
     #endregion
         
     #region Preview Handlers
-    private GameStateSlimeRancher State => profile.Config.Event.GameState as GameStateSlimeRancher;
+    private GameStateSlimeRancher? State => _profile.Config.Event.GameState as GameStateSlimeRancher;
 
     private void InGameCh_Checked(object? sender, RoutedEventArgs e)
     {
-        if ((sender as CheckBox).IsChecked == true)
+        if (State is not { } state || sender is not CheckBox checkBox) return;
+        if (checkBox.IsChecked == true)
         {
-            State.GameState.State = GameStateEnum.InGame;
+            state.GameState.State = GameStateEnum.InGame;
         }
         else
         {
-            State.GameState.State = GameStateEnum.Menu;
+            state.GameState.State = GameStateEnum.Menu;
         }
     }
 
     private void HealthSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        State.Player.Health.Current = (int)e.NewValue;
-        State.Player.Health.Max = 100;
+        if (State is not { } state) return;
+        state.Player.Health.Current = (int)e.NewValue;
+        state.Player.Health.Max = 100;
     }
 
     private void EnergySlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        State.Player.Energy.Current = (int)e.NewValue;
-        State.Player.Energy.Max = 100;
+        if (State is not { } state) return;
+        state.Player.Energy.Current = (int)e.NewValue;
+        state.Player.Energy.Max = 100;
     }
 
     private void RadSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        State.Player.Radiation.Current = (int)e.NewValue;
-        State.Player.Radiation.Max = 100;
+        if (State is not { } state) return;
+        state.Player.Radiation.Current = (int)e.NewValue;
+        state.Player.Radiation.Max = 100;
     }
     #endregion
 }

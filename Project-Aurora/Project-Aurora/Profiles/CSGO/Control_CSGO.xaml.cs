@@ -1,6 +1,6 @@
 ﻿using System;
 using System.IO;
-using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using AuroraRgb.Profiles.CSGO.GSI;
@@ -13,7 +13,7 @@ namespace AuroraRgb.Profiles.CSGO;
 /// <summary>
 /// Interaction logic for Control_CSGO.xaml
 /// </summary>
-public partial class Control_CSGO
+public partial class ControlCsgo
 {
     private readonly CSGO _profileManager;
 
@@ -22,12 +22,12 @@ public partial class Control_CSGO
 
     private int _previewKills;
     private int _previewKillshs;
+    private int _killPreviewVersion;
 
-    public Control_CSGO(Application profile)
+    public ControlCsgo(Application profile)
     {
-        InitializeComponent();
-
         _profileManager = (CSGO)profile;
+        InitializeComponent();
 
         SetSettings();
 
@@ -75,7 +75,8 @@ public partial class Control_CSGO
 
     private void preview_bomb_remove_effect_timer_Tick(object? sender, EventArgs e)
     {
-        (_profileManager.Config.Event.GameState as GameStateCsgo).Round.Bomb = BombState.Undefined;
+        if (_profileManager.Config.Event.GameState is GameStateCsgo gameState)
+            gameState.Round.Bomb = BombState.Undefined;
         _previewBombRemoveEffectTimer.Stop();
     }
 
@@ -83,7 +84,7 @@ public partial class Control_CSGO
 
     private async void patch_button_Click(object? sender, RoutedEventArgs e)
     {
-        var result = await _profileManager.InstallGsi();;
+        var result = await _profileManager.InstallGsi();
         if (result)
             MessageBox.Show("Aurora GSI Config file installed successfully.");
         else
@@ -92,7 +93,7 @@ public partial class Control_CSGO
 
     private void unpatch_button_Click(object? sender, RoutedEventArgs e)
     {
-        if (UninstallGSI())
+        if (UninstallGsi())
             MessageBox.Show("Aurora GSI Config file uninstalled successfully.");
         else
             MessageBox.Show("Aurora GSI Config file could not be uninstalled.\r\nGame is not installed.");
@@ -102,14 +103,14 @@ public partial class Control_CSGO
 
     private void preview_team_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (preview_team.Items.Count == 0)
+        if (sender is not ComboBox { SelectedItem: PlayerTeam team })
             return;
         if (_profileManager.Config.Event.GameState is not GameStateCsgo eventGameState)
         {
             return;
         }
-        eventGameState.Player.Team = (PlayerTeam)preview_team.SelectedItem;
-        eventGameState.Round.Phase = (PlayerTeam)preview_team.SelectedItem == PlayerTeam.Undefined ? RoundPhase.Undefined : RoundPhase.Live;
+        eventGameState.Player.Team = team;
+        eventGameState.Round.Phase = team == PlayerTeam.Undefined ? RoundPhase.Undefined : RoundPhase.Live;
     }
 
     private void preview_health_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
@@ -118,11 +119,11 @@ public partial class Control_CSGO
         {
             return;
         }
-        var hp_val = (int)preview_health_slider.Value;
+        var hpVal = (int)preview_health_slider.Value;
         if (preview_health_amount != null)
         {
-            preview_health_amount.Content = hp_val + "%";
-            gameState.Player.State.Health = hp_val;
+            preview_health_amount.Content = hpVal + "%";
+            gameState.Player.State.Health = hpVal;
         }
     }
 
@@ -132,51 +133,59 @@ public partial class Control_CSGO
         {
             return;
         }
-        var ammo_val = (int)preview_ammo_slider.Value;
+        var ammoVal = (int)preview_ammo_slider.Value;
         if (preview_ammo_amount != null)
         {
-            preview_ammo_amount.Content = ammo_val + "%";
-            gameState.Player.Weapons.ActiveWeapon.AmmoClip = ammo_val;
+            preview_ammo_amount.Content = ammoVal + "%";
+            gameState.Player.Weapons.ActiveWeapon.AmmoClip = ammoVal;
             gameState.Player.Weapons.ActiveWeapon.AmmoClipMax = 100;
         }
     }
 
     private void preview_flash_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        var flash_val = (int)preview_flash_slider.Value;
+        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState) return;
+
+        var flashVal = (int)e.NewValue;
         if (preview_flash_amount != null)
         {
-            preview_flash_amount.Content = flash_val + "%";
-            (_profileManager.Config.Event.GameState as GameStateCsgo).Player.State.Flashed = (int)(flash_val / 100.0 * 255.0);
+            preview_flash_amount.Content = flashVal + "%";
+            gameState.Player.State.Flashed = (int)(flashVal / 100.0 * 255.0);
         }
     }
 
     private void preview_burning_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        var burning_val = (int)preview_burning_slider.Value;
+        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState) return;
+
+        var burningVal = (int)e.NewValue;
         if (preview_burning_amount != null)
         {
-            preview_burning_amount.Content = burning_val + "%";
-            (_profileManager.Config.Event.GameState as GameStateCsgo).Player.State.Burning = (int)(burning_val / 100.0 * 255.0);
+            preview_burning_amount.Content = burningVal + "%";
+            gameState.Player.State.Burning = (int)(burningVal / 100.0 * 255.0);
         }
     }
 
     private void preview_bomb_start_Click(object? sender, RoutedEventArgs e)
     {
+        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState) return;
+
         preview_bomb_defused.IsEnabled = true;
         preview_bomb_start.IsEnabled = false;
 
-        (_profileManager.Config.Event.GameState as GameStateCsgo).Round.Bomb = BombState.Planted;
+        gameState.Round.Bomb = BombState.Planted;
         _previewBombTimer.Start();
         _previewBombRemoveEffectTimer.Stop();
     }
 
     private void preview_bomb_defused_Click(object? sender, RoutedEventArgs e)
     {
+        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState) return;
+
         preview_bomb_defused.IsEnabled = false;
         preview_bomb_start.IsEnabled = true;
 
-        (_profileManager.Config.Event.GameState as GameStateCsgo).Round.Bomb = BombState.Defused;
+        gameState.Round.Bomb = BombState.Defused;
         _previewBombTimer.Stop();
         _previewBombRemoveEffectTimer.Start();
     }
@@ -191,7 +200,7 @@ public partial class Control_CSGO
                                     preview_typing_enabled.IsChecked.Value ? PlayerActivity.TextInput : PlayerActivity.Undefined;
     }
 
-    private void preview_respawn_Click(object? sender, RoutedEventArgs e)
+    private async void preview_respawn_Click(object? sender, RoutedEventArgs e)
     {
         if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState)
         {
@@ -202,20 +211,15 @@ public partial class Control_CSGO
         gameState.Player.State.Health = 100;
         gameState.Previously.Player.State.Health = 99;
 
-        var curr_hp_val = (int)preview_health_slider.Value;
+        var health = (int)preview_health_slider.Value;
 
-        System.Threading.Timer reset_conditions_timer = null;
-        reset_conditions_timer = new System.Threading.Timer(obj =>
-            {
-                (_profileManager.Config.Event.GameState as GameStateCsgo).Player.State.Health = curr_hp_val;
-                (_profileManager.Config.Event.GameState as GameStateCsgo).Previously.Player.State.Health = 100;
-
-                reset_conditions_timer.Dispose();
-            },
-            null, 500, Timeout.Infinite);
+        await Task.Delay(500);
+        if (!ReferenceEquals(gameState, _profileManager.Config.Event.GameState)) return;
+        gameState.Player.State.Health = health;
+        gameState.Previously.Player.State.Health = 100;
     }
 
-    private void preview_addkill_hs_Click(object? sender, RoutedEventArgs e)
+    private async void preview_addkill_hs_Click(object? sender, RoutedEventArgs e)
     {
         if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState)
         {
@@ -228,22 +232,10 @@ public partial class Control_CSGO
         gameState.Previously.Player.State.RoundKillHS = _previewKillshs;
         gameState.Player.State.RoundKillHS = ++_previewKillshs;
 
-        System.Threading.Timer resetConditionsTimer = null;
-        resetConditionsTimer = new System.Threading.Timer(obj =>
-            {
-                gameState.Previously.Player.State.RoundKills = _previewKills;
-                gameState.Player.State.RoundKills = _previewKills;
-                gameState.Previously.Player.State.RoundKillHS = _previewKillshs;
-                gameState.Player.State.RoundKillHS = _previewKillshs;
-
-                resetConditionsTimer.Dispose();
-            },
-            null, 500, Timeout.Infinite);
-
-        preview_kills_label.Text = $"Kills: {_previewKills} Headshots: {_previewKillshs}";
+        await SettleKillPreview(gameState);
     }
 
-    private void preview_addkill_Click(object? sender, RoutedEventArgs e)
+    private async void preview_addkill_Click(object? sender, RoutedEventArgs e)
     {
         if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState)
         {
@@ -254,19 +246,10 @@ public partial class Control_CSGO
         gameState.Previously.Player.State.RoundKills = _previewKills;
         gameState.Player.State.RoundKills = ++_previewKills;
 
-        System.Threading.Timer resetConditionsTimer = null;
-        resetConditionsTimer = new System.Threading.Timer(obj =>
-            {
-                (_profileManager.Config.Event.GameState as GameStateCsgo).Previously.Player.State.RoundKills = _previewKills;
-                (_profileManager.Config.Event.GameState as GameStateCsgo).Player.State.RoundKills = _previewKills;
-
-                resetConditionsTimer.Dispose();
-            },
-            null, 500, Timeout.Infinite);
-
-        preview_kills_label.Text = $"Kills: {_previewKills} Headshots: {_previewKillshs}";
+        await SettleKillPreview(gameState);
     }
-    private void preview_kills_reset_Click(object? sender, RoutedEventArgs e)
+
+    private async void preview_kills_reset_Click(object? sender, RoutedEventArgs e)
     {
         if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState)
         {
@@ -279,25 +262,27 @@ public partial class Control_CSGO
         gameState.Previously.Player.State.RoundKillHS = _previewKillshs;
         gameState.Player.State.RoundKillHS = 0;
 
-        System.Threading.Timer reset_conditions_timer = null;
-        reset_conditions_timer = new System.Threading.Timer(obj =>
-            {
-                (_profileManager.Config.Event.GameState as GameStateCsgo).Previously.Player.State.RoundKills = 0;
-                (_profileManager.Config.Event.GameState as GameStateCsgo).Player.State.RoundKills = 0;
-                (_profileManager.Config.Event.GameState as GameStateCsgo).Previously.Player.State.RoundKillHS = 0;
-                (_profileManager.Config.Event.GameState as GameStateCsgo).Player.State.RoundKillHS = 0;
-
-                reset_conditions_timer.Dispose();
-            },
-            null, 500, Timeout.Infinite);
-
         _previewKills = 0;
         _previewKillshs = 0;
 
-        preview_kills_label.Text = $"Kills: {_previewKills} Headshots: {_previewKillshs}";
+        await SettleKillPreview(gameState);
     }
 
-    private bool UninstallGSI()
+    private async Task SettleKillPreview(GameStateCsgo gameState)
+    {
+        preview_kills_label.Text = $"Kills: {_previewKills} Headshots: {_previewKillshs}";
+
+        var version = ++_killPreviewVersion;
+        await Task.Delay(500);
+        if (version != _killPreviewVersion || !ReferenceEquals(gameState, _profileManager.Config.Event.GameState)) return;
+
+        gameState.Previously.Player.State.RoundKills = _previewKills;
+        gameState.Player.State.RoundKills = _previewKills;
+        gameState.Previously.Player.State.RoundKillHS = _previewKillshs;
+        gameState.Player.State.RoundKillHS = _previewKillshs;
+    }
+
+    private bool UninstallGsi()
     {
         var installPath = SteamUtils.GetGamePath(730);
         if (string.IsNullOrWhiteSpace(installPath)) return false;

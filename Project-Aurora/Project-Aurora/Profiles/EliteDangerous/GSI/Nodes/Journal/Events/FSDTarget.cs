@@ -1,8 +1,7 @@
-﻿namespace AuroraRgb.Profiles.EliteDangerous.Journal.Events
+﻿namespace AuroraRgb.Profiles.EliteDangerous.GSI.Nodes.Journal.Events;
+
+public class FSDTarget : JournalEvent
 {
-    public class FSDTarget : JournalEvent
-    {
-        public string Name;
-        public long SystemAddress;
-    }
+    public string? Name;
+    public long SystemAddress;
 }

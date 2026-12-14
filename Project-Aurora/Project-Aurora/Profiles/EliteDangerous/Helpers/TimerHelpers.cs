@@ -1,37 +1,36 @@
 ﻿using System;
 using System.Timers;
 
-namespace AuroraRgb.Profiles.EliteDangerous.Helpers
+namespace AuroraRgb.Profiles.EliteDangerous.Helpers;
+
+public class DelayedMethodCaller
 {
-    public class DelayedMethodCaller
+    int _delay;
+    Timer _timer = new Timer();
+
+    public DelayedMethodCaller(int delay)
     {
-        int _delay;
-        Timer _timer = new Timer();
+        _delay = delay;
+    }
 
-        public DelayedMethodCaller(int delay)
+    public void CallMethod(Action action)
+    {
+        if (!_timer.Enabled)
         {
-            _delay = delay;
+            _timer = new Timer(_delay)
+            {
+                AutoReset = false
+            };
+            _timer.Elapsed += (object? sender, ElapsedEventArgs e) =>
+            {
+                action();
+            };
+            _timer.Start();
         }
-
-        public void CallMethod(Action action)
+        else
         {
-            if (!_timer.Enabled)
-            {
-                _timer = new Timer(_delay)
-                {
-                    AutoReset = false
-                };
-                _timer.Elapsed += (object? sender, ElapsedEventArgs e) =>
-                {
-                    action();
-                };
-                _timer.Start();
-            }
-            else
-            {
-                _timer.Stop();
-                _timer.Start();
-            }
+            _timer.Stop();
+            _timer.Start();
         }
     }
 }

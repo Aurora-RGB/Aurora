@@ -32,29 +32,29 @@ public partial class Control_Dota2ItemLayer
 
     private void SetSettings()
     {
-        if (DataContext is not Dota2ItemLayerHandler || _settingsSet) return;
+        if (DataContext is not Dota2ItemLayerHandler layerHandler || _settingsSet) return;
 
-        ColorPicker_Item_Empty.SelectedColor = ColorUtils.DrawingColorToMediaColor(((Dota2ItemLayerHandler)DataContext).Properties.EmptyItemColor);
-        ColorPicker_Item_Cooldown.SelectedColor = ColorUtils.DrawingColorToMediaColor(((Dota2ItemLayerHandler)DataContext).Properties.ItemCooldownColor);
-        ColorPicker_Item_NoCharges.SelectedColor = ColorUtils.DrawingColorToMediaColor(((Dota2ItemLayerHandler)DataContext).Properties.ItemNoChargersColor);
-        ColorPicker_Item_Color.SelectedColor = ColorUtils.DrawingColorToMediaColor(((Dota2ItemLayerHandler)DataContext).Properties.ItemsColor);
-        CheckBox_Use_Item_Colors.IsChecked = ((Dota2ItemLayerHandler)DataContext).Properties.UseItemColors;
+        ColorPicker_Item_Empty.SelectedColor = ColorUtils.DrawingColorToMediaColor(layerHandler.Properties.EmptyItemColor);
+        ColorPicker_Item_Cooldown.SelectedColor = ColorUtils.DrawingColorToMediaColor(layerHandler.Properties.ItemCooldownColor);
+        ColorPicker_Item_NoCharges.SelectedColor = ColorUtils.DrawingColorToMediaColor(layerHandler.Properties.ItemNoChargersColor);
+        ColorPicker_Item_Color.SelectedColor = ColorUtils.DrawingColorToMediaColor(layerHandler.Properties.ItemsColor);
+        CheckBox_Use_Item_Colors.IsChecked = layerHandler.Properties.UseItemColors;
 
-        UIUtils.SetSingleKey(item_slot1_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 0);
-        UIUtils.SetSingleKey(item_slot2_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 1);
-        UIUtils.SetSingleKey(item_slot3_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 2);
-        UIUtils.SetSingleKey(item_slot4_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 3);
-        UIUtils.SetSingleKey(item_slot5_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 4);
-        UIUtils.SetSingleKey(item_slot6_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 5);
-        UIUtils.SetSingleKey(item_slot7_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 6);
-        UIUtils.SetSingleKey(item_slot8_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 7);
-        UIUtils.SetSingleKey(item_slot9_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 8);
-        UIUtils.SetSingleKey(stash_slot1_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 9);
-        UIUtils.SetSingleKey(stash_slot2_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 10);
-        UIUtils.SetSingleKey(stash_slot3_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 11);
-        UIUtils.SetSingleKey(stash_slot4_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 12);
-        UIUtils.SetSingleKey(stash_slot5_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 13);
-        UIUtils.SetSingleKey(stash_slot6_textblock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, 14);
+        UIUtils.SetSingleKey(item_slot1_textblock, layerHandler.Properties.ItemKeys, 0);
+        UIUtils.SetSingleKey(item_slot2_textblock, layerHandler.Properties.ItemKeys, 1);
+        UIUtils.SetSingleKey(item_slot3_textblock, layerHandler.Properties.ItemKeys, 2);
+        UIUtils.SetSingleKey(item_slot4_textblock, layerHandler.Properties.ItemKeys, 3);
+        UIUtils.SetSingleKey(item_slot5_textblock, layerHandler.Properties.ItemKeys, 4);
+        UIUtils.SetSingleKey(item_slot6_textblock, layerHandler.Properties.ItemKeys, 5);
+        UIUtils.SetSingleKey(item_slot7_textblock, layerHandler.Properties.ItemKeys, 6);
+        UIUtils.SetSingleKey(item_slot8_textblock, layerHandler.Properties.ItemKeys, 7);
+        UIUtils.SetSingleKey(item_slot9_textblock, layerHandler.Properties.ItemKeys, 8);
+        UIUtils.SetSingleKey(stash_slot1_textblock, layerHandler.Properties.ItemKeys, 9);
+        UIUtils.SetSingleKey(stash_slot2_textblock, layerHandler.Properties.ItemKeys, 10);
+        UIUtils.SetSingleKey(stash_slot3_textblock, layerHandler.Properties.ItemKeys, 11);
+        UIUtils.SetSingleKey(stash_slot4_textblock, layerHandler.Properties.ItemKeys, 12);
+        UIUtils.SetSingleKey(stash_slot5_textblock, layerHandler.Properties.ItemKeys, 13);
+        UIUtils.SetSingleKey(stash_slot6_textblock, layerHandler.Properties.ItemKeys, 14);
 
         _settingsSet = true;
     }
@@ -68,153 +68,78 @@ public partial class Control_Dota2ItemLayer
 
     private void item_slot1_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Item Slot 1 Key", (TextBlock)sender, item1_keys_callback);
-    }
-
-    private void item1_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, item_slot1_textblock, 0);
+        RecordSingleKey("Dota 2 - Item Slot 1 Key", item_slot1_textblock, resultingKeys => ChangeKeybind(resultingKeys, item_slot1_textblock, 0));
     }
 
     private void item_slot2_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Item Slot 2 Key", (TextBlock)sender, item2_keys_callback);
-    }
-
-    private void item2_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, item_slot2_textblock, 1);
+        RecordSingleKey("Dota 2 - Item Slot 2 Key", item_slot2_textblock, resultingKeys => ChangeKeybind(resultingKeys, item_slot2_textblock, 1));
     }
 
     private void item_slot3_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Item Slot 3 Key", (TextBlock)sender, item3_keys_callback);
-    }
-
-    private void item3_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, item_slot3_textblock, 2);
+        RecordSingleKey("Dota 2 - Item Slot 3 Key", item_slot3_textblock, resultingKeys => ChangeKeybind(resultingKeys, item_slot3_textblock, 2));
     }
 
     private void item_slot4_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Item Slot 4 Key", (TextBlock)sender, item4_keys_callback);
-    }
-
-    private void item4_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, item_slot4_textblock, 3);
+        RecordSingleKey("Dota 2 - Item Slot 4 Key", item_slot4_textblock, resultingKeys => ChangeKeybind(resultingKeys, item_slot4_textblock, 3));
     }
 
     private void item_slot5_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Item Slot 5 Key", (TextBlock)sender, item5_keys_callback);
-    }
-
-    private void item5_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, item_slot5_textblock, 4);
+        RecordSingleKey("Dota 2 - Item Slot 5 Key", item_slot5_textblock, resultingKeys => ChangeKeybind(resultingKeys, item_slot5_textblock, 4));
     }
 
     private void item_slot6_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Item Slot 6 Key", (TextBlock)sender, item6_keys_callback);
-    }
-
-    private void item6_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, item_slot6_textblock, 5);
+        RecordSingleKey("Dota 2 - Item Slot 6 Key", item_slot6_textblock, resultingKeys => ChangeKeybind(resultingKeys, item_slot6_textblock, 5));
     }
 
 
     private void item_slot7_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Item Slot 7 Key", (TextBlock)sender, item7_keys_callback);
-    }
-
-    private void item7_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, item_slot7_textblock, 6);
+        RecordSingleKey("Dota 2 - Item Slot 7 Key", item_slot7_textblock, resultingKeys => ChangeKeybind(resultingKeys, item_slot7_textblock, 6));
     }
 
     private void item_slot8_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Item Slot 8 Key", (TextBlock)sender, item8_keys_callback);
-    }
-
-    private void item8_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, item_slot8_textblock, 7);
+        RecordSingleKey("Dota 2 - Item Slot 8 Key", item_slot8_textblock, resultingKeys => ChangeKeybind(resultingKeys, item_slot8_textblock, 7));
     }
 
     private void item_slot9_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Item Slot 9 Key", (TextBlock)sender, item9_keys_callback);
-    }
-
-    private void item9_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, item_slot9_textblock, 8);
+        RecordSingleKey("Dota 2 - Item Slot 9 Key", item_slot9_textblock, resultingKeys => ChangeKeybind(resultingKeys, item_slot9_textblock, 8));
     }
 
     private void stash_slot1_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Stash Slot 1 Key", (TextBlock)sender, stash1_keys_callback);
-    }
-
-    private void stash1_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, stash_slot1_textblock, 9);
+        RecordSingleKey("Dota 2 - Stash Slot 1 Key", stash_slot1_textblock, resultingKeys => ChangeKeybind(resultingKeys, stash_slot1_textblock, 9));
     }
 
     private void stash_slot2_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Stash Slot 2 Key", (TextBlock)sender, stash2_keys_callback);
-    }
-
-    private void stash2_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, stash_slot2_textblock, 10);
+        RecordSingleKey("Dota 2 - Stash Slot 2 Key", stash_slot2_textblock, resultingKeys => ChangeKeybind(resultingKeys, stash_slot2_textblock, 10));
     }
 
     private void stash_slot3_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Stash Slot 3 Key", (TextBlock)sender, stash3_keys_callback);
-    }
-
-    private void stash3_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, stash_slot3_textblock, 11);
+        RecordSingleKey("Dota 2 - Stash Slot 3 Key", stash_slot3_textblock, resultingKeys => ChangeKeybind(resultingKeys, stash_slot3_textblock, 11));
     }
 
     private void stash_slot4_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Stash Slot 4 Key", (TextBlock)sender, stash4_keys_callback);
-    }
-
-    private void stash4_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, stash_slot4_textblock, 12);
+        RecordSingleKey("Dota 2 - Stash Slot 4 Key", stash_slot4_textblock, resultingKeys => ChangeKeybind(resultingKeys, stash_slot4_textblock, 12));
     }
 
     private void stash_slot5_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Stash Slot 5 Key", (TextBlock)sender, stash5_keys_callback);
-    }
-
-    private void stash5_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, stash_slot5_textblock, 13);
+        RecordSingleKey("Dota 2 - Stash Slot 5 Key", stash_slot5_textblock, resultingKeys => ChangeKeybind(resultingKeys, stash_slot5_textblock, 13));
     }
 
     private void stash_slot6_textblock_MouseDown(object? sender, MouseButtonEventArgs e)
     {
-        RecordSingleKey("Dota 2 - Stash Slot 6 Key", (TextBlock)sender, stash6_keys_callback);
-    }
-
-    private void stash6_keys_callback(DeviceKeys[] resultingKeys)
-    {
-        ChangeKeybind(resultingKeys, stash_slot6_textblock, 14);
+        RecordSingleKey("Dota 2 - Stash Slot 6 Key", stash_slot6_textblock, resultingKeys => ChangeKeybind(resultingKeys, stash_slot6_textblock, 14));
     }
 
     private void ChangeKeybind(IReadOnlyList<DeviceKeys> resultingKeys, TextBlock textBlock, int itemPosition)
@@ -223,75 +148,77 @@ public partial class Control_Dota2ItemLayer
         {
             textBlock.Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
 
-            if (resultingKeys.Count <= 0) return;
+            if (resultingKeys.Count == 0 || DataContext is not Dota2ItemLayerHandler layerHandler) return;
             if (IsLoaded)
-                ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys[itemPosition] = resultingKeys[0];
+                layerHandler.Properties.ItemKeys[itemPosition] = resultingKeys[0];
 
-            UIUtils.SetSingleKey(textBlock, ((Dota2ItemLayerHandler)DataContext).Properties.ItemKeys, itemPosition);
+            UIUtils.SetSingleKey(textBlock, layerHandler.Properties.ItemKeys, itemPosition);
         });
     }
 
     private void RecordSingleKey(string recorder, TextBlock textBlock, KeyRecorder.RecordingFinishedHandler callback)
     {
-        if (Global.key_recorder.IsRecording())
-        {
-            if (Global.key_recorder.GetRecordingType().Equals(recorder))
-            {
-                Global.key_recorder.StopRecording();
+        if (Global.key_recorder is not { } keyRecorder) return;
 
-                Global.key_recorder.Reset();
+        if (keyRecorder.IsRecording())
+        {
+            if (keyRecorder.GetRecordingType().Equals(recorder))
+            {
+                keyRecorder.StopRecording();
+
+                keyRecorder.Reset();
             }
             else
             {
-                MessageBox.Show("You are already recording a key sequence for " + Global.key_recorder.GetRecordingType());
+                MessageBox.Show("You are already recording a key sequence for " + keyRecorder.GetRecordingType());
             }
         }
         else
         {
-            Global.key_recorder.FinishedRecording += KeyRecorderOnFinishedRecording;
+            keyRecorder.FinishedRecording += KeyRecorderOnFinishedRecording;
             void KeyRecorderOnFinishedRecording(DeviceKeys[] resultingKeys)
             {
-                Global.key_recorder.FinishedRecording -= KeyRecorderOnFinishedRecording;
+                keyRecorder.FinishedRecording -= KeyRecorderOnFinishedRecording;
                 if (resultingKeys.Length == 0)
                 {
                     return;
                 }
                 callback(resultingKeys);
-                Global.key_recorder.Reset();
+                keyRecorder.Reset();
             }
 
-            Global.key_recorder.StartRecording(recorder, true);
+            keyRecorder.StartRecording(recorder, true);
             textBlock.Background = new SolidColorBrush(Color.FromArgb(255, 255, 0, 0));
         }
     }
 
     private void ColorPicker_Item_Empty_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
     {
-        if (IsLoaded && _settingsSet && DataContext is Dota2ItemLayerHandler && sender is ColorPicker { SelectedColor: not null } colorPicker)
-            ((Dota2ItemLayerHandler)DataContext).Properties.EmptyItemColor = ColorUtils.MediaColorToDrawingColor(colorPicker.SelectedColor.Value);
+        if (IsLoaded && _settingsSet && DataContext is Dota2ItemLayerHandler layerHandler && sender is ColorPicker { SelectedColor: not null } colorPicker)
+            layerHandler.Properties.EmptyItemColor = ColorUtils.MediaColorToDrawingColor(colorPicker.SelectedColor.Value);
     }
 
     private void ColorPicker_Item_Cooldown_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
     {
-        if (IsLoaded && _settingsSet && DataContext is Dota2ItemLayerHandler && sender is ColorPicker { SelectedColor: not null } colorPicker)
-            ((Dota2ItemLayerHandler)DataContext).Properties.ItemCooldownColor = ColorUtils.MediaColorToDrawingColor(colorPicker.SelectedColor.Value);
+        if (IsLoaded && _settingsSet && DataContext is Dota2ItemLayerHandler layerHandler && sender is ColorPicker { SelectedColor: not null } colorPicker)
+            layerHandler.Properties.ItemCooldownColor = ColorUtils.MediaColorToDrawingColor(colorPicker.SelectedColor.Value);
     }
 
     private void ColorPicker_Item_NoCharges_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
     {
-        if (IsLoaded && _settingsSet && DataContext is Dota2ItemLayerHandler && sender is ColorPicker { SelectedColor: not null } colorPicker)
-            ((Dota2ItemLayerHandler)DataContext).Properties.ItemNoChargersColor = ColorUtils.MediaColorToDrawingColor(colorPicker.SelectedColor.Value);
+        if (IsLoaded && _settingsSet && DataContext is Dota2ItemLayerHandler layerHandler && sender is ColorPicker { SelectedColor: not null } colorPicker)
+            layerHandler.Properties.ItemNoChargersColor = ColorUtils.MediaColorToDrawingColor(colorPicker.SelectedColor.Value);
     }
 
     private void ColorPicker_Item_Color_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
     {
-        if (IsLoaded && _settingsSet && DataContext is Dota2ItemLayerHandler && sender is ColorPicker { SelectedColor: not null } colorPicker)
-            ((Dota2ItemLayerHandler)DataContext).Properties.ItemsColor = ColorUtils.MediaColorToDrawingColor(colorPicker.SelectedColor.Value);
+        if (IsLoaded && _settingsSet && DataContext is Dota2ItemLayerHandler layerHandler && sender is ColorPicker { SelectedColor: not null } colorPicker)
+            layerHandler.Properties.ItemsColor = ColorUtils.MediaColorToDrawingColor(colorPicker.SelectedColor.Value);
     }
 
     private void CheckBox_Use_Item_Colors_Checked(object? sender, RoutedEventArgs e)
     {
-        if (IsLoaded && _settingsSet && DataContext is Dota2ItemLayerHandler && sender is CheckBox { IsChecked: not null } checkBox)
-            ((Dota2ItemLayerHandler)DataContext).Properties.UseItemColors = checkBox.IsChecked.Value;
+        if (IsLoaded && _settingsSet && DataContext is Dota2ItemLayerHandler layerHandler && sender is CheckBox { IsChecked: not null } checkBox)
+            layerHandler.Properties.UseItemColors = checkBox.IsChecked.Value;
     }
 }

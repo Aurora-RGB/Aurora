@@ -1,8 +1,7 @@
-﻿namespace AuroraRgb.Profiles.EliteDangerous.Journal.Events
+﻿namespace AuroraRgb.Profiles.EliteDangerous.GSI.Nodes.Journal.Events;
+
+public class SupercruiseEntry : JournalEvent
 {
-    public class SupercruiseEntry : JournalEvent
-    {
-        public string StarSystem;
-        public long SystemAddress;
-    }
+    public string? StarSystem;
+    public long SystemAddress;
 }

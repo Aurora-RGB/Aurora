@@ -63,7 +63,8 @@ public static class Pd2GsiUtils
             var entryName = entry.Name;
             var fullPath = Path.Combine(modFolder, entryName).Replace("\\Payday2-GSI-main", "");
 
-            Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
+            if (Path.GetDirectoryName(fullPath) is not { } entryDirectory) continue;
+            Directory.CreateDirectory(entryDirectory);
 
             await using var entryFileStream = File.Create(fullPath);
             await zipInputStream.CopyToAsync(entryFileStream);

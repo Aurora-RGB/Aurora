@@ -39,16 +39,15 @@ public partial class Control_XCOM
             MessageBox.Show("Aurora LightFX Wrapper could not be uninstalled.\r\nGame is not installed.");
     }
 
-    private bool InstallWrapper(string installpath = "")
+    private bool InstallWrapper(string? installpath = null)
     {
         if (string.IsNullOrWhiteSpace(installpath))
             installpath = SteamUtils.GetGamePath(200510);
 
         if (string.IsNullOrWhiteSpace(installpath)) return false;
-        var path = Path.Combine(installpath, "Binaries", "Win32", "LightFX.dll");
-
-        if (!File.Exists(path))
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
+        var pathDirectory = Path.Combine(installpath, "Binaries", "Win32");
+        Directory.CreateDirectory(pathDirectory);
+        var path = Path.Combine(pathDirectory, "LightFX.dll");
 
         using var wrapper = EmbeddedResource_Resources_Win32.Aurora_LightFXWrapper_dll.GetStream();
         using var destination = File.Create(path);

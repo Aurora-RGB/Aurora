@@ -44,7 +44,8 @@ public class AutoJsonNode<TSelf> : Node where TSelf : AutoJsonNode<TSelf> {
                         field switch
                         {
                             FieldInfo f => Field(selfParam, f),
-                            PropertyInfo p => Property(selfParam, p)
+                            PropertyInfo p => Property(selfParam, p),
+                            _ => throw new InvalidOperationException($"Unsupported member: {field.Name}")
                         },
                         Call(selfParam, getter, Constant(field.GetCustomAttribute<AutoJsonPropertyNameAttribute>()?.Path ?? field.Name))
                     )
@@ -70,8 +71,8 @@ public class AutoJsonNode<TSelf> : Node where TSelf : AutoJsonNode<TSelf> {
         .ToDictionary(m => m.ReturnType, m => m);
 
     // Special methods (with signatures that don't match the others)
-    private static readonly MethodInfo ArrayMethod = typeof(TSelf).GetMethod("GetArray", bf);
-    private static readonly MethodInfo EnumMethod = typeof(TSelf).GetMethod("GetEnum", bf);
+    private static readonly MethodInfo? ArrayMethod = typeof(TSelf).GetMethod(nameof(GetArray), bf);
+    private static readonly MethodInfo? EnumMethod = typeof(TSelf).GetMethod(nameof(GetEnum), bf);
 
     /// <summary>
     /// Tries to get the relevant get method on <see cref="Node{TClass}"/> for the given data type. Returns false if no method found.<para/>
@@ -81,9 +82,9 @@ public class AutoJsonNode<TSelf> : Node where TSelf : AutoJsonNode<TSelf> {
     /// </code></summary>
     private static bool TryGetMethodForType(Type type, [MaybeNullWhen(false)]out MethodInfo method) {
         if (type.IsEnum)
-            method = EnumMethod.MakeGenericMethod(type);
-        else if (type.IsArray)
-            method = ArrayMethod.MakeGenericMethod(type.GetElementType());
+            method = EnumMethod?.MakeGenericMethod(type);
+        else if (type.IsArray && type.GetElementType() is { } elementType)
+            method = ArrayMethod?.MakeGenericMethod(elementType);
         else if (Methods.TryGetValue(type, out var mi))
             method = mi;
         else

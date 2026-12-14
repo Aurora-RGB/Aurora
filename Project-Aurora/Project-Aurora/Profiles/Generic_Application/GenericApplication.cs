@@ -52,7 +52,7 @@ public class GenericApplication : Application
     {
         await base.LoadSettings(settingsType);
 
-        var genericApplicationSettings = (GenericApplicationSettings)Settings!;
+        if (Settings is not GenericApplicationSettings genericApplicationSettings) return;
         
         var additionalProcessNames = genericApplicationSettings.AdditionalProcesses;
         if (additionalProcessNames.Length != 0)
@@ -73,11 +73,4 @@ public class GenericApplication : Application
         return Path.Combine(Global.AppDataDirectory, "AdditionalProfiles", Config.ID);
     }
 
-    protected override ApplicationProfile CreateNewProfile(string profileName)
-    {
-        var profile = (ApplicationProfile)Activator.CreateInstance(Config.ProfileType);
-        profile.ProfileName = profileName;
-        profile.ProfileFilepath = Path.Combine(GetProfileFolderPath(), GetUnusedFilename(GetProfileFolderPath(), profile.ProfileName) + ".json");
-        return profile;
-    }
 }

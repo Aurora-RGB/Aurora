@@ -30,10 +30,8 @@ public partial class Control_GW2
     private bool InstallWrapper(string installPath = "")
     {
         if (string.IsNullOrWhiteSpace(installPath)) return false;
+        Directory.CreateDirectory(installPath);
         var path = Path.Combine(installPath, "LightFX.dll");
-
-        if (!File.Exists(path))
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
 
         using var wrapper = EmbeddedResource_Resources_Win64.Aurora_LightFXWrapper_dll.GetStream();
         using var destination = File.Create(path);

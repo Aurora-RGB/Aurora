@@ -28,7 +28,7 @@ public partial class Ets2
         _blinkerTimer.Elapsed += BlinkerTimer_Elapsed;
     }
 
-    private GameState_ETS2 GameState => (GameState_ETS2)_profileManager?.Config.Event.GameState;
+    private GameState_ETS2 GameState => (GameState_ETS2)_profileManager.Config.Event.GameState;
 
     /// <summary>
     /// Installs either the 32-bit or 64-bit version of the Telemetry Server DLL.
@@ -39,10 +39,9 @@ public partial class Ets2
         if (string.IsNullOrWhiteSpace(gamePath))
             return false;
             
-        var installPath = Path.Combine(gamePath, "bin", x64 ? "win_x64" : "win_x86", "plugins", "ets2-telemetry-server.dll");
-
-        if (!File.Exists(installPath))
-            Directory.CreateDirectory(Path.GetDirectoryName(installPath));
+        var pluginDirectory = Path.Combine(gamePath, "bin", x64 ? "win_x64" : "win_x86", "plugins");
+        Directory.CreateDirectory(pluginDirectory);
+        var installPath = Path.Combine(pluginDirectory, "ets2-telemetry-server.dll");
 
         var resource = x64
             ? EmbeddedResource_Profiles_ETS2_GSI.ets2_telemetry_server_x64_dll
@@ -101,20 +100,21 @@ public partial class Ets2
     }
 
     private void truckPowerState_SelectionChanged(object? sender, SelectionChangedEventArgs e) {
-        var selected = (TruckPowerComboBoxStates)(sender as ComboBox).SelectedItem;
+        if (sender is not ComboBox { SelectedItem: TruckPowerComboBoxStates selected }) return;
         GameState._memdat.value.electricEnabled = BoolToByte(selected != TruckPowerComboBoxStates.Off); // Electric is true for both electric and engine states
         GameState._memdat.value.engineEnabled = BoolToByte(selected == TruckPowerComboBoxStates.Engine);
     }
 
     private void lights_SelectionChanged(object? sender, SelectionChangedEventArgs e) {
-        var selected = (LightComboBoxStates)(sender as ComboBox).SelectedItem;
+        if (sender is not ComboBox { SelectedItem: LightComboBoxStates selected }) return;
         GameState._memdat.value.lightsParking = BoolToByte(selected == LightComboBoxStates.ParkingLights); // Parking light only comes on when the parking lights are on
         GameState._memdat.value.lightsBeamLow = BoolToByte(selected == LightComboBoxStates.LowBeam || selected == LightComboBoxStates.HighBeam); // Low beam light is on when the low beam is on OR when high beam is on
         GameState._memdat.value.lightsBeamHigh = BoolToByte(selected == LightComboBoxStates.HighBeam); // Highbeam only on when high beam is on
     }
 
     private void blinkers_SelectionChanged(object? sender, SelectionChangedEventArgs e) {
-        _selectedBlinkerMode = (BlinkerComboBoxStates)(sender as ComboBox).SelectedItem;
+        if (sender is not ComboBox { SelectedItem: BlinkerComboBoxStates selected }) return;
+        _selectedBlinkerMode = selected;
         if (_selectedBlinkerMode == BlinkerComboBoxStates.None) {
             _blinkerTimer.Stop();
             SetLeftBlinker(false);
@@ -149,41 +149,45 @@ public partial class Ets2
     }
 
     private void beacon_Checked(object? sender, RoutedEventArgs e) {
-        GameState._memdat.value.lightsBeacon = BoolToByte((sender as CheckBox).IsChecked);
+        if (sender is not CheckBox checkBox) return;
+        GameState._memdat.value.lightsBeacon = BoolToByte(checkBox.IsChecked);
     }
 
     private void trailerAttached_Checked(object? sender, RoutedEventArgs e) {
-        GameState._memdat.value.trailer_attached = BoolToByte((sender as CheckBox).IsChecked);
+        if (sender is not CheckBox checkBox) return;
+        GameState._memdat.value.trailer_attached = BoolToByte(checkBox.IsChecked);
     }
 
     private void cruiseControl_Checked(object? sender, RoutedEventArgs e) {
-        GameState._memdat.value.cruiseControlSpeed = BoolToByte((sender as CheckBox).IsChecked);
+        if (sender is not CheckBox checkBox) return;
+        GameState._memdat.value.cruiseControlSpeed = BoolToByte(checkBox.IsChecked);
     }
 
     private void throttleSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e) {
-        GameState._memdat.value.gameThrottle = (float)(sender as Slider).Value;
+        GameState._memdat.value.gameThrottle = (float)e.NewValue;
     }
 
     private void brakeSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e) {
-        GameState._memdat.value.gameBrake = (float)(sender as Slider).Value;
+        GameState._memdat.value.gameBrake = (float)e.NewValue;
     }
 
     private void engineRpmSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e) {
-        GameState._memdat.value.engineRpm = (float)(sender as Slider).Value;
+        GameState._memdat.value.engineRpm = (float)e.NewValue;
         GameState._memdat.value.engineRpmMax = 1f;
     }
 
     private void handbrake_Checked(object? sender, RoutedEventArgs e) {
-        GameState._memdat.value.parkBrake = BoolToByte((sender as CheckBox).IsChecked);
+        if (sender is not CheckBox checkBox) return;
+        GameState._memdat.value.parkBrake = BoolToByte(checkBox.IsChecked);
     }
 
     private void fuelSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e) {
-        GameState._memdat.value.fuel = (float)(sender as Slider).Value;
+        GameState._memdat.value.fuel = (float)e.NewValue;
         GameState._memdat.value.fuelCapacity = 1;
     }
 
     private void airSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e) {
-        GameState._memdat.value.airPressure = (float)(sender as Slider).Value * GameState.Truck.airPressureMax;
+        GameState._memdat.value.airPressure = (float)e.NewValue * GameState.Truck.airPressureMax;
     }
 
     private byte BoolToByte(bool? v) {

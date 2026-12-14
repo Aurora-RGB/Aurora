@@ -1,9 +1,6 @@
 using AuroraRgb.Profiles.Stationeers.GSI;
-using AuroraRgb.Profiles.Stationeers.GSI.Nodes;
-using AuroraRgb.Profiles.Subnautica.GSI;
 using System.Diagnostics;
 using System.Windows;
-using System.Windows.Controls;
 using Xceed.Wpf.Toolkit;
 
 namespace AuroraRgb.Profiles.Stationeers;
@@ -41,71 +38,70 @@ public partial class Control_Stationeers
 
     #region Preview Handlers
 
-    private GameStateStationeers State => _profile.Config.Event.GameState as GameStateStationeers;
+    private GameStateStationeers? State => _profile.Config.Event.GameState as GameStateStationeers;
 
     private void HealthSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if(State.Player != null)
-        State.Player.Health = (int)e.NewValue;
+        if (State?.Player is { } player)
+            player.Health = (int)e.NewValue;
     }
 
     private void HungerSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (State.Player != null)
-            State.Player.Food = (int)e.NewValue;
+        if (State?.Player is { } player)
+            player.Food = (int)e.NewValue;
     }
 
     private void WaterSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (State.Player != null)
-            State.Player.Water = (int)e.NewValue;
+        if (State?.Player is { } player)
+            player.Water = (int)e.NewValue;
     }
 
     private void Oxygen_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (State.Player != null)
+        if (State?.Player is { } player)
         {
-            State.Player.OxygenTankLevel = (int)e.NewValue;
-            State.Player.OxygenTankCapacity = 100;
+            player.OxygenTankLevel = (int)e.NewValue;
+            player.OxygenTankCapacity = 100;
         }
     }
 
     private void Waste_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (State.Player != null)
+        if (State?.Player is { } player)
         {
-            State.Player.WasteTankLevel = (int)e.NewValue;
-            State.Player.WasteTankCapacity = 100;
+            player.WasteTankLevel = (int)e.NewValue;
+            player.WasteTankCapacity = 100;
         }
     }
 
     private void Fuel_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (State.Player != null)
+        if (State?.Player is { } player)
         {
-            State.Player.FuelTankLevel = (int)e.NewValue;
-            State.Player.FuelTankCapacity = 100;
+            player.FuelTankLevel = (int)e.NewValue;
+            player.FuelTankCapacity = 100;
         }
     }
 
     private void Temp_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (State.Player != null)
-            State.Player.Temperature = (int)e.NewValue;
+        if (State?.Player is { } player)
+            player.Temperature = (int)e.NewValue;
     }
 
     private void Pressure_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (State.Player != null)
-            State.Player.Pressure = (int)e.NewValue;
+        if (State?.Player is { } player)
+            player.Pressure = (int)e.NewValue;
     }
 
 
     private void Preview_BatteryLevel_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
     {
-        if (State.Player != null)
-            if (IsLoaded && sender is IntegerUpDown && (sender as IntegerUpDown).Value.HasValue)
-            State.Player.Battery = (sender as IntegerUpDown).Value.Value;
+        if (IsLoaded && sender is IntegerUpDown { Value: int value } && State?.Player is { } player)
+            player.Battery = value;
     }
     #endregion
 }

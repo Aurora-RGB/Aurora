@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Controls;
@@ -23,7 +24,7 @@ public class EliteDangerousAnimationLayerHandler : LayerHandler<LayerHandlerProp
 {
     private AnimationMix _fsdCountdownMix;
     private AnimationMix _hyperspaceMix;
-    private AnimationMix _hypespaceExitMix;
+    private AnimationMix _hypespaceExitMix = new();
     private StarClass _hyperspaceExitStar = StarClass.None;
 
     private static readonly Dictionary<StarClass, Color> _starColors = new()
@@ -130,7 +131,7 @@ public class EliteDangerousAnimationLayerHandler : LayerHandler<LayerHandlerProp
 
     public override EffectLayer Render(IGameState state)
     {
-        var gameState = (GameState_EliteDangerous)state;
+        if (state is not GameState_EliteDangerous gameState) return EmptyLayer.Instance;
 
         _previousTime = _currentTime;
         _currentTime = Time.GetMillisecondsSinceEpoch();
@@ -209,6 +210,7 @@ public class EliteDangerousAnimationLayerHandler : LayerHandler<LayerHandlerProp
         return EffectLayer;
     }
 
+    [MemberNotNull(nameof(_fsdCountdownMix), nameof(_hyperspaceMix))]
     public void UpdateAnimations()
     {
         _fsdCountdownMix = new AnimationMix();

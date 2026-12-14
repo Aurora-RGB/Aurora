@@ -42,8 +42,8 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
     public GameStateParameterLookup ParameterLookup { get; }
     public event EventHandler? ProfileChanged;
     public LightEventConfig Config { get; }
-    public bool IsEnabled => Initialized && Settings.IsEnabled && !Disposed;
-    public bool IsOverlayEnabled => Initialized && Settings.IsOverlayEnabled && !Disposed;
+    public bool IsEnabled => Initialized && !Disposed && Settings?.IsEnabled == true;
+    public bool IsOverlayEnabled => Initialized && !Disposed && Settings?.IsOverlayEnabled == true;
 
     #endregion
 
@@ -61,7 +61,8 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         {
             return controlFactoryMethod(this);
         }
-        return (UserControl)Activator.CreateInstance(Config.OverviewControlType, this);
+        return Activator.CreateInstance(Config.OverviewControlType, this) as UserControl
+               ?? throw new InvalidOperationException($"Could not create overview control {Config.OverviewControlType}.");
     }
 
     internal Dictionary<string, IEffectScript> EffectScripts { get; } = new();
@@ -87,8 +88,8 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         Profiles = [];
         Profiles.CollectionChanged += (_, e) =>
         {
-            if (e.Action != NotifyCollectionChangedAction.Add) return;
-            foreach (ApplicationProfile prof in e.NewItems)
+            if (e.Action != NotifyCollectionChangedAction.Add || e.NewItems is not { } newItems) return;
+            foreach (ApplicationProfile prof in newItems)
             {
                 prof.SetApplication(this);
             }
@@ -134,9 +135,9 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         return Initialized;
     }
 
-    protected override void SettingsCreateHook() {
-        Settings.IsEnabled = Config.EnableByDefault;
-        Settings.IsOverlayEnabled = Config.EnableOverlaysByDefault;
+    protected override void SettingsCreateHook(ApplicationSettings settings) {
+        settings.IsEnabled = Config.EnableByDefault;
+        settings.IsOverlayEnabled = Config.EnableOverlaysByDefault;
     }
 
     /// <summary>Enables the use of a non-default layer for this application.</summary>
@@ -144,12 +145,13 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
 
     /// <summary>Determines if the given layer handler type can be used by this application.
     /// This is the case either if it is a default handler or has explicitly been allowed for this application.</summary>
-    public bool IsAllowedLayer(Type type) => Global.LightingStateManager.LayerHandlers.TryGetValue(type, out var def) &&
-                                             (def.IsDefault || Config.ExtraAvailableLayers.Contains(type));
+    public bool IsAllowedLayer(Type type) => Global.LightingStateManager is { } lightingStateManager &&
+                                             lightingStateManager.LayerHandlers.TryGetValue(type, out var layer) &&
+                                             (layer.IsDefault || Config.ExtraAvailableLayers.Contains(type));
 
     /// <summary>Gets a list of layers that are allowed to be used by this application.</summary>
     public IEnumerable<LayerHandlerMeta> AllowedLayers
-        => Global.LightingStateManager.LayerHandlers.Values.Where(val => val.IsDefault || Config.ExtraAvailableLayers.Contains(val.Type));
+        => Global.LightingStateManager?.LayerHandlers.Values.Where(layer => layer.IsDefault || Config.ExtraAvailableLayers.Contains(layer.Type)) ?? [];
 
     public void SwitchToProfile(ApplicationProfile? newProfileSettings)
     {
@@ -164,15 +166,17 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         }
 
         Profile = newProfileSettings;
-        Settings.SelectedProfile = Path.GetFileNameWithoutExtension(Profile.ProfileFilepath);
-        Profile.PropertyChanged += Profile_PropertyChanged;
+        if (Settings is { } settings)
+            settings.SelectedProfile = Path.GetFileNameWithoutExtension(newProfileSettings.ProfileFilepath);
+        newProfileSettings.PropertyChanged += Profile_PropertyChanged;
 
         App.Current.Dispatcher.BeginInvoke(() => ProfileChanged?.Invoke(this, EventArgs.Empty));
     }
 
     protected virtual ApplicationProfile CreateNewProfile(string profileName)
     {
-        var profile = (ApplicationProfile)Activator.CreateInstance(Config.ProfileType);
+        var profile = Activator.CreateInstance(Config.ProfileType) as ApplicationProfile
+                      ?? throw new InvalidOperationException($"Could not create profile {Config.ProfileType}.");
         profile.ProfileName = profileName;
         profile.ProfileFilepath = Path.Combine(GetProfileFolderPath(), GetUnusedFilename(GetProfileFolderPath(), profile.ProfileName) + ".json");
         return profile;
@@ -312,9 +316,10 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
                 foreach (var lyr in collection.ToList())
                 {
                     //Remove any Layers that have non-functional handlers
-                    if (!Global.LightingStateManager.LayerHandlers.ContainsKey(lyr.Handler.GetType()))
+                    if (Global.LightingStateManager is { } lightingStateManager &&
+                        !lightingStateManager.LayerHandlers.ContainsKey(lyr.Handler.GetType()))
                     {
-                        prof.Layers.Remove(lyr);
+                        collection.Remove(lyr);
                         continue;
                     }
 
@@ -497,7 +502,7 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
                         foreach (var typ in scriptAssembly.ExportedTypes)
                         {
                             if (!effectType.IsAssignableFrom(typ)) continue;
-                            var obj = (IEffectScript)Activator.CreateInstance(typ);
+                            if (Activator.CreateInstance(typ) is not IEffectScript obj) continue;
                             if (!(obj.ID != null && RegisterEffect(obj.ID, obj)))
                                 Global.logger.Warning("Script {Script} must have a unique string ID variable for the effect {FullName}",
                                     script, typ.FullName);
@@ -590,8 +595,8 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
 
         if (Profile == null)
             SwitchToProfile(Profiles.FirstOrDefault());
-        else
-            Settings.SelectedProfile = Path.GetFileNameWithoutExtension(Profile.ProfileFilepath);
+        else if (Settings is { } settings)
+            settings.SelectedProfile = Path.GetFileNameWithoutExtension(Profile.ProfileFilepath);
 
         if (Profile == null)
             AddDefaultProfile();
@@ -599,7 +604,7 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
 
     private async Task LoadProfileFile(string profilePath, bool selectedProfile)
     {
-        var profileDir = Path.GetDirectoryName(profilePath);
+        var profileDir = Path.GetDirectoryName(profilePath) ?? GetProfileFolderPath();
         var profileFileName = Path.GetFileName(profilePath);
         // find auto-backup save files also ending with .json.bkX
         var saveProfileFile = Directory.EnumerateFiles(profileDir, profileFileName + "*")
@@ -629,15 +634,17 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         if (selectedProfile)
             Profile = profileSettings;
 
-        System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+        _ = System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
         {
-            Profiles.Add(profileSettings);
+            if (!Disposed)
+                Profiles.Add(profileSettings);
         }, DispatcherPriority.Input);
     }
 
     private void SaveProfile()
     {
-        SaveProfile(Profile);
+        if (Profile is { } profile)
+            SaveProfile(profile);
     }
 
     public void SaveProfile(ApplicationProfile profile, string? path = null)
@@ -711,7 +718,7 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
 
         foreach (var profile in Profiles)
             profile.Dispose();
-        Profiles = null;
+        Profiles = [];
         _control = null;
         EffectScripts.Clear();
     }
@@ -731,7 +738,7 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
 
         foreach (var profile in Profiles)
             profile.Dispose();
-        Profiles = null;
+        Profiles = [];
         _control = null;
         EffectScripts.Clear();
     }

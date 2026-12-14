@@ -1,7 +1,6 @@
-﻿namespace AuroraRgb.Profiles.EliteDangerous.Journal.Events
+﻿namespace AuroraRgb.Profiles.EliteDangerous.GSI.Nodes.Journal.Events;
+
+public class Music : JournalEvent
 {
-    public class Music : JournalEvent
-    {
-        public string MusicTrack;
-    }
+    public string? MusicTrack;
 }

@@ -47,7 +47,7 @@ public class NeedsGameState
     {
     }
 
-    public NeedsGameState(GameStateCondition neededGameStateCondition)
+    public NeedsGameState(GameStateCondition? neededGameStateCondition)
     {
         NeededGameStateCondition = neededGameStateCondition;
     }
@@ -61,10 +61,10 @@ public class NeedsGameState
 public partial class GameState_EliteDangerous : GameState
 {
     private Status? _status;
-    private Nodes.Journal? _journal;
+    private JournalFile? _journal;
     private Nodes.Controls? _controls;
 
-    public Nodes.Journal Journal => _journal ??= new Nodes.Journal();
+    public JournalFile Journal => _journal ??= new JournalFile();
 
     public Status Status => _status ??= new Status();
 

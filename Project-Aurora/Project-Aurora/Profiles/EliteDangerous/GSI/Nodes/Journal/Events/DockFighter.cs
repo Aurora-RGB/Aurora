@@ -1,7 +1,6 @@
-﻿namespace AuroraRgb.Profiles.EliteDangerous.Journal.Events
-{
-    public class DockFighter : JournalEvent
-    {
+﻿namespace AuroraRgb.Profiles.EliteDangerous.GSI.Nodes.Journal.Events;
 
-    }
+public class DockFighter : JournalEvent
+{
+
 }

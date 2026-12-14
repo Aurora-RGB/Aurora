@@ -20,7 +20,7 @@ public class ProviderPd2
     /// <summary>
     /// Game's version
     /// </summary>
-    public string Version { get; set; }
+    public string Version { get; set; } = string.Empty;
 
     /// <summary>
     /// Local player's Steam ID

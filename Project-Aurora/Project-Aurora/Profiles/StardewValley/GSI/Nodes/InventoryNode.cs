@@ -9,7 +9,7 @@ namespace AuroraRgb.Profiles.StardewValley.GSI.Nodes {
     public class SelectedSlotNode : AutoJsonNode<SelectedSlotNode>
     {
         public int Number;
-        public string ItemName;
+        public string ItemName = string.Empty;
         public SelectedSlotColorNode CategoryColor => NodeFor<SelectedSlotColorNode>("CategoryColor");
 
         internal SelectedSlotNode(string JSON) : base(JSON) { }

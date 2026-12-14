@@ -20,10 +20,10 @@ public partial class Control_LoL
 
     private void Button_Click(object? sender, RoutedEventArgs e)
     {
-        string lolpath;
+        string? lolpath;
         try
         {
-            lolpath = (string)Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Riot Games, Inc\League of Legends", "Location", null);
+            lolpath = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Riot Games, Inc\League of Legends", "Location", null) as string;
         }
         catch
         {

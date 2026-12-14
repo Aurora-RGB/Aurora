@@ -1,28 +1,28 @@
 ﻿using AuroraRgb.Nodes;
 
-namespace AuroraRgb.Profiles.ETS2.GSI.Nodes {
-    public class NavigationNode : Node {
+namespace AuroraRgb.Profiles.ETS2.GSI.Nodes;
 
-        private Box<ETS2MemoryStruct> _memdat;
+public class NavigationNode : Node {
 
-        /// <summary>Estimated time remaining in seconds.</summary>
-        public int estimatedTime => (int)_memdat.value.navigationTime;
+    private readonly Box<ETS2MemoryStruct> _memdat;
 
-        /// <summary>Estimated distance to the destination in meters.</summary>
-        public int estimatedDistance => (int)_memdat.value.navigationDistance;
+    /// <summary>Estimated time remaining in seconds.</summary>
+    public int estimatedTime => (int)_memdat.value.navigationTime;
 
-        /// <summary>Current value of the "Route Advisor speed limit" in km/h.</summary>
-        public int speedLimit => (int)(_memdat.value.navigationSpeedLimit * 3.6f);
+    /// <summary>Estimated distance to the destination in meters.</summary>
+    public int estimatedDistance => (int)_memdat.value.navigationDistance;
 
-        internal NavigationNode(string JSON) : base (JSON) { }
-        internal NavigationNode() : base() { }
+    /// <summary>Current value of the "Route Advisor speed limit" in km/h.</summary>
+    public int speedLimit => (int)(_memdat.value.navigationSpeedLimit * 3.6f);
 
-        /// <summary>
-        /// Creates an instance of NavigationNode and populates the fields with the given memory data structure.
-        /// </summary>
-        /// <param name="memdat">Data to populate fields with.</param>
-        internal NavigationNode(Box<ETS2MemoryStruct> memdat) {
-            _memdat = memdat;
-        }
+    internal NavigationNode(string JSON) : base (JSON) { _memdat = new Box<ETS2MemoryStruct>(); }
+    internal NavigationNode() : this(new Box<ETS2MemoryStruct>()) { }
+
+    /// <summary>
+    /// Creates an instance of NavigationNode and populates the fields with the given memory data structure.
+    /// </summary>
+    /// <param name="memdat">Data to populate fields with.</param>
+    internal NavigationNode(Box<ETS2MemoryStruct> memdat) {
+        _memdat = memdat;
     }
 }

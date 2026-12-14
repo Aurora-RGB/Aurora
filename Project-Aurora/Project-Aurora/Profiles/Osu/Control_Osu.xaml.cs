@@ -74,8 +74,8 @@ public partial class Control_Osu
             CheckFileExists = true,
         };
 
-        if (dialog.ShowDialog() == DialogResult.OK)
-            then.Invoke(Path.GetDirectoryName(dialog.FileName));
+        if (dialog.ShowDialog() == DialogResult.OK && Path.GetDirectoryName(dialog.FileName) is { } directory)
+            then(directory);
     }
 
     /// <summary>

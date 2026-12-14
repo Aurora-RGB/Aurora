@@ -1,34 +1,34 @@
 ﻿using AuroraRgb.Nodes;
 
-namespace AuroraRgb.Profiles.ETS2.GSI.Nodes {
-    public class JobNode : Node {
+namespace AuroraRgb.Profiles.ETS2.GSI.Nodes;
 
-        private Box<ETS2MemoryStruct> _memdat;
+public class JobNode : Node {
 
-        /// <summary>Reward in internal game-specific currency.</summary>
-        public int income => _memdat.value.jobIncome;
+    private readonly Box<ETS2MemoryStruct> _memdat;
 
-        /// <summary>Localized name of the source city for display purposes.</summary>
-        public string sourceCity;
+    /// <summary>Reward in internal game-specific currency.</summary>
+    public int income => _memdat.value.jobIncome;
 
-        /// <summary>Localized name of the source company for display purposes.</summary>
-        public string sourceCompany;
+    /// <summary>Localized name of the source city for display purposes.</summary>
+    public string sourceCity = string.Empty;
 
-        /// <summary>Localized name of the destination city for display purposes.</summary>
-        public string destinationCity;
+    /// <summary>Localized name of the source company for display purposes.</summary>
+    public string sourceCompany = string.Empty;
 
-        /// <summary>Localized name of the destination company for display purposes.</summary>
-        public string destinationCompany;
+    /// <summary>Localized name of the destination city for display purposes.</summary>
+    public string destinationCity = string.Empty;
 
-        internal JobNode(string JSON) : base (JSON) { }
-        internal JobNode() : base() { }
+    /// <summary>Localized name of the destination company for display purposes.</summary>
+    public string destinationCompany = string.Empty;
 
-        /// <summary>
-        /// Creates an instance of JobNode and populates the fields with the given memory data structure.
-        /// </summary>
-        /// <param name="memdat">Data to populate fields with.</param>
-        internal JobNode(Box<ETS2MemoryStruct> memdat) {
-            _memdat = memdat;
-        }
+    internal JobNode(string JSON) : base (JSON) { _memdat = new Box<ETS2MemoryStruct>(); }
+    internal JobNode() : this(new Box<ETS2MemoryStruct>()) { }
+
+    /// <summary>
+    /// Creates an instance of JobNode and populates the fields with the given memory data structure.
+    /// </summary>
+    /// <param name="memdat">Data to populate fields with.</param>
+    internal JobNode(Box<ETS2MemoryStruct> memdat) {
+        _memdat = memdat;
     }
 }

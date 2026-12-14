@@ -69,7 +69,8 @@ public class LightEventConfig : INotifyPropertyChanged
         _lightEvent = new (() =>
         {
             var evLightEvent = lightEvent.Invoke();
-            evLightEvent.Application = Application;
+            evLightEvent.Application = Application
+                                       ?? throw new InvalidOperationException("The light event configuration has no application.");
             evLightEvent.ResetGameState();
             return evLightEvent;
         });

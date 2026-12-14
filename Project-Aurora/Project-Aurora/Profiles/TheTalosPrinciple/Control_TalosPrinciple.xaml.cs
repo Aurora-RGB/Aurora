@@ -39,7 +39,7 @@ public partial class Control_TalosPrinciple
             MessageBox.Show("Aurora LightFX Wrapper could not be uninstalled.\r\nGame is not installed.");
     }
 
-    private bool InstallWrapper(string installpath = "")
+    private bool InstallWrapper(string? installpath = null)
     {
         if (string.IsNullOrWhiteSpace(installpath))
             installpath = SteamUtils.GetGamePath(257510);
@@ -47,10 +47,9 @@ public partial class Control_TalosPrinciple
 
         if (string.IsNullOrWhiteSpace(installpath)) return false;
         //86
-        var path = Path.Combine(installpath, "Bin", "LightFX.dll");
-
-        if (!File.Exists(path))
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
+        var pathDirectory = Path.Combine(installpath, "Bin");
+        Directory.CreateDirectory(pathDirectory);
+        var path = Path.Combine(pathDirectory, "LightFX.dll");
 
         using (var wrapper = EmbeddedResource_Resources_Win32.Aurora_LightFXWrapper_dll.GetStream())
         using (var destination = File.Create(path))
@@ -59,10 +58,9 @@ public partial class Control_TalosPrinciple
         }
 
         //64
-        var path64 = Path.Combine(installpath, "Bin", "x64", "LightFX.dll");
-
-        if (!File.Exists(path64))
-            Directory.CreateDirectory(Path.GetDirectoryName(path64));
+        var path64Directory = Path.Combine(installpath, "Bin", "x64");
+        Directory.CreateDirectory(path64Directory);
+        var path64 = Path.Combine(path64Directory, "LightFX.dll");
 
         using (var wrapper = EmbeddedResource_Resources_Win64.Aurora_LightFXWrapper_dll.GetStream())
         using (var destination = File.Create(path64))

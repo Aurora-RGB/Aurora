@@ -47,16 +47,14 @@ public partial class Control_DyingLight
     {
     }
 
-    private bool InstallWrapper(string installpath = "")
+    private bool InstallWrapper(string? installpath = null)
     {
         if (string.IsNullOrWhiteSpace(installpath))
             installpath = SteamUtils.GetGamePath(239140);
 
         if (string.IsNullOrWhiteSpace(installpath)) return false;
+        Directory.CreateDirectory(installpath);
         var path = Path.Combine(installpath, "LightFX.dll");
-
-        if (!File.Exists(path))
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
 
         using var wrapper = EmbeddedResource_Resources_Win64.Aurora_LightFXWrapper_dll.GetStream();
         using var destination = File.Create(path);

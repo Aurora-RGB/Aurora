@@ -18,8 +18,9 @@ public abstract class ObjectSettings<T>
     protected async Task SaveSettings(Type settingsType)
     {
         if (Settings == null) {
-            Settings = (T)Activator.CreateInstance(settingsType);
-            SettingsCreateHook();
+            var settings = (T)Activator.CreateInstance(settingsType)!;
+            Settings = settings;
+            SettingsCreateHook(settings);
         }
 
         var dir = Path.GetDirectoryName(SettingsSavePath);
@@ -44,7 +45,7 @@ public abstract class ObjectSettings<T>
     }
 
     /// <summary>A method that is called immediately after the settings being created. Can be overriden to provide specalized handling.</summary>
-    protected virtual void SettingsCreateHook() { }
+    protected virtual void SettingsCreateHook(T settings) { }
 
     protected async Task LoadSettings()
     {
@@ -71,8 +72,9 @@ public abstract class ObjectSettings<T>
         }
         if (Equals(Settings, default(T)))
         {
-            Settings = (T)Activator.CreateInstance(settingsType);
-            SettingsCreateHook();
+            var settings = (T)Activator.CreateInstance(settingsType)!;
+            Settings = settings;;
+            SettingsCreateHook(settings);
         }
     }
 }

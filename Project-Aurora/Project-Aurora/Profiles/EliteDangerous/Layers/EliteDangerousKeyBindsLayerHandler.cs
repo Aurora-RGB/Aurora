@@ -309,8 +309,8 @@ public class EliteDangerousKeyBindsLayerHandler : LayerHandler<EliteDangerousKey
 
     public override EffectLayer Render(IGameState state)
     {
-        GameState_EliteDangerous gameState = state as GameState_EliteDangerous;
-        GSI.Nodes.Controls controls = (state as GameState_EliteDangerous).Controls;
+        if (state is not GameState_EliteDangerous gameState) return EmptyLayer.Instance;
+        var controls = gameState.Controls;
 
         EffectLayer.Clear();
         HashSet<DeviceKeys> leftoverBlendStates = new HashSet<DeviceKeys>(keyBlendStates.Keys);
@@ -339,11 +339,11 @@ public class EliteDangerousKeyBindsLayerHandler : LayerHandler<EliteDangerousKey
 
                 foreach (string command in controlGroup.commands)
                 {
-                    if (!controls.commandToBind.ContainsKey(command)) continue;
+                    if (!controls.commandToBind.TryGetValue(command, out var bind)) continue;
 
                     bool keyWithEffect = KeyPresets.KEY_EFFECTS.ContainsKey(command);
 
-                    foreach (Bind.Mapping mapping in controls.commandToBind[command].mappings)
+                    foreach (Bind.Mapping mapping in bind.mappings)
                     {
                         bool allModifiersPressed = true;
                         foreach (DeviceKeys modifierKey in mapping.modifiers)

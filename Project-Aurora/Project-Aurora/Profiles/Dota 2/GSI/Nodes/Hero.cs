@@ -18,7 +18,7 @@ public class HeroDota2
     /// <summary>
     /// Hero name
     /// </summary>
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// Hero level

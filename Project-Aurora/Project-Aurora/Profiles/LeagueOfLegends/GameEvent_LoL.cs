@@ -57,75 +57,76 @@ public sealed class GameEventLoL : LightEvent
         if (!_updatedOnce)
             return;
 
-        var s = GameState as GameState_LoL;
-
-        if (_allGameData == null)
+        var data = _allGameData;
+        if (data is not { gameData: { } match, activePlayer: { championStats: not null } ap })
         {
             GameState = new GameState_LoL();
             return;
         }
+
+        if (GameState is not GameState_LoL s) return;
 
         try
         {
             #region Match
 
             s.Match.InGame = true;
-            //s.Match.GameMode = EnumUtils.TryParseOr(allGameData.gameData.gameMode, true, GameMode.Unknown);
-            s.Match.GameMode = _allGameData.gameData.gameMode;
-            s.Match.GameTime = _allGameData.gameData.gameTime;
+            s.Match.GameMode = match.gameMode ?? string.Empty;
+            s.Match.GameTime = match.gameTime;
 
             #endregion
 
             #region Player
 
-            var ap = _allGameData.activePlayer;
             s.Player.Level = ap.level;
             s.Player.Gold = ap.currentGold;
-            s.Player.SummonerName = ap.summonerName;
+            s.Player.SummonerName = ap.summonerName ?? string.Empty;
 
             #region Abilities
 
-            s.Player.Abilities.Q.Level = ap.abilities.Q.abilityLevel;
-            s.Player.Abilities.Q.Name = ap.abilities.Q.displayName;
-            s.Player.Abilities.W.Level = ap.abilities.W.abilityLevel;
-            s.Player.Abilities.W.Name = ap.abilities.W.displayName;
-            s.Player.Abilities.E.Level = ap.abilities.E.abilityLevel;
-            s.Player.Abilities.E.Name = ap.abilities.E.displayName;
-            s.Player.Abilities.R.Level = ap.abilities.R.abilityLevel;
-            s.Player.Abilities.R.Name = ap.abilities.R.displayName;
+            s.Player.Abilities.Q.Level = ap.abilities?.Q?.abilityLevel ?? 0;
+            s.Player.Abilities.Q.Name = ap.abilities?.Q?.displayName ?? string.Empty;
+            s.Player.Abilities.W.Level = ap.abilities?.W?.abilityLevel ?? 0;
+            s.Player.Abilities.W.Name = ap.abilities?.W?.displayName ?? string.Empty;
+            s.Player.Abilities.E.Level = ap.abilities?.E?.abilityLevel ?? 0;
+            s.Player.Abilities.E.Name = ap.abilities?.E?.displayName ?? string.Empty;
+            s.Player.Abilities.R.Level = ap.abilities?.R?.abilityLevel ?? 0;
+            s.Player.Abilities.R.Name = ap.abilities?.R?.displayName ?? string.Empty;
 
             #endregion
 
             #region Stats
 
-            s.Player.ChampionStats.AbilityPower = ap.championStats.abilityPower;
-            s.Player.ChampionStats.Armor = ap.championStats.armor;
-            s.Player.ChampionStats.ArmorPenetrationFlat = ap.championStats.armorPenetrationFlat;
-            s.Player.ChampionStats.ArmorPenetrationPercent = ap.championStats.armorPenetrationPercent;
-            s.Player.ChampionStats.AttackDamage = ap.championStats.attackDamage;
-            s.Player.ChampionStats.AttackRange = ap.championStats.attackRange;
-            s.Player.ChampionStats.AttackSpeed = ap.championStats.attackSpeed;
-            s.Player.ChampionStats.BonusArmorPenetrationPercent = ap.championStats.bonusArmorPenetrationPercent;
-            s.Player.ChampionStats.BonusMagicPenetrationPercent = ap.championStats.bonusMagicPenetrationPercent;
-            s.Player.ChampionStats.CooldownReduction = ap.championStats.cooldownReduction;
-            s.Player.ChampionStats.CritChance = ap.championStats.critChance;
-            s.Player.ChampionStats.CritDamagePercent = ap.championStats.critDamage;
-            s.Player.ChampionStats.HealthCurrent = ap.championStats.currentHealth;
-            s.Player.ChampionStats.HealthRegenRate = ap.championStats.healthRegenRate;
-            s.Player.ChampionStats.LifeSteal = ap.championStats.lifeSteal;
-            s.Player.ChampionStats.MagicLethality = ap.championStats.magicLethality;
-            s.Player.ChampionStats.MagicPenetrationFlat = ap.championStats.magicPenetrationFlat;
-            s.Player.ChampionStats.MagicPenetrationPercent = ap.championStats.magicPenetrationPercent;
-            s.Player.ChampionStats.MagicResist = ap.championStats.magicResist;
-            s.Player.ChampionStats.HealthMax = ap.championStats.maxHealth;
-            s.Player.ChampionStats.MoveSpeed = ap.championStats.moveSpeed;
-            s.Player.ChampionStats.PhysicalLethality = ap.championStats.physicalLethality;
-            s.Player.ChampionStats.ResourceMax = ap.championStats.resourceMax;
-            s.Player.ChampionStats.ResourceRegenRate = ap.championStats.resourceRegenRate;
-            s.Player.ChampionStats.ResourceType = EnumUtils.TryParseOr(ap.championStats.resourceType, true, ResourceType.Unknown);
-            s.Player.ChampionStats.ResourceCurrent = ap.championStats.resourceValue;
-            s.Player.ChampionStats.SpellVamp = ap.championStats.spellVamp;
-            s.Player.ChampionStats.Tenacity = ap.championStats.tenacity;
+            var stats = ap.championStats;
+
+            s.Player.ChampionStats.AbilityPower = stats.abilityPower;
+            s.Player.ChampionStats.Armor = stats.armor;
+            s.Player.ChampionStats.ArmorPenetrationFlat = stats.armorPenetrationFlat;
+            s.Player.ChampionStats.ArmorPenetrationPercent = stats.armorPenetrationPercent;
+            s.Player.ChampionStats.AttackDamage = stats.attackDamage;
+            s.Player.ChampionStats.AttackRange = stats.attackRange;
+            s.Player.ChampionStats.AttackSpeed = stats.attackSpeed;
+            s.Player.ChampionStats.BonusArmorPenetrationPercent = stats.bonusArmorPenetrationPercent;
+            s.Player.ChampionStats.BonusMagicPenetrationPercent = stats.bonusMagicPenetrationPercent;
+            s.Player.ChampionStats.CooldownReduction = stats.cooldownReduction;
+            s.Player.ChampionStats.CritChance = stats.critChance;
+            s.Player.ChampionStats.CritDamagePercent = stats.critDamage;
+            s.Player.ChampionStats.HealthCurrent = stats.currentHealth;
+            s.Player.ChampionStats.HealthRegenRate = stats.healthRegenRate;
+            s.Player.ChampionStats.LifeSteal = stats.lifeSteal;
+            s.Player.ChampionStats.MagicLethality = stats.magicLethality;
+            s.Player.ChampionStats.MagicPenetrationFlat = stats.magicPenetrationFlat;
+            s.Player.ChampionStats.MagicPenetrationPercent = stats.magicPenetrationPercent;
+            s.Player.ChampionStats.MagicResist = stats.magicResist;
+            s.Player.ChampionStats.HealthMax = stats.maxHealth;
+            s.Player.ChampionStats.MoveSpeed = stats.moveSpeed;
+            s.Player.ChampionStats.PhysicalLethality = stats.physicalLethality;
+            s.Player.ChampionStats.ResourceMax = stats.resourceMax;
+            s.Player.ChampionStats.ResourceRegenRate = stats.resourceRegenRate;
+            s.Player.ChampionStats.ResourceType = EnumUtils.TryParseOr(stats.resourceType ?? string.Empty, true, ResourceType.Unknown);
+            s.Player.ChampionStats.ResourceCurrent = stats.resourceValue;
+            s.Player.ChampionStats.SpellVamp = stats.spellVamp;
+            s.Player.ChampionStats.Tenacity = stats.tenacity;
 
             #endregion
 
@@ -138,45 +139,46 @@ public sealed class GameEventLoL : LightEvent
             #region allPlayer data
 
             //there's some data in allPlayers about the user that is not contained in activePlayer...
-            var p = _allGameData.allPlayers.FirstOrDefault(a => a.summonerName == ap.summonerName);
+            var p = data.allPlayers?.FirstOrDefault(player => player?.summonerName is { } name && name == ap.summonerName);
             if (p == null)
                 return;
             //if we can't find it, skip
 
-            s.Player.Champion = EnumUtils.TryParseOr(p.championName.Replace(" ", "").Replace("'", "").Replace(".", ""), true, Champion.Unknown);
-            s.Player.SpellD = EnumUtils.TryParseOr(p.summonerSpells.summonerSpellOne.displayName.Replace(" ", ""), true, SummonerSpell.Unknown);
-            s.Player.SpellF = EnumUtils.TryParseOr(p.summonerSpells.summonerSpellTwo.displayName.Replace(" ", ""), true, SummonerSpell.Unknown);
-            s.Player.Team = EnumUtils.TryParseOr(p.team, true, Team.Unknown);
-            s.Player.Position = EnumUtils.TryParseOr(p.position, true, Position.Unknown);
+            s.Player.Champion = EnumUtils.TryParseOr((p.championName ?? string.Empty).Replace(" ", "").Replace("'", "").Replace(".", ""), true, Champion.Unknown);
+            s.Player.SpellD = EnumUtils.TryParseOr((p.summonerSpells?.summonerSpellOne?.displayName ?? string.Empty).Replace(" ", ""), true, SummonerSpell.Unknown);
+            s.Player.SpellF = EnumUtils.TryParseOr((p.summonerSpells?.summonerSpellTwo?.displayName ?? string.Empty).Replace(" ", ""), true, SummonerSpell.Unknown);
+            s.Player.Team = EnumUtils.TryParseOr(p.team ?? string.Empty, true, Team.Unknown);
+            s.Player.Position = EnumUtils.TryParseOr(p.position ?? string.Empty, true, Position.Unknown);
 
             s.Player.IsDead = p.isDead;
             s.Player.RespawnTimer = p.respawnTimer;
-            s.Player.Kills = p.scores.kills;
-            s.Player.Deaths = p.scores.deaths;
-            s.Player.Assists = p.scores.assists;
-            s.Player.CreepScore = p.scores.creepScore;
-            s.Player.WardScore = p.scores.wardScore;
+            s.Player.Kills = p.scores?.kills ?? 0;
+            s.Player.Deaths = p.scores?.deaths ?? 0;
+            s.Player.Assists = p.scores?.assists ?? 0;
+            s.Player.CreepScore = p.scores?.creepScore ?? 0;
+            s.Player.WardScore = p.scores?.wardScore ?? 0;
 
             #endregion
 
             #region Events
 
-            var drags = _allGameData.events.Events.OfType<_DragonKillEvent>();
+            var events = data.events?.Events ?? [];
+            var drags = events.OfType<_DragonKillEvent>();
 
-            s.Match.InfernalDragonsKilled = drags.Count(d => d.DragonType.ToLower() == "fire");
-            s.Match.EarthDragonsKilled = drags.Count(d => d.DragonType.ToLower() == "earth");
-            s.Match.OceanDragonsKilled = drags.Count(d => d.DragonType.ToLower() == "water");
-            s.Match.CloudDragonsKilled = drags.Count(d => d.DragonType.ToLower() == "air");
-            s.Match.ChemtechDragonsKilled = drags.Count(d => d.DragonType.ToLower() == "chemtech");
-            s.Match.HextechDragonsKilled = drags.Count(d => d.DragonType.ToLower() == "hextech");
-            s.Match.ElderDragonsKilled = drags.Count(d => d.DragonType.ToLower() == "elder");
+            s.Match.InfernalDragonsKilled = drags.Count(d => string.Equals(d.DragonType, "fire", StringComparison.OrdinalIgnoreCase));
+            s.Match.EarthDragonsKilled = drags.Count(d => string.Equals(d.DragonType, "earth", StringComparison.OrdinalIgnoreCase));
+            s.Match.OceanDragonsKilled = drags.Count(d => string.Equals(d.DragonType, "water", StringComparison.OrdinalIgnoreCase));
+            s.Match.CloudDragonsKilled = drags.Count(d => string.Equals(d.DragonType, "air", StringComparison.OrdinalIgnoreCase));
+            s.Match.ChemtechDragonsKilled = drags.Count(d => string.Equals(d.DragonType, "chemtech", StringComparison.OrdinalIgnoreCase));
+            s.Match.HextechDragonsKilled = drags.Count(d => string.Equals(d.DragonType, "hextech", StringComparison.OrdinalIgnoreCase));
+            s.Match.ElderDragonsKilled = drags.Count(d => string.Equals(d.DragonType, "elder", StringComparison.OrdinalIgnoreCase));
 
-            s.Match.BaronsKilled = _allGameData.events.Events.Count(ev => ev is _BaronKillEvent);
-            s.Match.HeraldsKilled = _allGameData.events.Events.Count(ev => ev is _HeraldKillEvent);
-            s.Match.DragonsKilled = _allGameData.events.Events.Count(ev => ev is _DragonKillEvent);
-            s.Match.TurretsKilled = _allGameData.events.Events.Count(ev => ev is _TurretKillEvent);
-            s.Match.InhibsKilled = _allGameData.events.Events.Count(ev => ev is _InhibKillEvent);
-            s.Match.MapTerrain = EnumUtils.TryParseOr(_allGameData.gameData.mapTerrain, true, MapTerrain.Unknown);
+            s.Match.BaronsKilled = events.Count(ev => ev is _BaronKillEvent);
+            s.Match.HeraldsKilled = events.Count(ev => ev is _HeraldKillEvent);
+            s.Match.DragonsKilled = events.Count(ev => ev is _DragonKillEvent);
+            s.Match.TurretsKilled = events.Count(ev => ev is _TurretKillEvent);
+            s.Match.InhibsKilled = events.Count(ev => ev is _InhibKillEvent);
+            s.Match.MapTerrain = EnumUtils.TryParseOr(match.mapTerrain ?? string.Empty, true, MapTerrain.Unknown);
 
             #endregion
 
@@ -208,7 +210,7 @@ public sealed class GameEventLoL : LightEvent
     /// <returns></returns>
     private static SlotNode GetItem(_AllPlayer p, int slot)
     {
-        var newItem = p.items.FirstOrDefault(item => item.slot == slot);
+        var newItem = p.items?.FirstOrDefault(item => item?.slot == slot);
 
         return newItem == null ? new SlotNode() : new SlotNode(newItem);
     }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Windows;
 using System.Windows.Controls;
@@ -65,11 +66,11 @@ namespace AuroraRgb.Profiles.Dota_2.Layers
         private AnimationTrack _rikiSmokeScreenTrack;
         private AnimationTrack _linaDragonSlaveTrack;
         private AnimationTrack _linaLightStrikeArrayTrack;
-        private AnimationTrack _linaLagunaBladeTrack;
-        private AnimationTrack _abaddonDeathCoilTrack;
+        private AnimationTrack? _linaLagunaBladeTrack;
+        private AnimationTrack? _abaddonDeathCoilTrack;
         private AnimationTrack _nevermoreShadowrazeTrack;
         private AnimationTrack _nevermoreRequiemTrack;
-        private AnimationTrack _zuusArcLightningTrack;
+        private AnimationTrack? _zuusArcLightningTrack;
         private AnimationTrack _zuusLightningBoltTrack;
         private AnimationTrack _zuusLightningBoltShadeTrack;
         private AnimationTrack _antimageBlinkTrack;
@@ -112,8 +113,9 @@ namespace AuroraRgb.Profiles.Dota_2.Layers
 
         public Dota2HeroAbilityEffectsLayerHandler(): base("Dota 2 - Ability Effects")
         {
-            WeakEventManager<Effects, EventArgs>.AddHandler(null, nameof(Effects.CanvasChanged), Effects_CanvasChanged);
             UpdateAnimations();
+            // WPF uses a null source for static events.
+            WeakEventManager<Effects, EventArgs>.AddHandler(null!, nameof(Effects.CanvasChanged), Effects_CanvasChanged);
         }
 
         private void Effects_CanvasChanged(object? sender, EventArgs e)
@@ -547,11 +549,11 @@ namespace AuroraRgb.Profiles.Dota_2.Layers
                     _abilityEffectKeyframe += GetDeltaTime();
                     break;
                 case Dota2AbilityEffects.LinaLagunaBlade:
-                    _linaLagunaBladeTrack.GetFrame(_abilityEffectKeyframe).Draw(graphics);
+                    _linaLagunaBladeTrack?.GetFrame(_abilityEffectKeyframe).Draw(graphics);
                     _abilityEffectKeyframe += GetDeltaTime();
                     break;
                 case Dota2AbilityEffects.AbaddonDeathCoil:
-                    _abaddonDeathCoilTrack.GetFrame(_abilityEffectKeyframe).Draw(graphics);
+                    _abaddonDeathCoilTrack?.GetFrame(_abilityEffectKeyframe).Draw(graphics);
                     _abilityEffectKeyframe += GetDeltaTime();
                     break;
                 case Dota2AbilityEffects.AbaddonBorrowedTime:
@@ -574,7 +576,7 @@ namespace AuroraRgb.Profiles.Dota_2.Layers
                     _abilityEffectKeyframe += GetDeltaTime();
                     break;
                 case Dota2AbilityEffects.ZuusArcLightning:
-                    _zuusArcLightningTrack.GetFrame(_abilityEffectKeyframe).Draw(graphics);
+                    _zuusArcLightningTrack?.GetFrame(_abilityEffectKeyframe).Draw(graphics);
                     _abilityEffectKeyframe += GetDeltaTime();
                     break;
                 case Dota2AbilityEffects.ZuusLightningBolt:
@@ -726,6 +728,22 @@ namespace AuroraRgb.Profiles.Dota_2.Layers
             return EffectLayer;
         }
 
+        [MemberNotNull(
+            nameof(_razorPlasmaFieldTrack), nameof(_crystalMaidenCrystalNovaTrack),
+            nameof(_rikiSmokeScreenTrack), nameof(_linaDragonSlaveTrack),
+            nameof(_linaLightStrikeArrayTrack), nameof(_nevermoreShadowrazeTrack),
+            nameof(_nevermoreRequiemTrack), nameof(_zuusLightningBoltTrack),
+            nameof(_zuusLightningBoltShadeTrack), nameof(_antimageBlinkTrack),
+            nameof(_antimageManaVoidTrack), nameof(_antimageManaVoidCoreTrack),
+            nameof(_ancientApparitionIceBlastTrack), nameof(_axeBerserkersCallTrack),
+            nameof(_beastmasterPrimalRoarTrack), nameof(_brewmasterThunderClapTrack),
+            nameof(_centaurHoofStompTrack), nameof(_chaosKnightChaosBoltMix),
+            nameof(_rattletrapRocketFlareTrack), nameof(_dragonKnightBreatheFireTrack),
+            nameof(_elderTitanEarthSplitterTrack), nameof(_kunkkaTorrentMix),
+            nameof(_kunkkaGhostshipTrack), nameof(_legionCommanderOverwhelmingOddsTrack),
+            nameof(_lifeStealerRageTrack), nameof(_magnataurShockwaveTrack),
+            nameof(_omniknightPurificationTrack), nameof(_omniknightRepelTrack),
+            nameof(_sandkingEpicenterMix), nameof(_slardarSlithereenCrushTrack))]
         private void UpdateAnimations()
         {
             _razorPlasmaFieldTrack = new AnimationTrack("Razor Plasma Field", 2.0f);
@@ -1368,7 +1386,7 @@ namespace AuroraRgb.Profiles.Dota_2.Layers
         {
             base.Dispose();
             
-            WeakEventManager<Effects, EventArgs>.RemoveHandler(null, nameof(Effects.CanvasChanged), Effects_CanvasChanged);
+            WeakEventManager<Effects, EventArgs>.RemoveHandler(null!, nameof(Effects.CanvasChanged), Effects_CanvasChanged);
         }
     }
 }

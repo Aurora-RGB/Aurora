@@ -15,9 +15,8 @@ public partial class Pd2
 
     public Pd2(Application profile)
     {
-        InitializeComponent();
-
         _profileManager = profile;
+        InitializeComponent();
     }
 
     private void get_hook_button_Click(object? sender, RoutedEventArgs e)
@@ -42,60 +41,68 @@ public partial class Pd2
 
     private void preview_gamestate_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (!IsLoaded) return;
-        (_profileManager.Config.Event.GameState as GameState_PD2).Game.State = (GameStates)preview_gamestate.SelectedValue;
+        if (_profileManager.Config.Event.GameState is not GameState_PD2 state) return;
+        if (!IsLoaded || sender is not ComboBox { SelectedValue: GameStates selected }) return;
+        state.Game.State = selected;
     }
 
     private void preview_levelphase_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (!IsLoaded) return;
-        (_profileManager.Config.Event.GameState as GameState_PD2).Level.Phase = (LevelPhase)preview_levelphase.SelectedValue;
+        if (_profileManager.Config.Event.GameState is not GameState_PD2 state) return;
+        if (!IsLoaded || sender is not ComboBox { SelectedValue: LevelPhase selected }) return;
+        state.Level.Phase = selected;
     }
 
     private void preview_playerstate_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (!IsLoaded) return;
-        (_profileManager.Config.Event.GameState as GameState_PD2).Players.LocalPlayer.State = (PlayerState)preview_playerstate.SelectedValue;
+        if (_profileManager.Config.Event.GameState is not GameState_PD2 state) return;
+        if (!IsLoaded || sender is not ComboBox { SelectedValue: PlayerState selected }) return;
+        state.Players.LocalPlayer.State = selected;
     }
 
     private void preview_health_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        var hpVal = (int)preview_health_slider.Value;
+        if (_profileManager.Config.Event.GameState is not GameState_PD2 state) return;
+        var hpVal = (int)e.NewValue;
         if (preview_health_amount is not Label) return;
         preview_health_amount.Content = hpVal + "%";
-        (_profileManager.Config.Event.GameState as GameState_PD2).Players.LocalPlayer.Health.Current = hpVal;
-        (_profileManager.Config.Event.GameState as GameState_PD2).Players.LocalPlayer.Health.Max = 100;
+        state.Players.LocalPlayer.Health.Current = hpVal;
+        state.Players.LocalPlayer.Health.Max = 100;
     }
 
     private void preview_ammo_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        var ammoVal = (int)preview_ammo_slider.Value;
+        if (_profileManager.Config.Event.GameState is not GameState_PD2 state) return;
+        var ammoVal = (int)e.NewValue;
         if (preview_ammo_amount is not Label) return;
         preview_ammo_amount.Content = ammoVal + "%";
-        (_profileManager.Config.Event.GameState as GameState_PD2).Players.LocalPlayer.SelectedWeapon.Current_Clip = ammoVal;
-        (_profileManager.Config.Event.GameState as GameState_PD2).Players.LocalPlayer.SelectedWeapon.Max_Clip = 100;
+        state.Players.LocalPlayer.SelectedWeapon.Current_Clip = ammoVal;
+        state.Players.LocalPlayer.SelectedWeapon.Max_Clip = 100;
     }
 
     private void preview_suspicion_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        var suspVal = (float)preview_suspicion_slider.Value;
+        if (_profileManager.Config.Event.GameState is not GameState_PD2 state) return;
+        var suspVal = (float)e.NewValue;
         if (preview_suspicion_amount is not Label) return;
         preview_suspicion_amount.Content = (int)suspVal + "%";
-        (_profileManager.Config.Event.GameState as GameState_PD2).Players.LocalPlayer.SuspicionAmount = suspVal / 100.0f;
+        state.Players.LocalPlayer.SuspicionAmount = suspVal / 100.0f;
     }
 
     private void preview_flashbang_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        var flashVal = (float)preview_flashbang_slider.Value;
+        if (_profileManager.Config.Event.GameState is not GameState_PD2 state) return;
+        var flashVal = (float)e.NewValue;
         if (preview_flashbang_amount is not Label) return;
         preview_flashbang_amount.Content = (int)flashVal + "%";
-        (_profileManager.Config.Event.GameState as GameState_PD2).Players.LocalPlayer.FlashAmount = flashVal / 100.0f;
+        state.Players.LocalPlayer.FlashAmount = flashVal / 100.0f;
     }
 
     private void preview_swansong_Checked(object? sender, RoutedEventArgs e)
     {
+        if (_profileManager.Config.Event.GameState is not GameState_PD2 state) return;
         if (!IsLoaded || sender is not CheckBox { IsChecked: not null } checkBox) return;
-        (_profileManager.Config.Event.GameState as GameState_PD2).Players.LocalPlayer.SwanSong = checkBox.IsChecked.Value;
+        state.Players.LocalPlayer.SwanSong = checkBox.IsChecked.Value;
     }
 
     private void get_lib_button_Click(object? sender, RoutedEventArgs e)

@@ -26,10 +26,10 @@ public interface IGameState {
     string GetString(VariablePath path);
 
     /// <summary>Attempts to resolve the given path into a enum value. Returns null on failure.</summary>
-    Enum GetEnum(VariablePath path);
+    Enum? GetEnum(VariablePath path);
 
     /// <summary>Attempts to resolve the given path into a numeric value. Returns default on failure.</summary>
-    TEnum GetEnum<TEnum>(VariablePath path) where TEnum : Enum;
+    TEnum? GetEnum<TEnum>(VariablePath path) where TEnum : Enum;
 
     FrozenDictionary<string, Func<IGameState, object?>> PropertyMap { get; }
 }
@@ -92,9 +92,9 @@ public abstract class GameState : IGameState
     }
 
     public bool GetBool(VariablePath path) => TryResolveGsPath(path, GSIPropertyType.Boolean, out var @bool) && Convert.ToBoolean(@bool);
-    public string GetString(VariablePath path) => TryResolveGsPath(path, GSIPropertyType.String, out var str) ? str.ToString() : "";
-    public Enum GetEnum(VariablePath path) => TryResolveGsPath(path, GSIPropertyType.Enum, out var @enum) && @enum is Enum e ? e : null;
-    public TEnum GetEnum<TEnum>(VariablePath path) where TEnum : Enum => TryResolveGsPath(path, GSIPropertyType.Enum, out var @enum) && @enum is TEnum e ? e : default;
+    public string GetString(VariablePath path) => TryResolveGsPath(path, GSIPropertyType.String, out var str) ? str?.ToString() ?? string.Empty : string.Empty;
+    public Enum? GetEnum(VariablePath path) => TryResolveGsPath(path, GSIPropertyType.Enum, out var @enum) && @enum is Enum e ? e : null;
+    public TEnum? GetEnum<TEnum>(VariablePath path) where TEnum : Enum => TryResolveGsPath(path, GSIPropertyType.Enum, out var @enum) && @enum is TEnum e ? e : default;
     #endregion
 }
 

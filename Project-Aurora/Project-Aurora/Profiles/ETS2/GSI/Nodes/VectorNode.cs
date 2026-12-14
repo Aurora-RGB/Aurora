@@ -1,13 +1,13 @@
 ﻿using AuroraRgb.Nodes;
 
-namespace AuroraRgb.Profiles.ETS2.GSI.Nodes {
-    public class VectorNode : Node {
+namespace AuroraRgb.Profiles.ETS2.GSI.Nodes;
 
-        public float x;
-        public float y;
-        public float z;
+public class VectorNode : Node {
 
-        internal VectorNode(string JSON) : base (JSON) { }
-        internal VectorNode() : base() { }
-    }
+    public float x;
+    public float y;
+    public float z;
+
+    internal VectorNode(string JSON) : base (JSON) { }
+    internal VectorNode() : base() { }
 }

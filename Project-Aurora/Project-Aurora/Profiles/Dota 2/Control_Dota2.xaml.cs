@@ -22,9 +22,8 @@ public partial class Control_Dota2
 
     public Control_Dota2(Application profile)
     {
-        InitializeComponent();
-
         _profileManager = (Dota2)profile;
+        InitializeComponent();
 
         SetSettings();
 
@@ -52,9 +51,16 @@ public partial class Control_Dota2
         Dispatcher.Invoke(
             () =>
             {
+                if (_profileManager.Config.Event.GameState is not GameStateDota2 state)
+                {
+                    _previewRespawnTimer.Stop();
+                    preview_killplayer.IsEnabled = true;
+                    return;
+                }
+
                 if (_respawnTime < 0)
                 {
-                    (_profileManager.Config.Event.GameState as GameStateDota2).Hero.IsAlive = true;
+                    state.Hero.IsAlive = true;
 
                     preview_killplayer.IsEnabled = true;
 
@@ -63,7 +69,7 @@ public partial class Control_Dota2
                 else
                 {
                     preview_respawn_time.Content = "Seconds to respawn: " + _respawnTime;
-                    (_profileManager.Config.Event.GameState as GameStateDota2).Hero.SecondsToRespawn = _respawnTime;
+                    state.Hero.SecondsToRespawn = _respawnTime;
 
                     _respawnTime--;
                 }
@@ -74,7 +80,7 @@ public partial class Control_Dota2
 
     private async void patch_button_Click(object? sender, RoutedEventArgs e)
     {
-        var result = await _profileManager.InstallGsi();;
+        var result = await _profileManager.InstallGsi();
         if (result)
             MessageBox.Show("Aurora GSI Config file installed successfully.");
         else
@@ -93,39 +99,44 @@ public partial class Control_Dota2
 
     private void preview_team_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        (_profileManager.Config.Event.GameState as GameStateDota2).Player.Team = (DotaPlayerTeam)preview_team.SelectedItem;
+        if (_profileManager.Config.Event.GameState is not GameStateDota2 state) return;
+        if (sender is not ComboBox { SelectedItem: DotaPlayerTeam team }) return;
+        state.Player.Team = team;
     }
 
     private void preview_health_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        var hpVal = (int)preview_health_slider.Value;
+        if (_profileManager.Config.Event.GameState is not GameStateDota2 state) return;
+        var hpVal = (int)e.NewValue;
         if (preview_health_amount is not Label) return;
         preview_health_amount.Content = hpVal + "%";
                 
-        (_profileManager.Config.Event.GameState as GameStateDota2).Hero.Health = hpVal;
-        (_profileManager.Config.Event.GameState as GameStateDota2).Hero.MaxHealth = 100;
-        (_profileManager.Config.Event.GameState as GameStateDota2).Hero.HealthPercent = hpVal;
+        state.Hero.Health = hpVal;
+        state.Hero.MaxHealth = 100;
+        state.Hero.HealthPercent = hpVal;
     }
 
     private void preview_mana_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        var mana_val = (int)preview_mana_slider.Value;
+        if (_profileManager.Config.Event.GameState is not GameStateDota2 state) return;
+        var mana_val = (int)e.NewValue;
         if (preview_mana_amount is not Label) return;
         preview_mana_amount.Content = mana_val + "%";
 
-        (_profileManager.Config.Event.GameState as GameStateDota2).Hero.Mana = mana_val;
-        (_profileManager.Config.Event.GameState as GameStateDota2).Hero.MaxMana = 100;
-        (_profileManager.Config.Event.GameState as GameStateDota2).Hero.ManaPercent = mana_val;
+        state.Hero.Mana = mana_val;
+        state.Hero.MaxMana = 100;
+        state.Hero.ManaPercent = mana_val;
     }
 
     private void preview_killplayer_Click(object? sender, RoutedEventArgs e)
     {
-        (_profileManager.Config.Event.GameState as GameStateDota2).Hero.IsAlive = false;
+        if (_profileManager.Config.Event.GameState is not GameStateDota2 state) return;
+        state.Hero.IsAlive = false;
 
         _respawnTime = 15;
-        (_profileManager.Config.Event.GameState as GameStateDota2).Hero.SecondsToRespawn = _respawnTime;
+        state.Hero.SecondsToRespawn = _respawnTime;
         preview_killplayer.IsEnabled = false;
-        (_profileManager.Config.Event.GameState as GameStateDota2).Player.KillStreak = _killstreak = 0;
+        state.Player.KillStreak = _killstreak = 0;
         preview_killstreak_label.Content = "Killstreak: " + _killstreak;
 
         _previewRespawnTimer.Start();
@@ -133,8 +144,9 @@ public partial class Control_Dota2
 
     private void preview_addkill_Click(object? sender, RoutedEventArgs e)
     {
-        (_profileManager.Config.Event.GameState as GameStateDota2).Player.KillStreak = _killstreak++;
-        (_profileManager.Config.Event.GameState as GameStateDota2).Player.Kills++;
+        if (_profileManager.Config.Event.GameState is not GameStateDota2 state) return;
+        state.Player.KillStreak = _killstreak++;
+        state.Player.Kills++;
         preview_killstreak_label.Content = "Killstreak: " + _killstreak;
     }
 

@@ -4,7 +4,7 @@ namespace AuroraRgb.Profiles.ETS2.GSI;
 
 public class GameState_ETS2 : NewtonsoftGameState {
 
-    internal Box<ETS2MemoryStruct> _memdat;
+    internal readonly Box<ETS2MemoryStruct> _memdat;
     private GameNode? _Game;
     private TruckNode? _Truck;
     private TrailerNode? _Trailer;
@@ -39,14 +39,17 @@ public class GameState_ETS2 : NewtonsoftGameState {
     /// <summary>
     /// Creates a default GameState_ETS2 instance.
     /// </summary>
-    public GameState_ETS2()
+    public GameState_ETS2() : this(default(ETS2MemoryStruct))
     { }
 
     /// <summary>
     /// Creates a GameState_ETS2 instance based on the passed JSON data.
     /// </summary>
     /// <param name="jsonData">The JSON data to parse.</param>
-    public GameState_ETS2(string jsonData) : base(jsonData) { }
+    public GameState_ETS2(string jsonData) : base(jsonData)
+    {
+        _memdat = new Box<ETS2MemoryStruct>();
+    }
 
     /// <summary>
     /// Creates a GameState_ETS2 instance based on data that has been read from the MemoryMappedFile
@@ -63,5 +66,5 @@ public class GameState_ETS2 : NewtonsoftGameState {
 /// Class to allow the structure to be passed and stored as a reference instead of value
 /// </summary>
 public class Box<T> {
-    public T value;
+    public T? value;
 }

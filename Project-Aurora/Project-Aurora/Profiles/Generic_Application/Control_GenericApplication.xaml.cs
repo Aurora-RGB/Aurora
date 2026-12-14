@@ -46,9 +46,9 @@ public partial class Control_GenericApplication
 
     private async void RemoveSelectedButton_OnClick(object sender, RoutedEventArgs e)
     {
-        var selectedItem = ProcessListBox.SelectedItems[0]!;
+        if (_app.Settings is not GenericApplicationSettings settings || ProcessListBox.SelectedItem is not string selectedItem) return;
         _app.Config.ProcessNames = _app.Config.ProcessNames.Where(p => !p.Equals(selectedItem)).ToArray();
-        ((GenericApplicationSettings)_app.Settings).AdditionalProcesses = _app.Config.ProcessNames;
+        settings.AdditionalProcesses = _app.Config.ProcessNames;
         ProcessListBox.ItemsSource = _app.Config.ProcessNames;
 
         AddProcessButton.IsEnabled = false;
@@ -60,6 +60,8 @@ public partial class Control_GenericApplication
 
     private async void AddProcessButton_OnClick(object sender, RoutedEventArgs e)
     {
+        if (_app.Settings is not GenericApplicationSettings settings || Global.LightingStateManager is not { } lightingStateManager) return;
+
         var dialog = new Window_ProcessSelection { CheckCustomPathExists = true, ButtonLabel = "Add Profile", Title = "Add Profile" };
         if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.ChosenExecutablePath))
             return; // do not need to check if dialog is already in excluded_programs since it is a Set and only contains unique items by definition
@@ -67,7 +69,6 @@ public partial class Control_GenericApplication
         var filename = Path.GetFileName(dialog.ChosenExecutablePath.ToLowerInvariant());
         var eventName = Path.GetFileNameWithoutExtension(filename);
 
-        var lightingStateManager = Global.LightingStateManager!;
         if (lightingStateManager.ApplicationManager.Events.TryGetValue(eventName, out _))
         {
             MessageBox.Show("Profile for this application already exists.");
@@ -75,7 +76,7 @@ public partial class Control_GenericApplication
         }
 
         _app.Config.ProcessNames = _app.Config.ProcessNames.Concat([filename]).ToArray();
-        ((GenericApplicationSettings)_app.Settings).AdditionalProcesses = _app.Config.ProcessNames;
+        settings.AdditionalProcesses = _app.Config.ProcessNames;
 
         ProcessListBox.ItemsSource = _app.Config.ProcessNames;
 

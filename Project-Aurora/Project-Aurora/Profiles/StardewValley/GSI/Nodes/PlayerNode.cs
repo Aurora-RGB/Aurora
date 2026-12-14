@@ -45,7 +45,7 @@
         }
 
         public HealthNode Health => NodeFor<HealthNode>("Health");
-        public string LocationName;
+        public string LocationName = string.Empty;
         public Locations Location;
         public bool IsOutdoor;
         public EnergyNode Energy => NodeFor<EnergyNode>("Energy");

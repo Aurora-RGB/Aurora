@@ -23,7 +23,7 @@
     {
         public SRZone Location => In.Location; //legacy
         [AutoJsonPropertyName("zone_name")]
-        public string ZoneName;
+        public string ZoneName = string.Empty;
         [AutoJsonIgnore]
         public BiomeNode In; //legacy
 

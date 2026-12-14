@@ -1,17 +1,16 @@
 ﻿using AuroraRgb.Nodes;
 
-namespace AuroraRgb.Profiles.LeagueOfLegends.GSI.Nodes
+namespace AuroraRgb.Profiles.LeagueOfLegends.GSI.Nodes;
+
+public class AbilitiesNode : Node
 {
-    public class AbilitiesNode : Node
-    {
-        public AbilityNode Q = new AbilityNode();
+    public AbilityNode Q = new AbilityNode();
 
-        public AbilityNode W = new AbilityNode();
+    public AbilityNode W = new AbilityNode();
 
-        public AbilityNode E = new AbilityNode();
+    public AbilityNode E = new AbilityNode();
 
-        public AbilityNode R = new AbilityNode();
+    public AbilityNode R = new AbilityNode();
 
-        //TODO: if there is anything useful for the passive later, add it here
-    }
+    //TODO: if there is anything useful for the passive later, add it here
 }

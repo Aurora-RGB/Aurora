@@ -16,7 +16,7 @@ public class CSGO : GsiApplication
             ProcessNames = ["csgo.exe", "cs2.exe"],
             SettingsType = typeof(NewJsonApplicationSettings),
             ProfileType = typeof(CSGOProfile),
-            OverviewControlType = typeof(Control_CSGO),
+            OverviewControlType = typeof(ControlCsgo),
             GameStateType = typeof(GSI.GameStateCsgo),
             IconURI = "Resources/cs2.png"
         })

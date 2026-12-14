@@ -1,10 +1,9 @@
-﻿namespace AuroraRgb.Profiles.EliteDangerous.Journal.Events
+﻿namespace AuroraRgb.Profiles.EliteDangerous.GSI.Nodes.Journal.Events;
+
+public class Fileheader : JournalEvent
 {
-    public class Fileheader : JournalEvent
-    {
-        public int part;
-        public string language;
-        public string gameversion;
-        public string build;
-    }
+    public int part;
+    public string? language;
+    public string? gameversion;
+    public string? build;
 }
