@@ -242,7 +242,7 @@ public sealed class EffectBrush : IDisposable
         }
     }
 
-    public EffectBrush(System.Windows.Media.Brush brush)
+    public EffectBrush(System.Windows.Media.Brush? brush)
     {
         switch (brush)
         {

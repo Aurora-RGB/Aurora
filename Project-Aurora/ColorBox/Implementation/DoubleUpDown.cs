@@ -17,28 +17,16 @@ namespace ColorBox.Implementation
 {
     class DoubleUpDown : UpDownBase
     {
-        protected delegate double FromText(string s, NumberStyles style, IFormatProvider provider);
+        protected delegate double FromText(string s, NumberStyles style, IFormatProvider? provider);
         protected delegate double FromDecimal(decimal d);
 
-        private FromText _fromText;
-        private FromDecimal _fromDecimal;
-        private Func<double, double, bool> _fromLowerThan;
-        private Func<double, double, bool> _fromGreaterThan;
+        private readonly FromText _fromText;
+        private readonly FromDecimal _fromDecimal;
+        private readonly Func<double, double, bool> _fromLowerThan;
+        private readonly Func<double, double, bool> _fromGreaterThan;
 
         protected DoubleUpDown(FromText fromText, FromDecimal fromDecimal, Func<double, double, bool> fromLowerThan, Func<double, double, bool> fromGreaterThan)
         {
-            if (fromText == null)
-                throw new ArgumentNullException("parseMethod");
-
-            if (fromDecimal == null)
-                throw new ArgumentNullException("fromDecimal");
-
-            if (fromLowerThan == null)
-                throw new ArgumentNullException("fromLowerThan");
-
-            if (fromGreaterThan == null)
-                throw new ArgumentNullException("fromGreaterThan");
-
             _fromText = fromText;
             _fromDecimal = fromDecimal;
             _fromLowerThan = fromLowerThan;
@@ -69,89 +57,63 @@ namespace ColorBox.Implementation
             return _fromGreaterThan(value1.Value, value2.Value);
         }
 
-        private bool HandleNullSpin()
+        private void Spin(bool increase)
         {
-            if (!Value.HasValue)
+            if (Value is not { } value)
             {
-                double forcedValue = (DefaultValue.HasValue)
-                  ? DefaultValue.Value
-                  : default(double);
-
-                Value = CoerceValueMinMax(forcedValue);
-
-                return true;
+                Value = CoerceValueMinMax(DefaultValue.GetValueOrDefault());
             }
-            else if (!Increment.HasValue)
+            else if (Increment is { } increment)
             {
-                return true;
+                Value = CoerceValueMinMax(increase ? value + increment : value - increment);
             }
-
-            return false;
         }
 
         private double CoerceValueMinMax(double value)
         {
             if (IsLowerThan(value, Minimum))
                 return Minimum;
-            else if (IsGreaterThan(value, Maximum))
+            if (IsGreaterThan(value, Maximum))
                 return Maximum;
-            else
-                return value;
+            return value;
         }
 
         private void ValidateDefaultMinMax(double? value)
         {           
-            if (object.Equals(value, DefaultValue))
+            if (Equals(value, DefaultValue))
                 return;
 
             if (IsLowerThan(value, Minimum))
-                throw new ArgumentOutOfRangeException("Minimum", String.Format("Value must be greater than MinValue of {0}", Minimum));
-            else if (IsGreaterThan(value, Maximum))
-                throw new ArgumentOutOfRangeException("Maximum", String.Format("Value must be less than MaxValue of {0}", Maximum));
+                throw new ArgumentOutOfRangeException(nameof(value), string.Format(CultureInfo.CurrentCulture, "Value must be greater than MinValue of {0}", Minimum));
+            if (IsGreaterThan(value, Maximum))
+                throw new ArgumentOutOfRangeException(nameof(value), string.Format(CultureInfo.CurrentCulture, "Value must be less than MaxValue of {0}", Maximum));
         }
 
         #region Base Class Overrides
 
-        protected override void OnIncrement()
-        {
-            if (!HandleNullSpin())
-            {
-                double? result = Value.Value + Increment.Value;
-                Value = CoerceValueMinMax(result.Value);
-            }
-        }
+        protected override void OnIncrement() => Spin(increase: true);
 
-        protected override void OnDecrement()
-        {
-            if (!HandleNullSpin())
-            {
-                double? result = Value.Value - Increment.Value;
-                Value = CoerceValueMinMax(result.Value);
-            }
-        }
+        protected override void OnDecrement() => Spin(increase: false);
 
         protected override string ConvertValueToText()
         {
-            if (Value == null)
-                return string.Empty;
-
-            return Value.Value.ToString(FormatString, CultureInfo);
+            return Value?.ToString(FormatString, CultureInfo) ?? string.Empty;
         }
 
         protected override double? ConvertTextToValue(string text)
         {
             double? result = 0;
 
-            if (String.IsNullOrEmpty(text))
+            if (string.IsNullOrEmpty(text))
                 return result;
 
-            string currentValueText = ConvertValueToText();
-            if (object.Equals(currentValueText, text))
-                return this.Value;
+            var currentValueText = ConvertValueToText();
+            if (Equals(currentValueText, text))
+                return Value;
     
-            result = FormatString.Contains("P")
+            result = FormatString?.Contains('P') == true
               ? _fromDecimal(ParsePercent(text, CultureInfo))
-              : _fromText(text, this.ParsingNumberStyle, CultureInfo);
+              : _fromText(text, ParsingNumberStyle, CultureInfo);
 
             ValidateDefaultMinMax(result);
 
@@ -160,15 +122,15 @@ namespace ColorBox.Implementation
 
         protected override void SetValidSpinDirection()
         {
-            ValidSpinDirections validDirections = ValidSpinDirections.None;
+            var validDirections = ValidSpinDirections.None;
             
-            if ((this.Increment != null) && !IsReadOnly)
+            if ((Increment != null) && !IsReadOnly)
             {
                 if (IsLowerThan(Value, Maximum) || !Value.HasValue)
-                    validDirections = validDirections | ValidSpinDirections.Increase;
+                    validDirections |= ValidSpinDirections.Increase;
 
                 if (IsGreaterThan(Value, Minimum) || !Value.HasValue)
-                    validDirections = validDirections | ValidSpinDirections.Decrease;
+                    validDirections |= ValidSpinDirections.Decrease;
             }
 
             if (Spinner != null)
@@ -185,7 +147,7 @@ namespace ColorBox.Implementation
         }
 
         public DoubleUpDown()
-            : this(Double.Parse, Decimal.ToDouble, (v1, v2) => v1 < v2, (v1, v2) => v1 > v2)
+            : this(double.Parse, decimal.ToDouble, (v1, v2) => v1 < v2, (v1, v2) => v1 > v2)
         {
 
         }

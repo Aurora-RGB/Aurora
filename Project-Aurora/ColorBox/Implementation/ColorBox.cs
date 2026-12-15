@@ -14,823 +14,711 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using ColorBox.Utils;
 
-namespace ColorBox.Implementation
+namespace ColorBox.Implementation;
+
+[TemplatePart(Name = PART_CurrentColor, Type = typeof(TextBox))]
+public class ColorBox : Control
 {
-    [TemplatePart(Name = PART_CurrentColor, Type = typeof(TextBox))]
-    public class ColorBox : Control
+    internal const string PART_CurrentColor = "PART_CurrentColor";
+
+    private bool _hsbSetInternally;
+    private bool _rgbSetInternally;
+    internal bool _BrushSetInternally;
+    internal bool _BrushTypeSetInternally;
+    internal bool _UpdateBrush = true;
+
+    internal TextBox? CurrentColorTextBox
     {
-        internal const string PART_CurrentColor = "PART_CurrentColor";
+        get;
+        private set;
+    }
 
-        //internal bool _GradientStopSetInternally = false;
-        internal bool _HSBSetInternally = false;
-        internal bool _RGBSetInternally = false;
-        internal bool _BrushSetInternally = false;
-        internal bool _BrushTypeSetInternally = false;
-        internal bool _UpdateBrush = true;
+    static ColorBox()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(ColorBox), new FrameworkPropertyMetadata(typeof(ColorBox)));
+    }
 
-        internal TextBox CurrentColorTextBox
+    public ColorBox()
+    {
+        CommandBindings.Add(new CommandBinding(RemoveGradientStop, RemoveGradientStop_Executed));
+        CommandBindings.Add(new CommandBinding(ReverseGradientStop, ReverseGradientStop_Executed));
+    }
+
+    public static readonly RoutedCommand RemoveGradientStop = new();
+    public static readonly RoutedCommand ReverseGradientStop = new();
+
+    public override void OnApplyTemplate()
+    {
+        if (CurrentColorTextBox is { } previousTextBox)
+            previousTextBox.PreviewKeyDown -= CurrentColorTextBox_PreviewKeyDown;
+
+        base.OnApplyTemplate();
+
+        CurrentColorTextBox = GetTemplateChild(PART_CurrentColor) as TextBox;
+        if (CurrentColorTextBox != null)
         {
-            get;
-            private set;
+            CurrentColorTextBox.PreviewKeyDown += CurrentColorTextBox_PreviewKeyDown;
         }
+    }
 
-        static ColorBox()
-        {
-            DefaultStyleKeyProperty.OverrideMetadata(typeof(ColorBox), new FrameworkPropertyMetadata(typeof(ColorBox)));
-        }
+    private void CurrentColorTextBox_PreviewKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && sender is TextBox textBox)
+            textBox.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+    }
         
-        public static RoutedCommand RemoveGradientStop = new RoutedCommand();
-        public static RoutedCommand ReverseGradientStop = new RoutedCommand();
-
-        public override void OnApplyTemplate()
+    private void RemoveGradientStop_Executed(object? sender, ExecutedRoutedEventArgs e)
+    {
+        if (Gradients is { Count: > 2 } gradients && SelectedGradient is { } selected)
         {
-            base.OnApplyTemplate();
+            gradients.Remove(selected);
+            SetBrush();
+        }
+    }
 
-            CurrentColorTextBox = GetTemplateChild(PART_CurrentColor) as TextBox;
-            if (CurrentColorTextBox != null)
-            {
-                CurrentColorTextBox.PreviewKeyDown += CurrentColorTextBox_PreviewKeyDown;        
-            }
+    private void ReverseGradientStop_Executed(object? sender, ExecutedRoutedEventArgs e)
+    {
+        if (Gradients is not { } gradients) return;
 
-            this.CommandBindings.Add(new CommandBinding(ColorBox.RemoveGradientStop, RemoveGradientStop_Executed));
-            this.CommandBindings.Add(new CommandBinding(ColorBox.ReverseGradientStop, ReverseGradientStop_Executed));
+        var wasUpdatingBrush = _UpdateBrush;
+        var wasSettingBrushInternally = _BrushSetInternally;
+        _UpdateBrush = false;
+        _BrushSetInternally = true;
+        try
+        {
+            foreach (var stop in gradients)
+                stop.Offset = 1.0 - stop.Offset;
+        }
+        finally
+        {
+            _UpdateBrush = wasUpdatingBrush;
+            _BrushSetInternally = wasSettingBrushInternally;
         }
 
-        void CurrentColorTextBox_PreviewKeyDown(object sender, KeyEventArgs e)
+        SetBrush();
+    }
+
+    #region Private Properties
+
+    double StartX
+    {
+        get => (double)GetValue(StartXProperty);
+        set => SetValue(StartXProperty, value);
+    }
+    static readonly DependencyProperty StartXProperty =
+        DependencyProperty.Register(nameof(StartX), typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, StartXChanged));
+    private static void StartXChanged(DependencyObject property, DependencyPropertyChangedEventArgs args) =>
+        UpdateGradient<LinearGradientBrush, double>(property, (double)args.NewValue,
+            static (brush, value) => brush.StartPoint = new Point(value, brush.StartPoint.Y));
+
+    double StartY
+    {
+        get => (double)GetValue(StartYProperty);
+        set => SetValue(StartYProperty, value);
+    }
+    static readonly DependencyProperty StartYProperty =
+        DependencyProperty.Register(nameof(StartY), typeof(double), typeof(ColorBox), new PropertyMetadata(0.0, StartYChanged));
+    private static void StartYChanged(DependencyObject property, DependencyPropertyChangedEventArgs args) =>
+        UpdateGradient<LinearGradientBrush, double>(property, (double)args.NewValue,
+            static (brush, value) => brush.StartPoint = new Point(brush.StartPoint.X, value));
+
+    double EndX
+    {
+        get => (double)GetValue(EndXProperty);
+        set => SetValue(EndXProperty, value);
+    }
+    static readonly DependencyProperty EndXProperty =
+        DependencyProperty.Register(nameof(EndX), typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, EndXChanged));
+    private static void EndXChanged(DependencyObject property, DependencyPropertyChangedEventArgs args) =>
+        UpdateGradient<LinearGradientBrush, double>(property, (double)args.NewValue,
+            static (brush, value) => brush.EndPoint = new Point(value, brush.EndPoint.Y));
+
+    double EndY
+    {
+        get => (double)GetValue(EndYProperty);
+        set => SetValue(EndYProperty, value);
+    }
+    static readonly DependencyProperty EndYProperty =
+        DependencyProperty.Register(nameof(EndY), typeof(double), typeof(ColorBox), new PropertyMetadata(1.0, EndYChanged));
+    private static void EndYChanged(DependencyObject property, DependencyPropertyChangedEventArgs args) =>
+        UpdateGradient<LinearGradientBrush, double>(property, (double)args.NewValue,
+            static (brush, value) => brush.EndPoint = new Point(brush.EndPoint.X, value));
+
+
+
+    double GradientOriginX
+    {
+        get => (double)GetValue(GradientOriginXProperty);
+        set => SetValue(GradientOriginXProperty, value);
+    }
+    static readonly DependencyProperty GradientOriginXProperty =
+        DependencyProperty.Register(nameof(GradientOriginX), typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, GradientOriginXChanged));
+    private static void GradientOriginXChanged(DependencyObject property, DependencyPropertyChangedEventArgs args) =>
+        UpdateGradient<RadialGradientBrush, double>(property, (double)args.NewValue,
+            static (brush, value) => brush.GradientOrigin = new Point(value, brush.GradientOrigin.Y));
+
+    double GradientOriginY
+    {
+        get => (double)GetValue(GradientOriginYProperty);
+        set => SetValue(GradientOriginYProperty, value);
+    }
+    static readonly DependencyProperty GradientOriginYProperty =
+        DependencyProperty.Register(nameof(GradientOriginY), typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, GradientOriginYChanged));
+    private static void GradientOriginYChanged(DependencyObject property, DependencyPropertyChangedEventArgs args) =>
+        UpdateGradient<RadialGradientBrush, double>(property, (double)args.NewValue,
+            static (brush, value) => brush.GradientOrigin = new Point(brush.GradientOrigin.X, value));
+
+    double CenterX
+    {
+        get => (double)GetValue(CenterXProperty);
+        set => SetValue(CenterXProperty, value);
+    }
+    static readonly DependencyProperty CenterXProperty =
+        DependencyProperty.Register(nameof(CenterX), typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, CenterXChanged));
+    private static void CenterXChanged(DependencyObject property, DependencyPropertyChangedEventArgs args) =>
+        UpdateGradient<RadialGradientBrush, double>(property, (double)args.NewValue,
+            static (brush, value) => brush.Center = new Point(value, brush.Center.Y));
+
+    double CenterY
+    {
+        get => (double)GetValue(CenterYProperty);
+        set => SetValue(CenterYProperty, value);
+    }
+    static readonly DependencyProperty CenterYProperty =
+        DependencyProperty.Register(nameof(CenterY), typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, CenterYChanged));
+    private static void CenterYChanged(DependencyObject property, DependencyPropertyChangedEventArgs args) =>
+        UpdateGradient<RadialGradientBrush, double>(property, (double)args.NewValue,
+            static (brush, value) => brush.Center = new Point(brush.Center.X, value));
+
+    double RadiusX
+    {
+        get => (double)GetValue(RadiusXProperty);
+        set => SetValue(RadiusXProperty, value);
+    }
+    static readonly DependencyProperty RadiusXProperty =
+        DependencyProperty.Register(nameof(RadiusX), typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, RadiusXChanged));
+    private static void RadiusXChanged(DependencyObject property, DependencyPropertyChangedEventArgs args) =>
+        UpdateGradient<RadialGradientBrush, double>(property, (double)args.NewValue,
+            static (brush, value) => brush.RadiusX = value);
+
+    double RadiusY
+    {
+        get => (double)GetValue(RadiusYProperty);
+        set => SetValue(RadiusYProperty, value);
+    }
+    static readonly DependencyProperty RadiusYProperty =
+        DependencyProperty.Register(nameof(RadiusY), typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, RadiusYChanged));
+    private static void RadiusYChanged(DependencyObject property, DependencyPropertyChangedEventArgs args) =>
+        UpdateGradient<RadialGradientBrush, double>(property, (double)args.NewValue,
+            static (brush, value) => brush.RadiusY = value);
+
+    double BrushOpacity
+    {
+        get => (double)GetValue(BrushOpacityProperty);
+        set => SetValue(BrushOpacityProperty, value);
+    }
+    static readonly DependencyProperty BrushOpacityProperty =
+        DependencyProperty.Register(nameof(BrushOpacity), typeof(double), typeof(ColorBox), new PropertyMetadata(1.0));
+    //static void BrushOpacityChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
+    //{
+    //    ColorBox cp = property as ColorBox;
+    //    cp._BrushSetInternally = true;
+    //    cp.Brush.Opacity = (double)args.NewValue;
+    //    cp._BrushSetInternally = false;            
+    //}
+
+    GradientSpreadMethod SpreadMethod
+    {
+        get => (GradientSpreadMethod)GetValue(SpreadMethodProperty);
+        set => SetValue(SpreadMethodProperty, value);
+    }
+    static readonly DependencyProperty SpreadMethodProperty =
+        DependencyProperty.Register(nameof(SpreadMethod), typeof(GradientSpreadMethod), typeof(ColorBox), new PropertyMetadata(GradientSpreadMethod.Pad, SpreadMethodChanged));
+    private static void SpreadMethodChanged(DependencyObject property, DependencyPropertyChangedEventArgs args) =>
+        UpdateGradient<GradientBrush, GradientSpreadMethod>(property, (GradientSpreadMethod)args.NewValue,
+            static (brush, value) => brush.SpreadMethod = value);
+
+    BrushMappingMode MappingMode
+    {
+        get => (BrushMappingMode)GetValue(MappingModeProperty);
+        set => SetValue(MappingModeProperty, value);
+    }
+    static readonly DependencyProperty MappingModeProperty =
+        DependencyProperty.Register(nameof(MappingMode), typeof(BrushMappingMode), typeof(ColorBox), new PropertyMetadata(BrushMappingMode.RelativeToBoundingBox, MappingModeChanged));
+    private static void MappingModeChanged(DependencyObject property, DependencyPropertyChangedEventArgs args) =>
+        UpdateGradient<GradientBrush, BrushMappingMode>(property, (BrushMappingMode)args.NewValue,
+            static (brush, value) => brush.MappingMode = value);
+
+    private static void UpdateGradient<TBrush, TValue>(DependencyObject source, TValue value, Action<TBrush, TValue> update)
+        where TBrush : GradientBrush
+    {
+        if (source is not ColorBox { _BrushTypeSetInternally: false, Brush: TBrush brush } colorBox) return;
+
+        var wasSettingBrushInternally = colorBox._BrushSetInternally;
+        colorBox._BrushSetInternally = true;
+        try
         {
-            if (e.Key == Key.Enter)
-            {                
-                BindingExpression be = CurrentColorTextBox.GetBindingExpression(TextBox.TextProperty);
-                if (be != null)
-                {
-                    be.UpdateSource();
-                }
-            }
+            update(brush, value);
         }
+        finally
+        {
+            colorBox._BrushSetInternally = wasSettingBrushInternally;
+        }
+    }
+
+    #endregion
+
+    #region Internal Properties
+
+    internal ObservableCollection<GradientStop>? Gradients
+    {
+        get => (ObservableCollection<GradientStop>?)GetValue(GradientsProperty);
+        set => SetValue(GradientsProperty, value);
+    }
+    internal static readonly DependencyProperty GradientsProperty =
+        DependencyProperty.Register(nameof(Gradients), typeof(ObservableCollection<GradientStop>), typeof(ColorBox));
+
+    internal GradientStop? SelectedGradient
+    {
+        get => (GradientStop?)GetValue(SelectedGradientProperty);
+        set => SetValue(SelectedGradientProperty, value);
+    }
+    internal static readonly DependencyProperty SelectedGradientProperty =
+        DependencyProperty.Register(nameof(SelectedGradient), typeof(GradientStop), typeof(ColorBox));
+
+    internal BrushTypes BrushType
+    {
+        get => (BrushTypes)GetValue(BrushTypeProperty);
+        set => SetValue(BrushTypeProperty, value);
+    }
+    internal static readonly DependencyProperty BrushTypeProperty =
+        DependencyProperty.Register(nameof(BrushType), typeof(BrushTypes), typeof(ColorBox),
+            new FrameworkPropertyMetadata(BrushTypes.Solid, BrushTypeChanged));
+    private static void BrushTypeChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
+    {
+        if (property is not ColorBox { _BrushTypeSetInternally: false } colorBox) return;
+
+        colorBox.EnsureGradients();
+        colorBox.SetBrush();
+    }
+
+    private ObservableCollection<GradientStop> EnsureGradients()
+    {
+        return Gradients ??= new ObservableCollection<GradientStop>
+        {
+            new(Colors.Black, 0),
+            new(Colors.White, 1)
+        };
+    }
         
-        private void RemoveGradientStop_Executed(object sender, ExecutedRoutedEventArgs e)
+    #endregion
+
+    #region Public Properties
+
+    public IEnumerable<Enum> SpreadMethodTypes
+    {
+        get
         {
-            if (this.Gradients != null && this.Gradients.Count > 2)
+            var temp = GradientSpreadMethod.Pad | GradientSpreadMethod.Reflect | GradientSpreadMethod.Repeat;
+            foreach (Enum value in Enum.GetValues(temp.GetType()))
+                if (temp.HasFlag(value))
+                    yield return value;
+        }
+    }
+
+    public IEnumerable<Enum> MappingModeTypes
+    {
+        get
+        {
+            var temp = BrushMappingMode.Absolute | BrushMappingMode.RelativeToBoundingBox;
+            foreach (Enum value in Enum.GetValues(temp.GetType()))
+                if (temp.HasFlag(value))
+                    yield return value;
+        }
+    }
+
+    public IEnumerable<Enum> AvailableBrushTypes
+    {
+        get
+        {
+            var temp = /*BrushTypes.None |*/ BrushTypes.Solid | BrushTypes.Linear | BrushTypes.Radial;
+            foreach (Enum value in Enum.GetValues(temp.GetType()))
+                if (temp.HasFlag(value))
+                    yield return value;
+        }
+    }
+
+    public Brush? Brush
+    {
+        get => (Brush?)GetValue(BrushProperty);
+        set => SetValue(BrushProperty, value);
+    }
+    public static readonly DependencyProperty BrushProperty =
+        DependencyProperty.Register(nameof(Brush), typeof(Brush), typeof(ColorBox)
+            , new FrameworkPropertyMetadata(null, BrushChangedInternal));
+    private static void BrushChangedInternal(DependencyObject property, DependencyPropertyChangedEventArgs args)
+    {
+        if (property is not ColorBox colorBox) return;
+
+        var brush = (Brush?)args.NewValue;
+        if (colorBox._BrushSetInternally)
+        {
+            colorBox.RaiseBrushChangedEvent(brush);
+            return;
+        }
+
+        var wasSettingBrushTypeInternally = colorBox._BrushTypeSetInternally;
+        colorBox._BrushTypeSetInternally = true;
+        try
+        {
+            switch (brush)
             {
-                this.Gradients.Remove(this.SelectedGradient);
-                this.SetBrush();
+                case null:
+                    colorBox.BrushType = BrushTypes.Solid;
+                    colorBox.Color = Colors.Red;
+                    break;
+                case SolidColorBrush solid:
+                    colorBox.BrushType = BrushTypes.Solid;
+                    colorBox.Color = solid.Color;
+                    break;
+                case LinearGradientBrush linear:
+                    colorBox.StartX = linear.StartPoint.X;
+                    colorBox.StartY = linear.StartPoint.Y;
+                    colorBox.EndX = linear.EndPoint.X;
+                    colorBox.EndY = linear.EndPoint.Y;
+                    colorBox.MappingMode = linear.MappingMode;
+                    colorBox.SpreadMethod = linear.SpreadMethod;
+                    colorBox.Gradients = new ObservableCollection<GradientStop>(linear.GradientStops);
+                    colorBox.BrushType = BrushTypes.Linear;
+                    break;
+                case RadialGradientBrush radial:
+                    colorBox.GradientOriginX = radial.GradientOrigin.X;
+                    colorBox.GradientOriginY = radial.GradientOrigin.Y;
+                    colorBox.RadiusX = radial.RadiusX;
+                    colorBox.RadiusY = radial.RadiusY;
+                    colorBox.CenterX = radial.Center.X;
+                    colorBox.CenterY = radial.Center.Y;
+                    colorBox.MappingMode = radial.MappingMode;
+                    colorBox.SpreadMethod = radial.SpreadMethod;
+                    colorBox.Gradients = new ObservableCollection<GradientStop>(radial.GradientStops);
+                    colorBox.BrushType = BrushTypes.Radial;
+                    break;
+            }
+        }
+        finally
+        {
+            colorBox._BrushTypeSetInternally = wasSettingBrushTypeInternally;
+        }
+    }
+
+    public Color Color
+    {
+        get => (Color)GetValue(ColorProperty);
+        set => SetValue(ColorProperty, value);
+    }
+    public static readonly DependencyProperty ColorProperty =
+        DependencyProperty.Register(nameof(Color), typeof(Color), typeof(ColorBox), new UIPropertyMetadata(Colors.Black, OnColorChanged));
+
+    public static void OnColorChanged(DependencyObject o, DependencyPropertyChangedEventArgs e)
+    {
+        if (o is not ColorBox colorBox || e.NewValue is not Color color) return;
+
+        if (!colorBox._hsbSetInternally)
+        {
+            double hue = 0;
+            double saturation = 0;
+            double brightness = 0;
+            ColorHelper.HsbFromColor(color, ref hue, ref saturation, ref brightness);
+
+            colorBox._hsbSetInternally = true;
+            try
+            {
+                colorBox.Alpha = color.A / 255d;
+                colorBox.Hue = hue;
+                colorBox.Saturation = saturation;
+                colorBox.Brightness = brightness;
+            }
+            finally
+            {
+                colorBox._hsbSetInternally = false;
             }
         }
 
-        private void ReverseGradientStop_Executed(object sender, ExecutedRoutedEventArgs e)
+        if (!colorBox._rgbSetInternally)
         {
-            this._UpdateBrush = false;
-            this._BrushSetInternally = true;
-            foreach (GradientStop gs in Gradients)
+            colorBox._rgbSetInternally = true;
+            try
             {
-                gs.Offset = 1.0 - gs.Offset;
+                colorBox.A = color.A;
+                colorBox.R = color.R;
+                colorBox.G = color.G;
+                colorBox.B = color.B;
             }
-            this._UpdateBrush = true;
-            this._BrushSetInternally = false;
-            this.SetBrush();
-        }
-
-        void InitTransform()
-        {
-            if (this.Brush.Transform == null || this.Brush.Transform.Value.IsIdentity)
+            finally
             {
-                this._BrushSetInternally = true;
-
-                TransformGroup _tg = new TransformGroup();
-                _tg.Children.Add(new RotateTransform());
-                _tg.Children.Add(new ScaleTransform());
-                _tg.Children.Add(new SkewTransform());
-                _tg.Children.Add(new TranslateTransform());
-                this.Brush.Transform = _tg;
-
-                this._BrushSetInternally = false;
+                colorBox._rgbSetInternally = false;
             }
         }
 
-        #region Private Properties
+        if (colorBox is { _BrushTypeSetInternally: false, SelectedGradient: { } selected })
+            selected.Color = color;
 
-        double StartX
-        {
-            get { return (double)GetValue(StartXProperty); }
-            set { SetValue(StartXProperty, value); }
-        }
-        static readonly DependencyProperty StartXProperty =
-            DependencyProperty.Register("StartX", typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, new PropertyChangedCallback(StartXChanged)));
-        static void StartXChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox cp = property as ColorBox;
-            if (cp.Brush is LinearGradientBrush)
-            {
-                cp._BrushSetInternally = true;
-                (cp.Brush as LinearGradientBrush).StartPoint = new Point((double)args.NewValue, (cp.Brush as LinearGradientBrush).StartPoint.Y);
-                cp._BrushSetInternally = false;
-            }
-        }
+        colorBox.SetBrush();
+        colorBox.RaiseColorChangedEvent(color);
+    }
 
-        double StartY
-        {
-            get { return (double)GetValue(StartYProperty); }
-            set { SetValue(StartYProperty, value); }
-        }
-        static readonly DependencyProperty StartYProperty =
-            DependencyProperty.Register("StartY", typeof(double), typeof(ColorBox), new PropertyMetadata(0.0, new PropertyChangedCallback(StartYChanged)));
-        static void StartYChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox cp = property as ColorBox;
-            if (cp.Brush is LinearGradientBrush)
-            {
-                cp._BrushSetInternally = true;
-                (cp.Brush as LinearGradientBrush).StartPoint = new Point((cp.Brush as LinearGradientBrush).StartPoint.X, (double)args.NewValue);
-                cp._BrushSetInternally = false;
-            }
-        }
-
-        double EndX
-        {
-            get { return (double)GetValue(EndXProperty); }
-            set { SetValue(EndXProperty, value); }
-        }
-        static readonly DependencyProperty EndXProperty =
-            DependencyProperty.Register("EndX", typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, new PropertyChangedCallback(EndXChanged)));
-        static void EndXChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox cp = property as ColorBox;
-            if (cp.Brush is LinearGradientBrush)
-            {
-                cp._BrushSetInternally = true;
-                (cp.Brush as LinearGradientBrush).EndPoint = new Point((double)args.NewValue, (cp.Brush as LinearGradientBrush).EndPoint.Y);
-                cp._BrushSetInternally = false;
-            }
-        }
-
-        double EndY
-        {
-            get { return (double)GetValue(EndYProperty); }
-            set { SetValue(EndYProperty, value); }
-        }
-        static readonly DependencyProperty EndYProperty =
-            DependencyProperty.Register("EndY", typeof(double), typeof(ColorBox), new PropertyMetadata(1.0, new PropertyChangedCallback(EndYChanged)));
-        static void EndYChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox cp = property as ColorBox;
-            if (cp.Brush is LinearGradientBrush)
-            {
-                cp._BrushSetInternally = true;
-                (cp.Brush as LinearGradientBrush).EndPoint = new Point((cp.Brush as LinearGradientBrush).EndPoint.X, (double)args.NewValue);
-                cp._BrushSetInternally = false;
-            }
-        }
-
-
-
-        double GradientOriginX
-        {
-            get { return (double)GetValue(GradientOriginXProperty); }
-            set { SetValue(GradientOriginXProperty, value); }
-        }
-        static readonly DependencyProperty GradientOriginXProperty =
-            DependencyProperty.Register("GradientOriginX", typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, new PropertyChangedCallback(GradientOriginXChanged)));
-        static void GradientOriginXChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox cp = property as ColorBox;
-            if (cp.Brush is RadialGradientBrush)
-            {
-                cp._BrushSetInternally = true;
-                (cp.Brush as RadialGradientBrush).GradientOrigin = new Point((double)args.NewValue, (cp.Brush as RadialGradientBrush).GradientOrigin.Y);
-                cp._BrushSetInternally = false;
-            }
-        }
-
-        double GradientOriginY
-        {
-            get { return (double)GetValue(GradientOriginYProperty); }
-            set { SetValue(GradientOriginYProperty, value); }
-        }
-        static readonly DependencyProperty GradientOriginYProperty =
-            DependencyProperty.Register("GradientOriginY", typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, new PropertyChangedCallback(GradientOriginYChanged)));
-        static void GradientOriginYChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox cp = property as ColorBox;
-            if (cp.Brush is RadialGradientBrush)
-            {
-                cp._BrushSetInternally = true;
-                (cp.Brush as RadialGradientBrush).GradientOrigin = new Point((cp.Brush as RadialGradientBrush).GradientOrigin.X, (double)args.NewValue);
-                cp._BrushSetInternally = false;
-            }
-        }
-
-        double CenterX
-        {
-            get { return (double)GetValue(CenterXProperty); }
-            set { SetValue(CenterXProperty, value); }
-        }
-        static readonly DependencyProperty CenterXProperty =
-            DependencyProperty.Register("CenterX", typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, new PropertyChangedCallback(CenterXChanged)));
-        static void CenterXChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox cp = property as ColorBox;
-            if (cp.Brush is RadialGradientBrush)
-            {
-                cp._BrushSetInternally = true;
-                (cp.Brush as RadialGradientBrush).Center = new Point((double)args.NewValue, (cp.Brush as RadialGradientBrush).Center.Y);
-                cp._BrushSetInternally = false;
-            }
-        }
-
-        double CenterY
-        {
-            get { return (double)GetValue(CenterYProperty); }
-            set { SetValue(CenterYProperty, value); }
-        }
-        static readonly DependencyProperty CenterYProperty =
-            DependencyProperty.Register("CenterY", typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, new PropertyChangedCallback(CenterYChanged)));
-        static void CenterYChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox cp = property as ColorBox;
-            if (cp.Brush is RadialGradientBrush)
-            {
-                cp._BrushSetInternally = true;
-                (cp.Brush as RadialGradientBrush).Center = new Point((cp.Brush as RadialGradientBrush).Center.X, (double)args.NewValue);
-                cp._BrushSetInternally = false;
-            }
-        }
-
-        double RadiusX
-        {
-            get { return (double)GetValue(RadiusXProperty); }
-            set { SetValue(RadiusXProperty, value); }
-        }
-        static readonly DependencyProperty RadiusXProperty =
-            DependencyProperty.Register("RadiusX", typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, new PropertyChangedCallback(RadiusXChanged)));
-        static void RadiusXChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox cp = property as ColorBox;
-            if (cp.Brush is RadialGradientBrush)
-            {
-                cp._BrushSetInternally = true;
-                (cp.Brush as RadialGradientBrush).RadiusX = (double)args.NewValue;
-                cp._BrushSetInternally = false;
-            }
-        }
-
-        double RadiusY
-        {
-            get { return (double)GetValue(RadiusYProperty); }
-            set { SetValue(RadiusYProperty, value); }
-        }
-        static readonly DependencyProperty RadiusYProperty =
-            DependencyProperty.Register("RadiusY", typeof(double), typeof(ColorBox), new PropertyMetadata(0.5, new PropertyChangedCallback(RadiusYChanged)));
-        static void RadiusYChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox cp = property as ColorBox;
-            if (cp.Brush is RadialGradientBrush)
-            {
-                cp._BrushSetInternally = true;
-                (cp.Brush as RadialGradientBrush).RadiusY = (double)args.NewValue;
-                cp._BrushSetInternally = false;
-            }
-        }
-
-        double BrushOpacity
-        {
-            get { return (double)GetValue(BrushOpacityProperty); }
-            set { SetValue(BrushOpacityProperty, value); }
-        }
-        static readonly DependencyProperty BrushOpacityProperty =
-            DependencyProperty.Register("BrushOpacity", typeof(double), typeof(ColorBox), new PropertyMetadata(1.0));
-        //static void BrushOpacityChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        //{
-        //    ColorBox cp = property as ColorBox;
-        //    cp._BrushSetInternally = true;
-        //    cp.Brush.Opacity = (double)args.NewValue;
-        //    cp._BrushSetInternally = false;            
-        //}
-
-        GradientSpreadMethod SpreadMethod
-        {
-            get { return (GradientSpreadMethod)GetValue(SpreadMethodProperty); }
-            set { SetValue(SpreadMethodProperty, value); }
-        }
-        static readonly DependencyProperty SpreadMethodProperty =
-            DependencyProperty.Register("SpreadMethod", typeof(GradientSpreadMethod), typeof(ColorBox), new PropertyMetadata(GradientSpreadMethod.Pad, new PropertyChangedCallback(SpreadMethodChanged)));
-        static void SpreadMethodChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox cp = property as ColorBox;
-            if (cp.Brush is GradientBrush)
-            {
-                cp._BrushSetInternally = true;
-                (cp.Brush as GradientBrush).SpreadMethod = (GradientSpreadMethod)args.NewValue;
-                cp._BrushSetInternally = false;
-            }
-        }
-
-        BrushMappingMode MappingMode
-        {
-            get { return (BrushMappingMode)GetValue(MappingModeProperty); }
-            set { SetValue(MappingModeProperty, value); }
-        }
-        static readonly DependencyProperty MappingModeProperty =
-            DependencyProperty.Register("MappingMode", typeof(BrushMappingMode), typeof(ColorBox), new PropertyMetadata(BrushMappingMode.RelativeToBoundingBox, new PropertyChangedCallback(MappingModeChanged)));
-        static void MappingModeChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox cp = property as ColorBox;
-            if (cp.Brush is GradientBrush)
-            {
-                cp._BrushSetInternally = true;
-                (cp.Brush as GradientBrush).MappingMode = (BrushMappingMode)args.NewValue;
-                cp._BrushSetInternally = false;
-            }
-        }
-
-        #endregion
-
-        #region Internal Properties
-
-        internal ObservableCollection<GradientStop> Gradients
-        {
-            get { return (ObservableCollection<GradientStop>)GetValue(GradientsProperty); }
-            set { SetValue(GradientsProperty, value); }
-        }
-        internal static readonly DependencyProperty GradientsProperty =
-            DependencyProperty.Register("Gradients", typeof(ObservableCollection<GradientStop>), typeof(ColorBox));
-
-        internal GradientStop SelectedGradient
-        {
-            get { return (GradientStop)GetValue(SelectedGradientProperty); }
-            set { SetValue(SelectedGradientProperty, value); }
-        }
-        internal static readonly DependencyProperty SelectedGradientProperty =
-            DependencyProperty.Register("SelectedGradient", typeof(GradientStop), typeof(ColorBox));
-
-        internal BrushTypes BrushType
-        {
-            get { return (BrushTypes)GetValue(BrushTypeProperty); }
-            set { SetValue(BrushTypeProperty, value); }
-        }
-        internal static readonly DependencyProperty BrushTypeProperty =
-            DependencyProperty.Register("BrushType", typeof(BrushTypes), typeof(ColorBox),
-            new FrameworkPropertyMetadata(BrushTypes.Solid, new PropertyChangedCallback(BrushTypeChanged)));
-        static void BrushTypeChanged(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox c = property as ColorBox;
-            if (!c._BrushTypeSetInternally)
-            {
-                if (c.Gradients == null)
-                {
-                    c.Gradients = new ObservableCollection<GradientStop>();
-                    c.Gradients.Add(new GradientStop(Colors.Black, 0));
-                    c.Gradients.Add(new GradientStop(Colors.White, 1));
-                }
-
-                c.SetBrush();
-            }
-        }
-        
-        #endregion
-
-        #region Public Properties
-
-        public IEnumerable<Enum> SpreadMethodTypes
-        {
-            get
-            {
-                GradientSpreadMethod temp = GradientSpreadMethod.Pad | GradientSpreadMethod.Reflect | GradientSpreadMethod.Repeat;
-                foreach (Enum value in Enum.GetValues(temp.GetType()))
-                    if (temp.HasFlag(value))
-                        yield return value;
-            }
-        }
-
-        public IEnumerable<Enum> MappingModeTypes
-        {
-            get
-            {
-                BrushMappingMode temp = BrushMappingMode.Absolute | BrushMappingMode.RelativeToBoundingBox;
-                foreach (Enum value in Enum.GetValues(temp.GetType()))
-                    if (temp.HasFlag(value))
-                        yield return value;
-            }
-        }
-
-        public IEnumerable<Enum> AvailableBrushTypes
-        {
-            get
-            {
-                BrushTypes temp = /*BrushTypes.None |*/ BrushTypes.Solid | BrushTypes.Linear | BrushTypes.Radial;
-                foreach (Enum value in Enum.GetValues(temp.GetType()))
-                    if (temp.HasFlag(value))
-                        yield return value;
-            }
-        }
-
-        public Brush Brush
-        {
-            get { return (Brush)GetValue(BrushProperty); }
-            set { SetValue(BrushProperty, value); }
-        }
-        public static readonly DependencyProperty BrushProperty =
-            DependencyProperty.Register("Brush", typeof(Brush), typeof(ColorBox)
-            , new FrameworkPropertyMetadata(null, new PropertyChangedCallback(BrushChangedInternal)));
-        static void BrushChangedInternal(DependencyObject property, DependencyPropertyChangedEventArgs args)
-        {
-            ColorBox c = property as ColorBox;         
-            Brush brush = args.NewValue as Brush;
-
-            if (!c._BrushSetInternally)
-            {
-                c._BrushTypeSetInternally = true;
-
-                if (brush == null)
-                {
-                    c.BrushType = BrushTypes.Solid;
-                    c.Color = Color.FromArgb(255, 255, 0, 0);
-                }
-                else if (brush is SolidColorBrush)
-                {
-                    c.BrushType = BrushTypes.Solid;
-                    c.Color = (brush as SolidColorBrush).Color;
-                }
-                else if (brush is LinearGradientBrush)
-                {
-                    LinearGradientBrush lgb = brush as LinearGradientBrush;
-                    //c.Opacity = lgb.Opacity;
-                    c.StartX = lgb.StartPoint.X;
-                    c.StartY = lgb.StartPoint.Y;
-                    c.EndX = lgb.EndPoint.X;
-                    c.EndY = lgb.EndPoint.Y;
-                    c.MappingMode = lgb.MappingMode;
-                    c.SpreadMethod = lgb.SpreadMethod;                       
-                    c.Gradients = new ObservableCollection<GradientStop>(lgb.GradientStops);
-                    c.BrushType = BrushTypes.Linear;
-                    //c.Color = lgb.GradientStops.OrderBy(x => x.Offset).Last().Color;
-                    //c.SelectedGradient = lgb.GradientStops.OrderBy(x => x.Offset).Last();
-                }
-                else
-                {
-                    /*
-                    c.BrushType = BrushTypes.Solid;
-                    c.Color = Color.FromArgb(255, 255, 0, 0);
-                    */
-
-                    RadialGradientBrush rgb = brush as RadialGradientBrush;
-                    c.GradientOriginX = rgb.GradientOrigin.X;
-                    c.GradientOriginY = rgb.GradientOrigin.Y;
-                    c.RadiusX = rgb.RadiusX;
-                    c.RadiusY = rgb.RadiusY;
-                    c.CenterX = rgb.Center.X;
-                    c.CenterY = rgb.Center.Y;
-                    c.MappingMode = rgb.MappingMode;
-                    c.SpreadMethod = rgb.SpreadMethod;
-                    c.Gradients = new ObservableCollection<GradientStop>(rgb.GradientStops);
-                    c.BrushType = BrushTypes.Radial;
-                    //c.Color = rgb.GradientStops.OrderBy(x => x.Offset).Last().Color;
-                    //c.SelectedGradient = rgb.GradientStops.OrderBy(x => x.Offset).Last();
-                    
-                }
-
-                c._BrushTypeSetInternally = false;
-            }
-            else
-            {
-                c.RaiseBrushChangedEvent((Brush)args.NewValue);
-            }
-        }        
-
-        public Color Color
-        {
-            get { return (Color)GetValue(ColorProperty); }
-            set { SetValue(ColorProperty, value); }
-        }
-        public static readonly DependencyProperty ColorProperty =
-            DependencyProperty.Register("Color", typeof(Color), typeof(ColorBox), new UIPropertyMetadata(Colors.Black, OnColorChanged));
-        public static void OnColorChanged(DependencyObject o, DependencyPropertyChangedEventArgs e)
-        {
-            ColorBox c = (ColorBox)o;
-
-            if (e.NewValue is Color)
-            {
-                Color color = (Color)e.NewValue;
-
-                if (!c._HSBSetInternally)
-                {
-                    // update HSB value based on new value of color
-
-                    double H = 0;
-                    double S = 0;
-                    double B = 0;
-                    ColorHelper.HSBFromColor(color, ref H, ref S, ref B);
-
-                    c._HSBSetInternally = true;
-
-                    c.Alpha = (double)(color.A / 255d);
-                    c.Hue = H;
-                    c.Saturation = S;
-                    c.Brightness = B;
-
-                    c._HSBSetInternally = false;
-                }
-
-                if (!c._RGBSetInternally)
-                {
-                    // update RGB value based on new value of color
-
-                    c._RGBSetInternally = true;
-                  
-                    c.A = color.A;
-                    c.R = color.R;
-                    c.G = color.G;
-                    c.B = color.B;
-
-                    c._RGBSetInternally = false;
-                }
-                
-                c.RaiseColorChangedEvent((Color)e.NewValue);
-            }
-        }
-
-        #endregion
+    #endregion
 
         
-        #region Color Specific Properties
+    #region Color Specific Properties
 
-        private double Hue
-        {
-            get { return (double)GetValue(HueProperty); }
-            set { SetValue(HueProperty, value); }
-        }
-        private static readonly DependencyProperty HueProperty =
-            DependencyProperty.Register("Hue", typeof(double), typeof(ColorBox),
-            new FrameworkPropertyMetadata(1.0, new PropertyChangedCallback(UpdateColorHSB), new CoerceValueCallback(HueCoerce)));
-        private static object HueCoerce(DependencyObject d, object Hue)
-        {
-            double v = (double)Hue;
-            if (v < 0) return 0.0;
-            if (v > 1) return 1.0;
-            return v;
-        }
-
-
-        private double Brightness
-        {
-            get { return (double)GetValue(BrightnessProperty); }
-            set { SetValue(BrightnessProperty, value); }
-        }
-        private static readonly DependencyProperty BrightnessProperty =
-            DependencyProperty.Register("Brightness", typeof(double), typeof(ColorBox),
-            new FrameworkPropertyMetadata(0.0, new PropertyChangedCallback(UpdateColorHSB), new CoerceValueCallback(BrightnessCoerce)));
-        private static object BrightnessCoerce(DependencyObject d, object Brightness)
-        {
-            double v = (double)Brightness;
-            if (v < 0) return 0.0;
-            if (v > 1) return 1.0;
-            return v;
-        }
+    private double Hue
+    {
+        get => (double)GetValue(HueProperty);
+        set => SetValue(HueProperty, value);
+    }
+    private static readonly DependencyProperty HueProperty =
+        DependencyProperty.Register(nameof(Hue), typeof(double), typeof(ColorBox),
+            new FrameworkPropertyMetadata(1.0, UpdateColorHsb, HueCoerce));
+    private static object HueCoerce(DependencyObject d, object hue)
+    {
+        var v = (double)hue;
+        if (v < 0) return 0.0;
+        if (v > 1) return 1.0;
+        return v;
+    }
 
 
-        private double Saturation
-        {
-            get { return (double)GetValue(SaturationProperty); }
-            set { SetValue(SaturationProperty, value); }
-        }
-        private static readonly DependencyProperty SaturationProperty =
-            DependencyProperty.Register("Saturation", typeof(double), typeof(ColorBox),
-            new FrameworkPropertyMetadata(0.0, new PropertyChangedCallback(UpdateColorHSB), new CoerceValueCallback(SaturationCoerce)));
-        private static object SaturationCoerce(DependencyObject d, object Saturation)
-        {
-            double v = (double)Saturation;
-            if (v < 0) return 0.0;
-            if (v > 1) return 1.0;
-            return v;
-        }
+    private double Brightness
+    {
+        get => (double)GetValue(BrightnessProperty);
+        set => SetValue(BrightnessProperty, value);
+    }
+    private static readonly DependencyProperty BrightnessProperty =
+        DependencyProperty.Register(nameof(Brightness), typeof(double), typeof(ColorBox),
+            new FrameworkPropertyMetadata(0.0, UpdateColorHsb, BrightnessCoerce));
+    private static object BrightnessCoerce(DependencyObject d, object brightness)
+    {
+        var v = (double)brightness;
+        if (v < 0) return 0.0;
+        if (v > 1) return 1.0;
+        return v;
+    }
 
 
-        private double Alpha
-        {
-            get { return (double)GetValue(AlphaProperty); }
-            set { SetValue(AlphaProperty, value); }
-        }
-        private static readonly DependencyProperty AlphaProperty =
-            DependencyProperty.Register("Alpha", typeof(double), typeof(ColorBox),
-            new FrameworkPropertyMetadata(1.0, new PropertyChangedCallback(UpdateColorHSB), new CoerceValueCallback(AlphaCoerce)));
-        private static object AlphaCoerce(DependencyObject d, object Alpha)
-        {
-            double v = (double)Alpha;
-            if (v < 0) return 0.0;
-            if (v > 1) return 1.0;
-            return v;
-        }
+    private double Saturation
+    {
+        get => (double)GetValue(SaturationProperty);
+        set => SetValue(SaturationProperty, value);
+    }
+    private static readonly DependencyProperty SaturationProperty =
+        DependencyProperty.Register(nameof(Saturation), typeof(double), typeof(ColorBox),
+            new FrameworkPropertyMetadata(0.0, UpdateColorHsb, SaturationCoerce));
+    private static object SaturationCoerce(DependencyObject d, object saturation)
+    {
+        var v = (double)saturation;
+        if (v < 0) return 0.0;
+        if (v > 1) return 1.0;
+        return v;
+    }
 
 
-        private int A
-        {
-            get { return (int)GetValue(AProperty); }
-            set { SetValue(AProperty, value); }
-        }
-        private static readonly DependencyProperty AProperty =
-            DependencyProperty.Register("A", typeof(int), typeof(ColorBox),
-            new FrameworkPropertyMetadata(255, new PropertyChangedCallback(UpdateColorRGB), new CoerceValueCallback(RGBCoerce)));
+    private double Alpha
+    {
+        get => (double)GetValue(AlphaProperty);
+        set => SetValue(AlphaProperty, value);
+    }
+    private static readonly DependencyProperty AlphaProperty =
+        DependencyProperty.Register(nameof(Alpha), typeof(double), typeof(ColorBox),
+            new FrameworkPropertyMetadata(1.0, UpdateColorHsb, AlphaCoerce));
+    private static object AlphaCoerce(DependencyObject d, object alpha)
+    {
+        var v = (double)alpha;
+        if (v < 0) return 0.0;
+        if (v > 1) return 1.0;
+        return v;
+    }
 
 
-        private int R
-        {
-            get { return (int)GetValue(RProperty); }
-            set { SetValue(RProperty, value); }
-        }
-        private static readonly DependencyProperty RProperty =
-            DependencyProperty.Register("R", typeof(int), typeof(ColorBox),
-            new FrameworkPropertyMetadata(default(int), new PropertyChangedCallback(UpdateColorRGB), new CoerceValueCallback(RGBCoerce)));
+    private int A
+    {
+        get => (int)GetValue(AProperty);
+        set => SetValue(AProperty, value);
+    }
+    private static readonly DependencyProperty AProperty =
+        DependencyProperty.Register(nameof(A), typeof(int), typeof(ColorBox),
+            new FrameworkPropertyMetadata(255, UpdateColorRgb, RgbCoerce));
 
 
-        private int G
-        {
-            get { return (int)GetValue(GProperty); }
-            set { SetValue(GProperty, value); }
-        }
-        private static readonly DependencyProperty GProperty =
-            DependencyProperty.Register("G", typeof(int), typeof(ColorBox),
-            new FrameworkPropertyMetadata(default(int), new PropertyChangedCallback(UpdateColorRGB), new CoerceValueCallback(RGBCoerce)));
+    private int R
+    {
+        get => (int)GetValue(RProperty);
+        set => SetValue(RProperty, value);
+    }
+    private static readonly DependencyProperty RProperty =
+        DependencyProperty.Register(nameof(R), typeof(int), typeof(ColorBox),
+            new FrameworkPropertyMetadata(default(int), UpdateColorRgb, RgbCoerce));
 
 
-        private int B
-        {
-            get { return (int)GetValue(BProperty); }
-            set { SetValue(BProperty, value); }
-        }
-        private static readonly DependencyProperty BProperty =
-            DependencyProperty.Register("B", typeof(int), typeof(ColorBox),
-            new FrameworkPropertyMetadata(default(int), new PropertyChangedCallback(UpdateColorRGB), new CoerceValueCallback(RGBCoerce)));
+    private int G
+    {
+        get => (int)GetValue(GProperty);
+        set => SetValue(GProperty, value);
+    }
+    private static readonly DependencyProperty GProperty =
+        DependencyProperty.Register(nameof(G), typeof(int), typeof(ColorBox),
+            new FrameworkPropertyMetadata(default(int), UpdateColorRgb, RgbCoerce));
+
+
+    private int B
+    {
+        get => (int)GetValue(BProperty);
+        set => SetValue(BProperty, value);
+    }
+    private static readonly DependencyProperty BProperty =
+        DependencyProperty.Register(nameof(B), typeof(int), typeof(ColorBox),
+            new FrameworkPropertyMetadata(default(int), UpdateColorRgb, RgbCoerce));
         
 
-        private static object RGBCoerce(DependencyObject d, object value)
+    private static object RgbCoerce(DependencyObject d, object value)
+    {
+        var v = (int)value;
+        if (v < 0) return 0;
+        if (v > 255) return 255;
+        return v;
+    }
+
+    #endregion
+
+    /// <summary>
+    /// Shared property changed callback to update the Color property
+    /// </summary>
+    public static void UpdateColorHsb(object o, DependencyPropertyChangedEventArgs e)
+    {
+        if (o is not ColorBox { _hsbSetInternally: false } colorBox) return;
+
+        colorBox._hsbSetInternally = true;
+        try
         {
-            int v = (int)value;
-            if (v < 0) return 0;
-            if (v > 255) return 255;
-            return v;
+            colorBox.Color = ColorHelper.ColorFromAhsb(colorBox.Alpha, colorBox.Hue, colorBox.Saturation, colorBox.Brightness);
         }
-
-        #endregion
-
-        /// <summary>
-        /// Shared property changed callback to update the Color property
-        /// </summary>
-        public static void UpdateColorHSB(object o, DependencyPropertyChangedEventArgs e)
+        finally
         {
-            ColorBox c = (ColorBox)o;
-            Color n = ColorHelper.ColorFromAHSB(c.Alpha, c.Hue, c.Saturation, c.Brightness);
-
-            c._HSBSetInternally = true;
-
-            c.Color = n;
-
-            if (c.SelectedGradient != null)
-                c.SelectedGradient.Color = n;
-
-            c.SetBrush();
-
-            c._HSBSetInternally = false;
+            colorBox._hsbSetInternally = false;
         }
+    }
 
-        /// <summary>
-        /// Shared property changed callback to update the Color property
-        /// </summary>
-        public static void UpdateColorRGB(object o, DependencyPropertyChangedEventArgs e)
+    /// <summary>
+    /// Shared property changed callback to update the Color property
+    /// </summary>
+    public static void UpdateColorRgb(object o, DependencyPropertyChangedEventArgs e)
+    {
+        if (o is not ColorBox { _rgbSetInternally: false } colorBox) return;
+
+        colorBox._rgbSetInternally = true;
+        try
         {
-            ColorBox c = (ColorBox)o;
-            Color n = Color.FromArgb((byte)c.A, (byte)c.R, (byte)c.G, (byte)c.B);
-
-            c._RGBSetInternally = true;
-
-            c.Color = n;
-
-            if (c.SelectedGradient != null)
-                c.SelectedGradient.Color = n;
-
-            c.SetBrush();
-
-            c._RGBSetInternally = false;
+            colorBox.Color = Color.FromArgb((byte)colorBox.A, (byte)colorBox.R, (byte)colorBox.G, (byte)colorBox.B);
         }
+        finally
+        {
+            colorBox._rgbSetInternally = false;
+        }
+    }
 
        
-        #region ColorChanged Event
+    #region ColorChanged Event
 
-        public delegate void ColorChangedEventHandler(object sender, ColorChangedEventArgs e);
+    public delegate void ColorChangedEventHandler(object? sender, ColorChangedEventArgs e);
 
-        public static readonly RoutedEvent ColorChangedEvent =
-            EventManager.RegisterRoutedEvent("ColorChanged", RoutingStrategy.Bubble, typeof(ColorChangedEventHandler), typeof(ColorBox));
+    public static readonly RoutedEvent ColorChangedEvent =
+        EventManager.RegisterRoutedEvent("ColorChanged", RoutingStrategy.Bubble, typeof(ColorChangedEventHandler), typeof(ColorBox));
 
-        public event ColorChangedEventHandler ColorChanged
-        {
-            add { AddHandler(ColorChangedEvent, value); }
-            remove { RemoveHandler(ColorChangedEvent, value); }
-        }
+    public event ColorChangedEventHandler? ColorChanged
+    {
+        add { if (value is not null) AddHandler(ColorChangedEvent, value); }
+        remove { if (value is not null) RemoveHandler(ColorChangedEvent, value); }
+    }
 
-        void RaiseColorChangedEvent(Color color)
-        {
-            ColorChangedEventArgs newEventArgs = new ColorChangedEventArgs(ColorBox.ColorChangedEvent, color);
-            RaiseEvent(newEventArgs);
-        }
+    void RaiseColorChangedEvent(Color color)
+    {
+        var newEventArgs = new ColorChangedEventArgs(ColorChangedEvent, color);
+        RaiseEvent(newEventArgs);
+    }
 
-        #endregion
+    #endregion
 
         
-        #region BrushChanged Event
+    #region BrushChanged Event
 
-        public delegate void BrushChangedEventHandler(object sender, BrushChangedEventArgs e);
+    public delegate void BrushChangedEventHandler(object? sender, BrushChangedEventArgs e);
 
-        public static readonly RoutedEvent BrushChangedEvent =
-            EventManager.RegisterRoutedEvent("BrushChanged", RoutingStrategy.Bubble, typeof(BrushChangedEventHandler), typeof(ColorBox));
+    public static readonly RoutedEvent BrushChangedEvent =
+        EventManager.RegisterRoutedEvent("BrushChanged", RoutingStrategy.Bubble, typeof(BrushChangedEventHandler), typeof(ColorBox));
 
-        public event BrushChangedEventHandler BrushChanged
-        {
-            add { AddHandler(BrushChangedEvent, value); }
-            remove { RemoveHandler(BrushChangedEvent, value); }
-        }
+    public event BrushChangedEventHandler? BrushChanged
+    {
+        add { if (value is not null) AddHandler(BrushChangedEvent, value); }
+        remove { if (value is not null) RemoveHandler(BrushChangedEvent, value); }
+    }
 
-        void RaiseBrushChangedEvent(Brush brush)
-        {
-            BrushChangedEventArgs newEventArgs = new BrushChangedEventArgs(ColorBox.BrushChangedEvent, brush);
-            RaiseEvent(newEventArgs);
-        }
+    private void RaiseBrushChangedEvent(Brush? brush)
+    {
+        var newEventArgs = new BrushChangedEventArgs(BrushChangedEvent, brush);
+        RaiseEvent(newEventArgs);
+    }
 
-        #endregion
+    #endregion
         
 
-        internal void SetBrush()
+    internal void SetBrush()
+    {
+        if (!_UpdateBrush || _BrushTypeSetInternally) return;
+
+        Brush? brush = BrushType switch
         {
-            if (!_UpdateBrush)
-                return;
-
-            this._BrushSetInternally = true;
-
-            // retain old opacity
-            double opacity = 1;
-            TransformGroup tempTG = null;
-            if (this.Brush != null)
+            BrushTypes.Solid => new SolidColorBrush(Color),
+            BrushTypes.Linear => new LinearGradientBrush(CopyGradientStops(), new Point(StartX, StartY), new Point(EndX, EndY))
             {
-                opacity = this.Brush.Opacity;
-                tempTG = Brush.Transform as TransformGroup;
-            }
-
-            switch (BrushType)
+                MappingMode = MappingMode,
+                SpreadMethod = SpreadMethod
+            },
+            BrushTypes.Radial => new RadialGradientBrush(CopyGradientStops())
             {
-                //case BrushTypes.None: Brush = null; break;
+                GradientOrigin = new Point(GradientOriginX, GradientOriginY),
+                Center = new Point(CenterX, CenterY),
+                RadiusX = RadiusX,
+                RadiusY = RadiusY,
+                MappingMode = MappingMode,
+                SpreadMethod = SpreadMethod
+            },
+            _ => null
+        };
 
-                case BrushTypes.Solid:
-                    
-                    Brush = new SolidColorBrush(this.Color);
+        if (brush is null) return;
 
-                    break;
-
-                case BrushTypes.Linear:
-
-                    var brush = new LinearGradientBrush();                    
-                    foreach (GradientStop g in Gradients)
-                    {
-                        brush.GradientStops.Add(new GradientStop(g.Color, g.Offset));
-                    }
-                    brush.StartPoint = new Point(this.StartX, this.StartY);
-                    brush.EndPoint = new Point(this.EndX, this.EndY);
-                    brush.MappingMode = this.MappingMode;
-                    brush.SpreadMethod = this.SpreadMethod;
-                    Brush = brush;
-                    
-                    break;
-
-                
-                case BrushTypes.Radial:
-
-                    var brush1 = new RadialGradientBrush();                   
-                    foreach (GradientStop g in Gradients)
-                    {
-                        brush1.GradientStops.Add(new GradientStop(g.Color, g.Offset));
-                    }
-                    brush1.GradientOrigin = new Point(this.GradientOriginX, this.GradientOriginY);
-                    brush1.Center = new Point(this.CenterX, this.CenterY);
-                    brush1.RadiusX = this.RadiusX;
-                    brush1.RadiusY = this.RadiusY;
-                    brush1.MappingMode = this.MappingMode;
-                    brush1.SpreadMethod = this.SpreadMethod;
-                    Brush = brush1;
-
-                    break;
-            }
-            
-            /*
-            if (this.BrushType != BrushTypes.None)
-            {
-                this.Brush.Opacity = opacity;  // retain old opacity
-                if (tempTG != null)
-                    this.Brush.Transform = tempTG;
-            }
-            */
-
-            this._BrushSetInternally = false;
+        var wasSettingBrushInternally = _BrushSetInternally;
+        _BrushSetInternally = true;
+        try
+        {
+            Brush = brush;
         }
-    }    
+        finally
+        {
+            _BrushSetInternally = wasSettingBrushInternally;
+        }
+    }
+
+    private GradientStopCollection CopyGradientStops()
+    {
+        var stops = new GradientStopCollection();
+        foreach (var stop in EnsureGradients())
+            stops.Add(new GradientStop(stop.Color, stop.Offset));
+
+        return stops;
+    }
 }

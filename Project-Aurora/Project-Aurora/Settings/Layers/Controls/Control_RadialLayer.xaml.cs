@@ -19,7 +19,8 @@ namespace AuroraRgb.Settings.Layers.Controls {
         }
 
         private void GradientPicker_BrushChanged(object? sender, BrushChangedEventArgs e) {
-            handler.Properties.Brush.Colors = ColorStopCollection.FromMediaBrush(GradientPicker.Brush);
+            if (GradientPicker.Brush is { } brush)
+                handler.Properties.Brush.Colors = ColorStopCollection.FromMediaBrush(brush);
             handler.Properties.OnPropertiesChanged(this);
         }
     }

@@ -32,7 +32,8 @@ public partial class Control_ParticleLayer
 
     private void GradientEditor_BrushChanged(object? sender, BrushChangedEventArgs e) {
         // Set the particle's color stops from the media brush. We cannot pass the media brush directly as it causes issues with UI threading
-        _handler.Properties.ParticleColorStops = ColorStopCollection.FromMediaBrush(e.Brush);
+        if (e.Brush is { } brush)
+            _handler.Properties.ParticleColorStops = ColorStopCollection.FromMediaBrush(brush);
     }
 
     private void ApplyButton_Click(object? sender, RoutedEventArgs e) {

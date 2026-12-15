@@ -9,39 +9,40 @@
 
 ***********************************************************************************/
 
-namespace ColorBox.Implementation
-{    
-    internal enum SpinDirection
-    {
-        Increase,
-        Decrease
-    }
+using System;
 
+namespace ColorBox.Implementation;
 
-    internal enum ValidSpinDirections
-    {
-        None,
-        Increase,
-        Decrease
-    }
+internal enum SpinDirection
+{
+    Increase,
+    Decrease
+}
 
+[Flags]
+internal enum ValidSpinDirections
+{
+    None,
+    Increase,
+    Decrease
+}
 
-    internal enum AllowedSpecialValues
-    {
-        None = 0,
-        NaN = 1,
-        PositiveInfinity = 2,
-        NegativeInfinity = 4,
-        AnyInfinity = PositiveInfinity | NegativeInfinity,
-        Any = NaN | AnyInfinity
-    }
+[Flags]
+internal enum AllowedSpecialValues
+{
+    None = 0,
+    NaN = 1,
+    PositiveInfinity = 2,
+    NegativeInfinity = 4,
+    AnyInfinity = PositiveInfinity | NegativeInfinity,
+    Any = NaN | AnyInfinity
+}
 
-
-    internal enum BrushTypes
-    {
-        //None,
-        Solid,
-        Linear,
-        Radial
-    }
+[Flags]
+internal enum BrushTypes
+{
+    //None,
+    Solid,
+    Linear,
+    Radial
 }

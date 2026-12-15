@@ -14,59 +14,54 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace ColorBox.Implementation
+namespace ColorBox.Implementation;
+
+class GradientStopSlider : Slider
 {
-    class GradientStopSlider : Slider
+    protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
     {
-        protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
+        base.OnPreviewMouseLeftButtonDown(e);
+
+        if (ColorBox is { } colorBox && SelectedGradient is { } selected)
         {
-            base.OnPreviewMouseLeftButtonDown(e);
-
-            if (this.ColorBox != null)
+            var wasUpdatingBrush = colorBox._UpdateBrush;
+            var wasSettingBrushInternally = colorBox._BrushSetInternally;
+            colorBox._UpdateBrush = false;
+            colorBox._BrushSetInternally = true;
+            try
             {
-                this.ColorBox._BrushSetInternally = true;
-                this.ColorBox._UpdateBrush = false;        
-
-                this.ColorBox.SelectedGradient = this.SelectedGradient;
-                this.ColorBox.Color = this.SelectedGradient.Color;
-                
-                this.ColorBox._UpdateBrush = true;
-                //this.ColorBox._BrushSetInternally = false;
-
-                //e.Handled = true;
+                colorBox.SelectedGradient = selected;
+                colorBox.Color = selected.Color;
+            }
+            finally
+            {
+                colorBox._UpdateBrush = wasUpdatingBrush;
+                colorBox._BrushSetInternally = wasSettingBrushInternally;
             }
         }
-
-        protected override void OnValueChanged(double oldValue, double newValue)
-        {
-            base.OnValueChanged(oldValue, newValue);
-
-            if (this.ColorBox != null)
-            {
-                //this.ColorBox._HSBSetInternally = true;
-                //this.ColorBox._RGBSetInternally = true;
-                this.ColorBox._BrushSetInternally = true;
-                this.ColorBox.SetBrush();
-                this.ColorBox._HSBSetInternally = false;
-                //this.ColorBox._RGBSetInternally = false;
-                //this.ColorBox._BrushSetInternally = false;
-            }            
-        }
-
-        public ColorBox ColorBox
-        {
-            get { return (ColorBox)GetValue(ColorBoxProperty); }
-            set { SetValue(ColorBoxProperty, value); }
-        }
-        public static readonly DependencyProperty ColorBoxProperty =
-            DependencyProperty.Register("ColorBox", typeof(ColorBox), typeof(GradientStopSlider));
-
-        public GradientStop SelectedGradient
-        {
-            get { return (GradientStop)GetValue(SelectedGradientProperty); }
-            set { SetValue(SelectedGradientProperty, value); }
-        }
-        public static readonly DependencyProperty SelectedGradientProperty =
-            DependencyProperty.Register("SelectedGradient", typeof(GradientStop), typeof(GradientStopSlider));
     }
+
+    protected override void OnValueChanged(double oldValue, double newValue)
+    {
+        base.OnValueChanged(oldValue, newValue);
+
+        if (ColorBox is { } colorBox)
+            colorBox.SetBrush();
+    }
+
+    public ColorBox? ColorBox
+    {
+        get => (ColorBox?)GetValue(ColorBoxProperty);
+        set => SetValue(ColorBoxProperty, value);
+    }
+    public static readonly DependencyProperty ColorBoxProperty =
+        DependencyProperty.Register(nameof(ColorBox), typeof(ColorBox), typeof(GradientStopSlider));
+
+    public GradientStop? SelectedGradient
+    {
+        get => (GradientStop?)GetValue(SelectedGradientProperty);
+        set => SetValue(SelectedGradientProperty, value);
+    }
+    public static readonly DependencyProperty SelectedGradientProperty =
+        DependencyProperty.Register(nameof(SelectedGradient), typeof(GradientStop), typeof(GradientStopSlider));
 }

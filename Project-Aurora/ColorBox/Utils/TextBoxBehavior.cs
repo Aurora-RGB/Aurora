@@ -41,14 +41,14 @@ namespace ColorBox.Utils
             }
         }
 
-        private static void SelectAll(object sender, RoutedEventArgs e)
+        private static void SelectAll(object? sender, RoutedEventArgs e)
         {
             var textBox = e.OriginalSource as TextBox;
             if (textBox == null) return;
             textBox.SelectAll();
         }
 
-        private static void IgnoreMouseButton(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private static void IgnoreMouseButton(object? sender, System.Windows.Input.MouseButtonEventArgs e)
         {
             var textBox = sender as TextBox;
             if (textBox == null || textBox.IsKeyboardFocusWithin) return;

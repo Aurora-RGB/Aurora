@@ -1,13 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFramework">
 
   <PropertyGroup>
-    <TargetFramework>net6.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Platforms>x64</Platforms>
+
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>ColorBox</RootNamespace>
     <AssemblyName>ColorBox</AssemblyName>
     <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
     <Title>ColorBox Library</Title>
     <Description>This assembly implements a solid and gradient brush picker control for Windows Presentation Foundation. </Description>
     <Company>NCore Softwares Pvt. Ltd.</Company>
@@ -15,9 +19,6 @@
     <Copyright>Copyright © NCore Softwares Pvt. Ltd. 2013</Copyright>
     <AssemblyVersion>1.1</AssemblyVersion>
     <FileVersion>1.1</FileVersion>
-    <RuntimeIdentifier>win10-x64</RuntimeIdentifier>
-    <Platforms>x64</Platforms>
-    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
 
   <ItemGroup>

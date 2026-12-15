@@ -13,47 +13,22 @@ using System;
 
 namespace ColorBox.Utils
 {
-    internal delegate void InputValidationErrorEventHandler(object sender, InputValidationErrorEventArgs e);
+    internal delegate void InputValidationErrorEventHandler(object? sender, InputValidationErrorEventArgs e);
 
     internal class InputValidationErrorEventArgs : EventArgs
     {
-        Exception _exception;
-        bool _throwException;
-
         public InputValidationErrorEventArgs(Exception e)
         {
             Exception = e;
         }
-    
- 
-        public Exception Exception
-        {
-            get
-            {
-                return _exception;
-            }
-            private set
-            {
-                _exception = value;
-            }
-        }
-            
-        public bool ThrowException
-        {
-            get
-            {
-                return _throwException;
-            }
-            set
-            {
-                _throwException = value;
-            }
-        }        
+
+        public Exception Exception { get; }
+        public bool ThrowException { get; set; }
     }
 
     internal interface IValidateInput
     {
-        event InputValidationErrorEventHandler InputValidationError;
+        event InputValidationErrorEventHandler? InputValidationError;
         bool CommitInput();
     }
 }

@@ -11,22 +11,19 @@
 
 using System.Windows;
 
-namespace ColorBox.Implementation
+namespace ColorBox.Implementation;
+
+class SpinEventArgs : RoutedEventArgs
 {
-    class SpinEventArgs : RoutedEventArgs
+    public SpinDirection Direction
     {
-        public SpinDirection Direction
-        {
-            get;
-            private set;
-        }
+        get;
+        private set;
+    }
       
-        public SpinEventArgs(SpinDirection direction)
-            : base()
-        {
-            Direction = direction;
-        }
+    public SpinEventArgs(SpinDirection direction)
+        : base()
+    {
+        Direction = direction;
     }
 }
-
-
