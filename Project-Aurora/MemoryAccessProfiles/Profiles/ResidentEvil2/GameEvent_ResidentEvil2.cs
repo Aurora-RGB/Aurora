@@ -5,7 +5,7 @@ namespace MemoryAccessProfiles.Profiles.ResidentEvil2;
 
 public class GameEvent_ResidentEvil2 : MemoryReadingLightEvent<ResidentEvil2Pointers, GameState_ResidentEvil2> {
 
-    public GameEvent_ResidentEvil2() : base("ResidentEvil2.json", "re2") { }
+    public GameEvent_ResidentEvil2(AuroraRgb.Profiles.Application application) : base(application, "ResidentEvil2.json", "re2") { }
 
     public override void UpdateGameState(GameState_ResidentEvil2 gameState, MemoryReader reader) {
         int maxHealth = gameState.Player.MaximumHealth = reader.ReadInt(pointers.HealthMaximum);

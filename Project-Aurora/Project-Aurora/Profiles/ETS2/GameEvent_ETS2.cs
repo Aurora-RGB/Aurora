@@ -16,7 +16,7 @@ namespace AuroraRgb.Profiles.ETS2 {
         private MemoryMappedFile? _memFile;
         private MemoryMappedViewAccessor? _memAccessor;
 
-        public GameEvent_ETS2(string processName) : base() {
+        public GameEvent_ETS2(Application application, string processName) : base(application) {
             this.processName = processName;
         }
 
@@ -41,10 +41,6 @@ namespace AuroraRgb.Profiles.ETS2 {
                     _memAccessor = mappedFile.CreateViewAccessor(0, Marshal.SizeOf(typeof(ETS2MemoryStruct)), MemoryMappedFileAccess.Read);
                 return _memAccessor;
             }
-        }
-
-        public override void ResetGameState() {
-            GameState = new GameState_ETS2(default(ETS2MemoryStruct));
         }
 
         public override void UpdateTick() {

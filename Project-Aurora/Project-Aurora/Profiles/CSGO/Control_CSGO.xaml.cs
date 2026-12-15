@@ -59,7 +59,7 @@ public partial class ControlCsgo
         Dispatcher.Invoke(
             () =>
             {
-                if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState)
+                if (_profileManager.LightEvent.GameState is not GameStateCsgo gameState)
                 {
                     return;
                 }
@@ -75,7 +75,7 @@ public partial class ControlCsgo
 
     private void preview_bomb_remove_effect_timer_Tick(object? sender, EventArgs e)
     {
-        if (_profileManager.Config.Event.GameState is GameStateCsgo gameState)
+        if (_profileManager.LightEvent.GameState is GameStateCsgo gameState)
             gameState.Round.Bomb = BombState.Undefined;
         _previewBombRemoveEffectTimer.Stop();
     }
@@ -105,7 +105,7 @@ public partial class ControlCsgo
     {
         if (sender is not ComboBox { SelectedItem: PlayerTeam team })
             return;
-        if (_profileManager.Config.Event.GameState is not GameStateCsgo eventGameState)
+        if (_profileManager.LightEvent.GameState is not GameStateCsgo eventGameState)
         {
             return;
         }
@@ -115,7 +115,7 @@ public partial class ControlCsgo
 
     private void preview_health_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState)
+        if (_profileManager.LightEvent.GameState is not GameStateCsgo gameState)
         {
             return;
         }
@@ -129,7 +129,7 @@ public partial class ControlCsgo
 
     private void preview_ammo_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState)
+        if (_profileManager.LightEvent.GameState is not GameStateCsgo gameState)
         {
             return;
         }
@@ -144,7 +144,7 @@ public partial class ControlCsgo
 
     private void preview_flash_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState) return;
+        if (_profileManager.LightEvent.GameState is not GameStateCsgo gameState) return;
 
         var flashVal = (int)e.NewValue;
         if (preview_flash_amount != null)
@@ -156,7 +156,7 @@ public partial class ControlCsgo
 
     private void preview_burning_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState) return;
+        if (_profileManager.LightEvent.GameState is not GameStateCsgo gameState) return;
 
         var burningVal = (int)e.NewValue;
         if (preview_burning_amount != null)
@@ -168,7 +168,7 @@ public partial class ControlCsgo
 
     private void preview_bomb_start_Click(object? sender, RoutedEventArgs e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState) return;
+        if (_profileManager.LightEvent.GameState is not GameStateCsgo gameState) return;
 
         preview_bomb_defused.IsEnabled = true;
         preview_bomb_start.IsEnabled = false;
@@ -180,7 +180,7 @@ public partial class ControlCsgo
 
     private void preview_bomb_defused_Click(object? sender, RoutedEventArgs e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState) return;
+        if (_profileManager.LightEvent.GameState is not GameStateCsgo gameState) return;
 
         preview_bomb_defused.IsEnabled = false;
         preview_bomb_start.IsEnabled = true;
@@ -192,7 +192,7 @@ public partial class ControlCsgo
 
     private void preview_typing_enabled_Checked(object? sender, RoutedEventArgs e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState)
+        if (_profileManager.LightEvent.GameState is not GameStateCsgo gameState)
         {
             return;
         }
@@ -202,7 +202,7 @@ public partial class ControlCsgo
 
     private async void preview_respawn_Click(object? sender, RoutedEventArgs e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState)
+        if (_profileManager.LightEvent.GameState is not GameStateCsgo gameState)
         {
             return;
         }
@@ -214,14 +214,14 @@ public partial class ControlCsgo
         var health = (int)preview_health_slider.Value;
 
         await Task.Delay(500);
-        if (!ReferenceEquals(gameState, _profileManager.Config.Event.GameState)) return;
+        if (!ReferenceEquals(gameState, _profileManager.LightEvent.GameState)) return;
         gameState.Player.State.Health = health;
         gameState.Previously.Player.State.Health = 100;
     }
 
     private async void preview_addkill_hs_Click(object? sender, RoutedEventArgs e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState)
+        if (_profileManager.LightEvent.GameState is not GameStateCsgo gameState)
         {
             return;
         }
@@ -237,7 +237,7 @@ public partial class ControlCsgo
 
     private async void preview_addkill_Click(object? sender, RoutedEventArgs e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState)
+        if (_profileManager.LightEvent.GameState is not GameStateCsgo gameState)
         {
             return;
         }
@@ -251,7 +251,7 @@ public partial class ControlCsgo
 
     private async void preview_kills_reset_Click(object? sender, RoutedEventArgs e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateCsgo gameState)
+        if (_profileManager.LightEvent.GameState is not GameStateCsgo gameState)
         {
             return;
         }
@@ -274,7 +274,7 @@ public partial class ControlCsgo
 
         var version = ++_killPreviewVersion;
         await Task.Delay(500);
-        if (version != _killPreviewVersion || !ReferenceEquals(gameState, _profileManager.Config.Event.GameState)) return;
+        if (version != _killPreviewVersion || !ReferenceEquals(gameState, _profileManager.LightEvent.GameState)) return;
 
         gameState.Previously.Player.State.RoundKills = _previewKills;
         gameState.Player.State.RoundKills = _previewKills;

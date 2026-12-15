@@ -8,13 +8,11 @@ using AuroraRgb.Profiles.Generic_Application;
 
 namespace AuroraRgb.Profiles.GenericGames;
 
-public sealed class GenericGamesApplication() : Application(new LightEventConfig
+public sealed class GenericGamesApplication() : Application(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(GenericApplicationProfile), typeof(Control_GenericGames)))
 {
     Name = "Generic Games",
     ID = "games",
     ProcessNames = [],
-    ProfileType = typeof(GenericApplicationProfile),
-    OverviewControlType = typeof(Control_GenericGames),
     IconURI = "Resources/controller-icon.png",
     EnableByDefault = false,
     Priority = -10,

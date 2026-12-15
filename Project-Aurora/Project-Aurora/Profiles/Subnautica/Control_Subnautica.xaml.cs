@@ -35,7 +35,7 @@ public partial class Control_Subnautica
     #endregion
         
     #region Preview Handlers
-    private GameStateSubnautica? State => _profile.Config.Event.GameState as GameStateSubnautica;
+    private GameStateSubnautica? State => _profile.LightEvent.GameState as GameStateSubnautica;
 
     private void InGameCh_Checked(object? sender, RoutedEventArgs e)
     {

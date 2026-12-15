@@ -8,7 +8,7 @@ namespace MemoryAccessProfiles.Profiles.CloneHero;
 
 public class GameEvent_CloneHero : MemoryReadingLightEvent<CloneHeroPointers, GameState_CloneHero>
 {
-    public GameEvent_CloneHero() : base("CloneHero.json", "Clone Hero", "UnityPlayer.dll", true) { }
+    public GameEvent_CloneHero(AuroraRgb.Profiles.Application application) : base(application, "CloneHero.json", "Clone Hero", "UnityPlayer.dll", true) { }
 
     public override void UpdateGameState(GameState_CloneHero gameState, MemoryReader reader) {
         int streak = gameState.Player.NoteStreak = reader.ReadInt(pointers.NoteStreak);

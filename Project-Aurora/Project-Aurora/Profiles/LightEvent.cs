@@ -33,26 +33,24 @@ public interface ILightEvent : IDisposable, IAsyncDisposable
 /// </summary>
 public class LightEvent : ILightEvent
 {
-    private Application? _application;
+    private readonly Application? _application;
+    private readonly Func<IGameState> _createGameState;
 
-    public Application Application
+    public Application Application =>
+        _application ?? throw new InvalidOperationException("This light event has no application.");
+
+    public LightEventConfig Config => Application.Config;
+    public IGameState GameState { get; protected set; }
+
+    public LightEvent(Application application) : this(application, application.Config.CreateGameState)
     {
-        get => _application ?? throw new InvalidOperationException("The light event has not been attached to an application.");
-        set => _application = value;
     }
 
-    public LightEventConfig Config => field ?? Application.Config;
-
-    public IGameState GameState { get; protected set; } = new NewtonsoftGameState();
-
-    public LightEvent()
+    protected LightEvent(Application? application, Func<IGameState> createGameState)
     {
-
-    }
-
-    public LightEvent(LightEventConfig config) : this()
-    {
-        Config = config;
+        _application = application;
+        _createGameState = createGameState;
+        GameState = createGameState();
     }
 
     /// <summary>
@@ -122,8 +120,7 @@ public class LightEvent : ILightEvent
 
     public virtual void ResetGameState()
     {
-        GameState = Activator.CreateInstance(Config.GameStateType) as IGameState
-                    ?? throw new InvalidOperationException($"Could not create game state {Config.GameStateType}.");
+        GameState = _createGameState();
     }
         
     public virtual void OnStart()

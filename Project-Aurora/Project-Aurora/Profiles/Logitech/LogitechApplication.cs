@@ -5,13 +5,11 @@ namespace AuroraRgb.Profiles.Logitech;
 
 public class LogitechApplication : Application
 {
-    public LogitechApplication() : base(new LightEventConfig
+    public LogitechApplication() : base(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(LogitechProfile), typeof(Control_Logitech)))
     {
         Name = "Logitech Lightsync",
         ID = "logitech",
         ProcessNames = [],
-        ProfileType = typeof(LogitechProfile),
-        OverviewControlType = typeof(Control_Logitech),
         IconURI = "Resources/G-sync.png",
         EnableByDefault = true,
         Priority = 4,

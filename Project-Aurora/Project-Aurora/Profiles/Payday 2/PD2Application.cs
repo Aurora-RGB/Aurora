@@ -8,15 +8,13 @@ namespace AuroraRgb.Profiles.Payday_2;
 public class PD2 : GsiApplication
 {
     public PD2()
-        : base(new LightEventConfig {
+        : base(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(PD2Profile), typeof(Pd2),
+            gameStateType: typeof(GameState_PD2),
+            settingsType: typeof(FirstTimeApplicationSettings))) {
             Name = "Payday 2",
             ID = "pd2",
             AppID= "218620",
             ProcessNames = ["payday2_win32_release.exe"],
-            SettingsType = typeof(FirstTimeApplicationSettings),
-            ProfileType = typeof(PD2Profile),
-            OverviewControlType = typeof(Pd2),
-            GameStateType = typeof(GameState_PD2),
             IconURI = "Resources/pd2_64x64.png"
         })
     {

@@ -9,22 +9,20 @@ using AuroraRgb.Profiles.Desktop;
 using AuroraRgb.Profiles.Generic;
 using AuroraRgb.Settings;
 using AuroraRgb.Settings.Layers;
-using AuroraRgb.Utils;
 
 namespace AuroraRgb.Profiles;
 
 public class LightEventConfig : INotifyPropertyChanged
 {
-    private readonly Temporary<LightEvent> _lightEvent;
     public string[] ProcessNames
     {
-        get => _processNames;
+        get;
         set
         {
-            _processNames = value.Select(s => s.ToLower()).ToArray();
+            field = value.Select(s => s.ToLower()).ToArray();
             ProcessNamesChanged?.Invoke(this, EventArgs.Empty);
         }
-    }
+    } = [];
 
     public event EventHandler<EventArgs>? ProcessNamesChanged;
 
@@ -37,18 +35,16 @@ public class LightEventConfig : INotifyPropertyChanged
 
     public string AppID { get; init; } = string.Empty;
 
-    public Type SettingsType { get; init; } = typeof(ApplicationSettings);
+    public Type SettingsType { get; }
+    public Type ProfileType { get; }
+    public Type GameStateType { get; }
 
-    public required Type ProfileType { get; init; }
-
-    public Type OverviewControlType { get; init; } = typeof(UserControl);
-
-    public Type GameStateType { get; init; } = typeof(DesktopState);
-
-    public Application? Application { get; set; }
-
-    private string[] _processNames = [];
-    public LightEvent Event => _lightEvent.Value;
+    internal Func<Application, LightEvent> CreateLightEvent { get; }
+    internal Func<ApplicationProfile> CreateProfile { get; }
+    internal Func<Application, UserControl> CreateOverviewControl { get; }
+    internal Func<IGameState> CreateGameState { get; }
+    internal Func<string, NewtonsoftGameState>? CreateJsonGameState { get; }
+    internal Func<ApplicationSettings> CreateSettings { get; }
 
     public string IconURI { get; init; } = "UNSET ICON";
 
@@ -60,21 +56,23 @@ public class LightEventConfig : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public LightEventConfig() : this(() => new GameEvent_Generic())
+    public LightEventConfig(Factories factories)
     {
+        ProfileType = factories.ProfileType;
+        CreateProfile = factories.Profile;
+        CreateOverviewControl = factories.OverviewControl;
+        CreateLightEvent = factories.LightEvent ?? (static application => new GameEvent_Generic(application));
+        GameStateType = factories.GameState?.Type ?? typeof(DesktopState);
+        CreateGameState = factories.GameState?.Create ?? (static () => new DesktopState());
+        CreateJsonGameState = factories.GameState?.FromJson;
+        SettingsType = factories.Settings?.Type ?? typeof(ApplicationSettings);
+        CreateSettings = factories.Settings?.Create ?? (static () => new ApplicationSettings());
     }
 
-    public LightEventConfig(Func<LightEvent> lightEvent)
-    {
-        _lightEvent = new (() =>
-        {
-            var evLightEvent = lightEvent.Invoke();
-            evLightEvent.Application = Application
-                                       ?? throw new InvalidOperationException("The light event configuration has no application.");
-            evLightEvent.ResetGameState();
-            return evLightEvent;
-        });
-    }
+    public sealed record Factories(Type ProfileType, Func<ApplicationProfile> Profile,
+        Func<Application, UserControl> OverviewControl, Func<Application, LightEvent>? LightEvent = null,
+        (Type Type, Func<IGameState> Create, Func<string, NewtonsoftGameState>? FromJson)? GameState = null,
+        (Type Type, Func<ApplicationSettings> Create)? Settings = null);
 
     public LightEventConfig WithLayer<T>() where T : ILayerHandler {
         ExtraAvailableLayers.Add(typeof(T));

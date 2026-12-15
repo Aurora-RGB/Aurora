@@ -27,11 +27,12 @@ public abstract class MemoryReadingLightEvent<TPointers, TGameState> : LightEven
     /// <summary>
     /// Constructs a new MemoryReadingLightEvent and sets up the FileSystemWatcher on the target JSON file.
     /// </summary>
+    /// <param name="application">The application that owns this light event.</param>
     /// <param name="pointerFilename">The name of the JSON file in the pointers directory that should be used as a pointer data source file.</param>
     /// <param name="processName">The target name of the process. Note this is the process NAME, not the exe file.</param>
     /// <param name="processModule">Optional name of a module to target with the memory reader. If not given, the default mainmodule is used.</param>
     /// <param name="needs64bitMemReader">Flag indicating whether or not the MemoryReader should be in 64 bit mode. Defaults to false.</param>
-    public MemoryReadingLightEvent(string pointerFilename, string processName, string processModule = "", bool needs64bitMemReader = false) : base() {
+    public MemoryReadingLightEvent(Application application, string pointerFilename, string processName, string processModule = "", bool needs64bitMemReader = false) : base(application) {
         // Field initialisation
         this.pointerFilename = pointerFilename;
         this.processName = processName;

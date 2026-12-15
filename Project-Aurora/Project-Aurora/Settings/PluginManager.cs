@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Data;
+using Common.Utils;
 
 namespace AuroraRgb.Settings;
 
@@ -89,7 +90,7 @@ public class PluginManagerSettings
     public Dictionary<string, bool> PluginManagement { get; private set; } = new();
 }
 
-public class PluginManager : ObjectSettings<PluginManagerSettings>, IPluginHost
+public class PluginManager() : ObjectSettings<PluginManagerSettings>(typeof(PluginManagerSettings), static () => new PluginManagerSettings()), IPluginHost
 {
     public const string PluginDirectory = "Plugins";
 
@@ -166,9 +167,9 @@ public class PluginManager : ObjectSettings<PluginManagerSettings>, IPluginHost
 
         foreach (var typ in dllPlugin.GetExportedTypes())
         {
-            if (!typeof(IPlugin).IsAssignableFrom(typ)) continue;
+            if (!typeof(IPlugin).IsAssignableFrom(typ) || typ.IsAbstract || typ.ContainsGenericParameters) continue;
             //Create an instance of the plugin type
-            var objPlugin = (IPlugin)Activator.CreateInstance(typ);
+            var objPlugin = RuntimeConstructor.Create<IPlugin>(typ);
 
             //Get the ID of the plugin
             var id = objPlugin.ID;

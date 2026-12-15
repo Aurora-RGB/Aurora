@@ -28,7 +28,7 @@ public class GameEvent_EliteDangerous : GameEvent_Generic
         Converters = [new JournalEventJsonConverter()]
     };
 
-    public GameEvent_EliteDangerous()
+    public GameEvent_EliteDangerous(Application application) : base(application)
     {
         _statusFileWatcher = new FileWatcher(EliteConfig.StatusFile, FileWatcher.ReadMode.FULL, StatusReadCallback);
     }

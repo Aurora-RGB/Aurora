@@ -5,13 +5,11 @@ using AuroraRgb.Modules;
 
 namespace AuroraRgb.Profiles.Icue;
 
-public sealed class IcueApplication() : Application(new LightEventConfig
+public sealed class IcueApplication() : Application(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(IcueProfile), typeof(Control_Icue)))
 {
     Name = "iCUE Apps",
     ID = "icue",
     ProcessNames = [],
-    ProfileType = typeof(IcueProfile),
-    OverviewControlType = typeof(Control_Icue),
     IconURI = "Resources/icue.png",
     EnableByDefault = true,
     Priority = 5,

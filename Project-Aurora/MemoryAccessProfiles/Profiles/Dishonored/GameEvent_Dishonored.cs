@@ -4,7 +4,7 @@ namespace MemoryAccessProfiles.Profiles.Dishonored;
 
 public class GameEvent_Dishonored : MemoryReadingLightEvent<DishonoredPointers, GameState_Dishonored>
 {
-    public GameEvent_Dishonored() : base("Dishonored.json", "Dishonored") { }
+    public GameEvent_Dishonored(AuroraRgb.Profiles.Application application) : base(application, "Dishonored.json", "Dishonored") { }
 
     public override void UpdateGameState(GameState_Dishonored gameState, MemoryReader reader)
     {

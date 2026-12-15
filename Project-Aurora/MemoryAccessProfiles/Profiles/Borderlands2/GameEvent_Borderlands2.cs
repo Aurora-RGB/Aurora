@@ -4,7 +4,7 @@ namespace MemoryAccessProfiles.Profiles.Borderlands2;
 
 public class GameEvent_Borderlands2 : MemoryReadingLightEvent<Borderlands2Pointers, GameState_Borderlands2> {
 
-    public GameEvent_Borderlands2() : base("Borderlands2.json", "Borderlands2") { }
+    public GameEvent_Borderlands2(AuroraRgb.Profiles.Application application) : base(application, "Borderlands2.json", "Borderlands2") { }
 
     public override void UpdateGameState(GameState_Borderlands2 gameState, MemoryReader reader) {
         gameState.Player.MaximumHealth = reader.ReadFloat(pointers.Health_maximum);

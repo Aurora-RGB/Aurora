@@ -242,28 +242,28 @@ public class VariableRegistry : ICloneable //Might want to implement something l
     }
 
     [Pure]
-    public bool GetVariableMax<T>(string name, out T? value)
+    public bool GetVariableMax<T>(string name, [MaybeNullWhen(false)] out T value)
     {
-        if (Variables.TryGetValue(name, out var outVal) && outVal is { Max: not null, Value: T })
+        if (Variables.TryGetValue(name, out var outVal) && outVal is { Max: T maximum, Value: T })
         {
-            value = (T)outVal.Max;
+            value = maximum;
             return true;
         }
 
-        value = Activator.CreateInstance<T>();
+        value = default;
         return false;
     }
 
     [Pure]
-    public bool GetVariableMin<T>(string name, out T value)
+    public bool GetVariableMin<T>(string name, [MaybeNullWhen(false)] out T value)
     {
-        if (Variables.TryGetValue(name, out var outVal) && outVal is { Min: not null, Value: T })
+        if (Variables.TryGetValue(name, out var outVal) && outVal is { Min: T minimum, Value: T })
         {
-            value = (T)outVal.Min;
+            value = minimum;
             return true;
         }
 
-        value = Activator.CreateInstance<T>();
+        value = default;
         return false;
     }
 

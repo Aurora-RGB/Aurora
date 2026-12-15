@@ -7,14 +7,13 @@ namespace MemoryAccessProfiles.Profiles.Dishonored;
 public class Dishonored : Application
 {
     public Dishonored()
-        : base(new LightEventConfig(() => new GameEvent_Dishonored())
+        : base(new LightEventConfig(global::AuroraRgb.ObjectFactories.CreateLightEventFactories(typeof(DishonoredProfile), typeof(Control_Dishonored),
+            gameStateType: typeof(GameState_Dishonored),
+            lightEvent: static application => new GameEvent_Dishonored(application)))
         {
             Name = "Dishonored",
             ID = "Dishonored",
             ProcessNames = ["Dishonored.exe"],
-            ProfileType = typeof(DishonoredProfile),
-            OverviewControlType = typeof(Control_Dishonored),
-            GameStateType = typeof(GameState_Dishonored),
             IconURI = "Resources/dh_128x128.png"
         })
     {

@@ -26,7 +26,7 @@ public partial class ControlObs
 
     private async void Reconnect_Clicked(object sender, RoutedEventArgs e)
     {
-        if (_profile.Config.Event is not GameEventObs obsEvent)
+        if (_profile.LightEvent is not GameEventObs obsEvent)
         {
             return;
         }

@@ -4,7 +4,6 @@ using static System.Linq.Expressions.Expression;
 
 namespace AuroraRgb.Utils {
 
-    // Using Activator.CreateInstance is slower than using a compiled LINQ expression: https://stackoverflow.com/a/16162809
     // These utility classes allow for stictly-typed instantiation of classes, using cached LINQ expressions. The first call to one
     // of these methods may be slow since it has to do reflection, but the result is cached and subsequent calls will be quicker.
 

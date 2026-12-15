@@ -21,7 +21,6 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
 using Application = AuroraRgb.Profiles.Application;
-using AssemblyExtensions = AuroraRgb.Utils.AssemblyExtensions;
 using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace AuroraRgb.EffectsEngine;
@@ -77,15 +76,12 @@ public sealed class LightingStateManager : IDisposable
 
         // Register all layer types that are in the Aurora.Settings.Layers namespace.
         // Do not register all that are inside the assembly since some are application-specific (e.g. minecraft health layer)
-        var layerTypes = from type in AssemblyExtensions.GetLoadableTypes(Assembly.GetExecutingAssembly())
-            where type.GetInterfaces().Contains(typeof(ILayerHandler))
-            let name = type.Name.CamelCaseToSpaceCase()
-            let meta = type.GetCustomAttribute<LayerHandlerMetaAttribute>()
-            where !type.IsGenericType
-            where meta is not { Exclude: true }
-            select (type, meta);
-        foreach (var (type, meta) in layerTypes)
-            LayerHandlers.Add(type, new LayerHandlerMeta(type, meta));
+        foreach (var (type, create) in ObjectFactories.Layers)
+        {
+            var meta = type.GetCustomAttribute<LayerHandlerMetaAttribute>();
+            if (meta is not { Exclude: true })
+                LayerHandlers.Add(type, new LayerHandlerMeta(type, meta, create));
+        }
         
         await ApplicationManager.Initialize();
 
@@ -219,10 +215,15 @@ public sealed class LightingStateManager : IDisposable
 
     private static readonly DefaultContractResolver ContractResolver = new()
     {
-        NamingStrategy = new SnakeCaseNamingStrategy()
+        NamingStrategy = new SnakeCaseNamingStrategy
         {
             OverrideSpecifiedNames = false
         }
+    };
+
+    private static readonly JsonSerializerSettings NewtJsonSerializerSettings = new()
+    {
+        ContractResolver = ContractResolver,
     };
 
     private void Update()
@@ -349,19 +350,17 @@ public sealed class LightingStateManager : IDisposable
                 return;
             }
 
-            // profile supports System.Text.Json but we received data on old endpoint
-            if (!profile.Config.GameStateType.IsAssignableTo(typeof(NewtonsoftGameState)))
+            if (profile.Config.CreateJsonGameState is { } create)
             {
-                var njGameState = JsonConvert.DeserializeObject(newtonsoftGameState.Json, profile.Config.GameStateType, new JsonSerializerSettings()
-                {
-                    ContractResolver = ContractResolver,
-                }) as IGameState;
-                profile.SetGameState(njGameState);
+                profile.SetGameState(create(newtonsoftGameState.Json));
                 return;
             }
 
-            var gameState = (NewtonsoftGameState)Activator.CreateInstance(profile.Config.GameStateType, newtonsoftGameState.Json);
-            profile.SetGameState(gameState);
+            // System.Text.Json game states can still receive data from the legacy endpoint.
+            if (JsonConvert.DeserializeObject(newtonsoftGameState.Json, profile.Config.GameStateType, NewtJsonSerializerSettings) is IGameState gameState)
+            {
+                profile.SetGameState(gameState);
+            }
         }
         catch (Exception e)
         {
@@ -400,7 +399,15 @@ public class LayerHandlerMeta
 
     /// <summary>Creates a new LayerHandlerMeta object from the given meta attribute and type.</summary>
     public LayerHandlerMeta(Type type, LayerHandlerMetaAttribute? attribute)
+        : this(type, attribute, ObjectFactories.Layers.TryGetValue(type, out var create)
+            ? create
+            : () => RuntimeConstructor.Create<ILayerHandler>(type))
     {
+    }
+
+    internal LayerHandlerMeta(Type type, LayerHandlerMetaAttribute? attribute, Func<ILayerHandler> create)
+    {
+        Create = create;
         Name = attribute?.Name ?? type.Name.CamelCaseToSpaceCase().TrimEndStr(" Layer Handler");
         Type = type;
         // if the layer is in the Aurora.Settings.Layers namespace, make the IsDefault true unless otherwise specified.
@@ -409,6 +416,7 @@ public class LayerHandlerMeta
         Order = attribute?.Order ?? 0;
     }
 
+    public Func<ILayerHandler> Create { get; }
     public string Name { get; }
     public Type Type { get; }
     public bool IsDefault { get; }
@@ -423,7 +431,7 @@ public class LayerHandlerMeta
 public class LayerHandlerMetaAttribute : Attribute
 {
     /// <summary>A different name for the layer. If not specified, will automatically take it from the layer's class name.</summary>
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>If true, this layer will be excluded from automatic registration. Default false.</summary>
     public bool Exclude { get; set; }

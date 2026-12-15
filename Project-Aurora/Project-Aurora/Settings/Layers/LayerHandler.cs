@@ -17,7 +17,7 @@ namespace AuroraRgb.Settings.Layers;
 
 [UsedImplicitly(ImplicitUseTargetFlags.WithInheritors)]
 public abstract class LayerHandler<TProperty, LayerType> : ILayerHandler
-    where TProperty : LayerHandlerProperties
+    where TProperty : LayerHandlerProperties, new()
     where LayerType : EffectLayer
 {
     private readonly Temporary<Task<UserControl>> _control;
@@ -28,31 +28,31 @@ public abstract class LayerHandler<TProperty, LayerType> : ILayerHandler
     [JsonIgnore]
     public Task<UserControl> Control => _control.Value;
 
-    private TProperty _properties = Activator.CreateInstance<TProperty>();
     public TProperty Properties
     {
-        get => _properties;
+        get;
         set
         {
-            _properties.Sequence.Freeform.ValuesChanged -= PropertiesChanged;
-            _properties.PropertyChanged -= PropertiesChanged;
-            _properties = value;
+            ArgumentNullException.ThrowIfNull(value);
+            field.Sequence.Freeform.ValuesChanged -= PropertiesChanged;
+            field.PropertyChanged -= PropertiesChanged;
+            field = value;
             value.PropertyChanged += PropertiesChanged;
             value.Sequence.Freeform.ValuesChanged += PropertiesChanged;
             value.OnPropertiesChanged(this);
         }
-    }
+    } = new();
 
     LayerHandlerProperties ILayerHandler.Properties {
         get => Properties;
-        set => Properties = value as TProperty;
+        set => Properties = (TProperty)value;
     }
 
     // Always return true if the user is overriding the exclusion zone (so that we don't have to present the user with another
     // option in the overrides asking if they want to enable/disable it), otherwise if there isn't an overriden value for
     // exclusion, simply return the value of the settings checkbox (as normal)
     [JsonIgnore]
-    public bool EnableExclusionMask => Properties.Logic._Exclusion != null || (_EnableExclusionMask ?? false);
+    public bool EnableExclusionMask => Properties.Logic?._Exclusion != null || (_EnableExclusionMask ?? false);
     public bool? _EnableExclusionMask { get; set; }
 
     [JsonIgnore]
@@ -78,7 +78,7 @@ public abstract class LayerHandler<TProperty, LayerType> : ILayerHandler
         {
             if (!_effectLayer.HasValue)
             {
-                var _ = _effectLayer.Value;
+                _ = _effectLayer.Value;
                 PropertiesChanged(this, ConstPropertyChangedEventArgs);
             }
             return (LayerType)_effectLayer.Value;
@@ -225,4 +225,4 @@ public abstract class LayerHandler(string name) : LayerHandler<LayerHandlerPrope
 
 [LayerHandlerMeta(Exclude = true)]
 public abstract class LayerHandler<Props>(string name) : LayerHandler<Props, NoRenderLayer>(name)
-    where Props : LayerHandlerProperties;
+    where Props : LayerHandlerProperties, new();

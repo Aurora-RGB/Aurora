@@ -15,23 +15,22 @@ namespace AuroraRgb.Settings.Overrides.Logic;
 
 public partial class Control_EvaluatableToolbox
 {
-    private readonly EvaluatableRegistry.EvaluatableTypeContainer _customEvaluatableTypeContainer = new() { Metadata = new EvaluatableAttribute("My Templates", EvaluatableCategory.Custom)};
+    public sealed record EvaluatableTab(EvaluatableCategory Category, IEnumerable<EvaluatableRegistry.EvaluatableTypeContainer> Items)
+    {
+        public string Header => Category.GetDescription();
+    }
 
     public Control_EvaluatableToolbox() {
         InitializeComponent();
     }
 
     /// <summary>Returns a list of all detected evaluatables grouped by their category and also a special marker for the custom templates tab.</summary>
-    public IEnumerable<IGrouping<EvaluatableCategory, EvaluatableRegistry.EvaluatableTypeContainer?>> AvailableTabs
-    {
-        get
-        {
-            return EvaluatableRegistry.Get()
-                .Append(_customEvaluatableTypeContainer)
-                .GroupBy(x => x.Metadata.Category)
-                .OrderBy(x => (int)x.Key);
-        }
-    }
+    public IEnumerable<EvaluatableTab> AvailableTabs =>
+        EvaluatableRegistry.Get()
+            .GroupBy(item => item.Metadata.Category)
+            .Select(group => new EvaluatableTab(group.Key, group))
+            .Append(new EvaluatableTab(EvaluatableCategory.Custom, []))
+            .OrderBy(tab => tab.Category);
 
     /// <summary>Property that forwards the evaluatable template store from the global config.</summary>
     public ObservableConcurrentDictionary<string, IEvaluatable> TemplateSource => Global.Configuration.EvaluatableTemplates;
@@ -41,7 +40,7 @@ public partial class Control_EvaluatableToolbox
     /// <summary>Handler for when the user drags a new evalutable from the list of available evaluatables.</summary>
     private void EvaluatableSpawnerItem_StartDrag(object? sender, MouseEventArgs e, Point initial) {
         var dc = (EvaluatableRegistry.EvaluatableTypeContainer)((FrameworkElement)sender).DataContext;
-        DragDrop.DoDragDrop(this, Activator.CreateInstance(dc.Evaluatable), DragDropEffects.Move);
+        DragDrop.DoDragDrop(this, dc.Create(), DragDropEffects.Move);
     }
     #endregion
 
@@ -125,12 +124,11 @@ public partial class Control_EvaluatableToolbox
 public class TabContentTemplateSelector : DataTemplateSelector {
     public override DataTemplate? SelectTemplate(object? item, DependencyObject container)
     {
-        if (item is not IGrouping<EvaluatableCategory, EvaluatableRegistry.EvaluatableTypeContainer> grouping)
+        if (item is not Control_EvaluatableToolbox.EvaluatableTab tab)
         {
             return null;
         }
-        var category = grouping.Key;
-        var key = category == EvaluatableCategory.Custom ? "TemplateEvaluatableDT" : "DefaultEvaluatableDT";
+        var key = tab.Category == EvaluatableCategory.Custom ? "TemplateEvaluatableDT" : "DefaultEvaluatableDT";
         return ((FrameworkElement)container).FindResource(key) as DataTemplate;
     }
 }
@@ -141,6 +139,6 @@ public class TabContentTemplateSelector : DataTemplateSelector {
 /// </summary>
 public class TemplateEvaluatableTypeSelector : IValueConverter {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value?.GetType().GetGenericParentTypes(typeof(Evaluatable<>))[0];
+        value?.GetType().GetGenericParentTypes(typeof(Evaluatable<>))?[0];
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
 }

@@ -1,10 +1,7 @@
-﻿using AuroraRgb.EffectsEngine;
+﻿using AuroraRgb;
+using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
 using AuroraRgb.Settings;
-using MemoryAccessProfiles.Profiles.Borderlands2;
-using MemoryAccessProfiles.Profiles.CloneHero;
-using MemoryAccessProfiles.Profiles.Dishonored;
-using MemoryAccessProfiles.Profiles.ResidentEvil2;
 
 namespace MemoryAccessProfiles;
 
@@ -26,17 +23,16 @@ public class PluginMain : IPlugin
         }
     }
 
-    private List<Application> profiles = new List<Application>()
-    {
-        new Borderlands2(), new CloneHero(), new Dishonored(), new ResidentEvil2()
-    };
+    private readonly List<Application> _profiles = ObjectFactories.Applications.Values
+        .Select(create => create())
+        .ToList();
 
     public void ProcessManager(object manager)
     {
         if (manager is not LightingStateManager lightingStateManager) return;
         
         // Register all Application types in the assembly
-        foreach (var inst in profiles)
+        foreach (var inst in _profiles)
             lightingStateManager.ApplicationManager.RegisterEvent(inst);
     }
 }

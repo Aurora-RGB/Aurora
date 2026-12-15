@@ -100,7 +100,7 @@ internal sealed class ScriptDeviceLoader(string scriptFolder) : IDeviceLoader
                 return null;
             }
 
-            dynamic script = Activator.CreateInstance(typ);
+            dynamic script = constructorInfo.Invoke(null);
             IDevice scriptedDevice = new ScriptedDevice(script);
             Global.Logger.Information("Loaded device script {DeviceScript}", deviceScript);
             return scriptedDevice;

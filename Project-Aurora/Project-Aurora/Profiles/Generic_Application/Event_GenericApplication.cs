@@ -5,7 +5,7 @@ using AuroraRgb.Profiles.Generic;
 
 namespace AuroraRgb.Profiles.Generic_Application;
 
-public class Event_GenericApplication : GameEvent_Generic
+public class Event_GenericApplication(Application application) : GameEvent_Generic(application)
 {
     public override void UpdateLights(EffectFrame frame)
     {

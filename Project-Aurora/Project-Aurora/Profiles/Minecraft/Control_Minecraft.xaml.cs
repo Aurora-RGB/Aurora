@@ -83,7 +83,7 @@ public partial class Control_Minecraft
 
     #region Preview Handlers
 
-    private GameStateMinecraft? State => _profile.Config.Event.GameState as GameStateMinecraft;
+    private GameStateMinecraft? State => _profile.LightEvent.GameState as GameStateMinecraft;
 
     private void InGameCh_Checked(object? sender, RoutedEventArgs e)
     {

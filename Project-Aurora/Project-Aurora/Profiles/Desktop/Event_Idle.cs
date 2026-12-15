@@ -26,7 +26,7 @@ public sealed class EventIdle : LightEvent
 
     private AwayEffect _awayEffect = DimEffect.Instance;
 
-    public EventIdle()
+    public EventIdle() : base(null, static () => new NewtonsoftGameState())
     {
         Global.Configuration.PropertyChanged += IdleTypeChanged;
         IdleTypeChanged(this, new PropertyChangedEventArgs(nameof(Global.Configuration.IdleType)));

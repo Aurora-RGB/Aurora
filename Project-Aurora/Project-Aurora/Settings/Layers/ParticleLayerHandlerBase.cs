@@ -43,7 +43,7 @@ public partial class ParticleLayerPropertiesBase<TSelf> : LayerHandlerProperties
 /// <typeparam name="TProperties"></typeparam>
 public abstract class ParticleLayerHandlerBase<TParticle, TProperties>() : LayerHandler<TProperties, BitmapEffectLayer>("Particle Layer"), INotifyRender
     where TParticle : IParticle<TProperties>
-    where TProperties : ParticleLayerPropertiesBase<TProperties>
+    where TProperties : ParticleLayerPropertiesBase<TProperties>, new()
 {
     private static readonly Func<TProperties, TParticle> SpawnLambda;
 

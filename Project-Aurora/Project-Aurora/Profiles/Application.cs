@@ -53,17 +53,10 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
     public virtual ImageSource Icon => icon ??= new BitmapImage(new Uri(GetBaseUri(), @"/AuroraRgb;component/" + Config.IconURI));
 
     private UserControl? _control;
-    public UserControl Control => _control ??= CreateControl();
+    public UserControl Control => _control ??= Config.CreateOverviewControl(this);
 
-    private UserControl CreateControl()
-    {
-        if (ProfileControlFactory.ApplicationControls.TryGetValue(Config.OverviewControlType, out var controlFactoryMethod))
-        {
-            return controlFactoryMethod(this);
-        }
-        return Activator.CreateInstance(Config.OverviewControlType, this) as UserControl
-               ?? throw new InvalidOperationException($"Could not create overview control {Config.OverviewControlType}.");
-    }
+    private readonly Temporary<LightEvent> _lightEvent;
+    public LightEvent LightEvent => _lightEvent.Value;
 
     internal Dictionary<string, IEffectScript> EffectScripts { get; } = new();
     #endregion
@@ -80,11 +73,9 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         throw new ThreadStateException("Application.Current.MainWindow is null");
     }
 
-    protected Application(LightEventConfig config)
+    protected Application(LightEventConfig config) : base(config.SettingsType, config.CreateSettings)
     {
         Config = config;
-        config.Application = this;
-        config.Event.ResetGameState();
         Profiles = [];
         Profiles.CollectionChanged += (_, e) =>
         {
@@ -122,6 +113,8 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         };
 
         _serializer = JsonSerializer.Create(jsonSerializerSettings);
+        _lightEvent = new(() => config.CreateLightEvent(this));
+        _ = LightEvent;
     }
 
     public virtual async Task<bool> Initialize(CancellationToken cancellationToken)
@@ -129,7 +122,7 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         if (Initialized)
             return Initialized;
 
-        await LoadSettings(Config.SettingsType);
+        await LoadSettings();
         await LoadProfiles(cancellationToken);
         Initialized = true;
         return Initialized;
@@ -175,8 +168,7 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
 
     protected virtual ApplicationProfile CreateNewProfile(string profileName)
     {
-        var profile = Activator.CreateInstance(Config.ProfileType) as ApplicationProfile
-                      ?? throw new InvalidOperationException($"Could not create profile {Config.ProfileType}.");
+        var profile = Config.CreateProfile();
         profile.ProfileName = profileName;
         profile.ProfileFilepath = Path.Combine(GetProfileFolderPath(), GetUnusedFilename(GetProfileFolderPath(), profile.ProfileName) + ".json");
         return profile;
@@ -411,12 +403,12 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         if (Disposed)
             return;
 
-        Config.Event.UpdateLights(frame);
+        LightEvent.UpdateLights(frame);
     }
 
     public virtual void UpdateOverlayLights(EffectFrame frame) {
         if (Disposed) return;
-        Config.Event.UpdateOverlayLights(frame);
+        LightEvent.UpdateOverlayLights(frame);
     }
 
     public virtual void SetGameState(IGameState state)
@@ -424,7 +416,7 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         if (Disposed)
             return;
 
-        Config.Event.SetGameState(state);
+        LightEvent.SetGameState(state);
     }
 
     public virtual void ResetGameState()
@@ -432,7 +424,7 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         if (Disposed)
             return;
 
-        Config.Event.ResetGameState();
+        LightEvent.ResetGameState();
     }
         
     public virtual void OnStart()
@@ -440,7 +432,7 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         if (Disposed)
             return;
 
-        Config.Event.OnStart();
+        LightEvent.OnStart();
     }
 
     public virtual void OnStop()
@@ -448,7 +440,7 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         if (Disposed)
             return;
 
-        Config.Event.OnStop();
+        LightEvent.OnStop();
     }
 
     private void LoadScripts(string profilesPath, bool force = false)
@@ -501,8 +493,8 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
                         var effectType = typeof(IEffectScript);
                         foreach (var typ in scriptAssembly.ExportedTypes)
                         {
-                            if (!effectType.IsAssignableFrom(typ)) continue;
-                            if (Activator.CreateInstance(typ) is not IEffectScript obj) continue;
+                            if (!effectType.IsAssignableFrom(typ) || typ.IsAbstract || typ.ContainsGenericParameters) continue;
+                            var obj = RuntimeConstructor.Create<IEffectScript>(typ);
                             if (!(obj.ID != null && RegisterEffect(obj.ID, obj)))
                                 Global.logger.Warning("Script {Script} must have a unique string ID variable for the effect {FullName}",
                                     script, typ.FullName);
@@ -684,13 +676,13 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
         if (Disposed || Config == null)
             return;
 
-        await SaveSettings(Config.SettingsType);
+        await SaveSettings();
         SaveProfiles();
     }
 
-    protected override async Task LoadSettings(Type settingsType)
+    protected override async Task LoadSettings()
     {
-        await base.LoadSettings(settingsType);
+        await base.LoadSettings();
 
         if (Settings != null)
         {
@@ -700,7 +692,7 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
 
     private async void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        await SaveSettings(Config.SettingsType);
+        await SaveSettings();
     }
 
     public virtual void Dispose()

@@ -23,7 +23,7 @@ public sealed class GameEventLoL : LightEvent
     private bool _updatedOnce;
     private CancellationTokenSource _cancellationTokenSource = new();
 
-    public GameEventLoL()
+    public GameEventLoL(Application application) : base(application)
     {
         //ignore ssl errors
         var handler = new HttpClientHandler();

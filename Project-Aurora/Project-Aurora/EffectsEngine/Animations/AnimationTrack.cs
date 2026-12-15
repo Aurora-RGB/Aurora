@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using Common.Utils;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.EffectsEngine.Animations;
@@ -153,12 +154,12 @@ public sealed class AnimationTrack
     public AnimationFrame GetFrame(float time)
     {
         if (!ContainsAnimationAt(time))
-            return (AnimationFrame)Activator.CreateInstance(SupportedAnimationType);
+            return CreateEmptyFrame();
 
         time = NormalizeTime(time);
 
         if (time > _animationDuration || _animations.Count == 0)
-            return (AnimationFrame)Activator.CreateInstance(SupportedAnimationType);
+            return CreateEmptyFrame();
 
         var (lower, higher) = GetCloseValues(time);
 
@@ -184,7 +185,15 @@ public sealed class AnimationTrack
             return blend;
         }
 
-        return (AnimationFrame)Activator.CreateInstance(SupportedAnimationType);
+        return CreateEmptyFrame();
+    }
+
+    private AnimationFrame CreateEmptyFrame()
+    {
+        var type = SupportedAnimationType;
+        return ObjectFactories.Frames.TryGetValue(type, out var create)
+            ? create()
+            : RuntimeConstructor.Create<AnimationFrame>(type);
     }
 
     public ConcurrentDictionary<float, AnimationFrame> GetAnimations()

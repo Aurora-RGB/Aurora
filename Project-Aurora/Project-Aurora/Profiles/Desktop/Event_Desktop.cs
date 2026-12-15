@@ -2,7 +2,7 @@ using AuroraRgb.EffectsEngine;
 
 namespace AuroraRgb.Profiles.Desktop;
 
-public sealed class Event_Desktop : LightEvent
+public sealed class Event_Desktop(Application application) : LightEvent(application)
 {
     public override void UpdateLights(EffectFrame frame)
     {

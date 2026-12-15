@@ -6,13 +6,11 @@ namespace AuroraRgb.Profiles.TheTalosPrinciple;
 public class TalosPrinciple : Application
 {
     public TalosPrinciple()
-        : base(new LightEventConfig {
+        : base(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(TalosPrincipleProfile), typeof(Control_TalosPrinciple),
+            settingsType: typeof(FirstTimeApplicationSettings))) {
             Name = "The Talos Principle",
             ID = "the_talos_principle",
             ProcessNames = ["talos.exe", "talos_unrestricted.exe"],
-            SettingsType = typeof(FirstTimeApplicationSettings),
-            ProfileType = typeof(TalosPrincipleProfile),
-            OverviewControlType = typeof(Control_TalosPrinciple),
             IconURI = "Resources/talosprinciple_64x64.png"
         })
     {

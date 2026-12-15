@@ -8,7 +8,7 @@ public sealed class GameEventWitcher3 : LightEvent
     private readonly Witcher3GameStateListener _gameStateListener;
 
     //The mod this uses was taken from https://github.com/SpoinkyNL/Artemis/, with Spoinky's permission
-    public GameEventWitcher3()
+    public GameEventWitcher3(Application application) : base(application)
     {
         _gameStateListener = new Witcher3GameStateListener();
         _gameStateListener.GameStateChanged += GameStateListenerOnGameStateChanged;

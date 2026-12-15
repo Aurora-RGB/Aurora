@@ -51,7 +51,7 @@ public partial class Control_Dota2
         Dispatcher.Invoke(
             () =>
             {
-                if (_profileManager.Config.Event.GameState is not GameStateDota2 state)
+                if (_profileManager.LightEvent.GameState is not GameStateDota2 state)
                 {
                     _previewRespawnTimer.Stop();
                     preview_killplayer.IsEnabled = true;
@@ -99,14 +99,14 @@ public partial class Control_Dota2
 
     private void preview_team_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateDota2 state) return;
+        if (_profileManager.LightEvent.GameState is not GameStateDota2 state) return;
         if (sender is not ComboBox { SelectedItem: DotaPlayerTeam team }) return;
         state.Player.Team = team;
     }
 
     private void preview_health_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateDota2 state) return;
+        if (_profileManager.LightEvent.GameState is not GameStateDota2 state) return;
         var hpVal = (int)e.NewValue;
         if (preview_health_amount is not Label) return;
         preview_health_amount.Content = hpVal + "%";
@@ -118,7 +118,7 @@ public partial class Control_Dota2
 
     private void preview_mana_slider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateDota2 state) return;
+        if (_profileManager.LightEvent.GameState is not GameStateDota2 state) return;
         var mana_val = (int)e.NewValue;
         if (preview_mana_amount is not Label) return;
         preview_mana_amount.Content = mana_val + "%";
@@ -130,7 +130,7 @@ public partial class Control_Dota2
 
     private void preview_killplayer_Click(object? sender, RoutedEventArgs e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateDota2 state) return;
+        if (_profileManager.LightEvent.GameState is not GameStateDota2 state) return;
         state.Hero.IsAlive = false;
 
         _respawnTime = 15;
@@ -144,7 +144,7 @@ public partial class Control_Dota2
 
     private void preview_addkill_Click(object? sender, RoutedEventArgs e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateDota2 state) return;
+        if (_profileManager.LightEvent.GameState is not GameStateDota2 state) return;
         state.Player.KillStreak = _killstreak++;
         state.Player.Kills++;
         preview_killstreak_label.Content = "Killstreak: " + _killstreak;

@@ -85,7 +85,7 @@ public partial class Control_OverridesEditor : INotifyPropertyChanged {
             if (value == null) { // If the value is null, that means the user selected the "None" option, so remove the override for this property. Also force reset the override to null so that it doesn't persist after removing the logic.
                 Layer.RemoveOverrideLogic(_selectedProperty.PropertyName);
             }  else // Else if the user selected a non-"None" option, create a new instance of that OverrideLogic and assign it to this property
-                Layer.SetOverrideLogic(_selectedProperty.PropertyName, (IOverrideLogic)Activator.CreateInstance(value, _selectedProperty.PropertyType));
+                Layer.SetOverrideLogic(_selectedProperty.PropertyName, ObjectFactories.OverrideLogics[value](_selectedProperty.PropertyType));
             OnPropertyChanged(nameof(SelectedLogic), nameof(SelectedLogicType), nameof(SelectedLogicControl)); // Raise an event to update the control
         }
     }

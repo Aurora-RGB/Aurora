@@ -5,13 +5,12 @@ using AuroraRgb.Modules;
 
 namespace AuroraRgb.Profiles.BlackOps6;
 
-public sealed class Bo6Application() : Application(new LightEventConfig
+public sealed class Bo6Application() : Application(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(Bo6Profile), typeof(ControlBo6)))
 {
     Name = "Black Ops 6",
     ID = "blackops6",
     ProcessNames = [],  // will be set dynamically when iCUE game is "BlackOps6"
-    ProfileType = typeof(Bo6Profile),
-    OverviewControlType = typeof(ControlBo6),
+
     IconURI = "Resources/bo6.png",
     EnableByDefault = true,
 })

@@ -37,10 +37,7 @@ public class UnifiedHIDDevice : DefaultDevice
     {
         try
         {
-            AppDomain.CurrentDomain.GetAssemblies()
-                .SelectMany(assembly => assembly.GetLoadableTypes())
-                .Where(type => type.IsSubclassOf(typeof(UnifiedBase))).ToList()
-                .ForEach(class_ => allDevices.Add((UnifiedBase)Activator.CreateInstance(class_)));
+            allDevices.AddRange(DeviceSubTypes.CreateUnifiedHidDevices());
         }
         catch (Exception exc)
         {

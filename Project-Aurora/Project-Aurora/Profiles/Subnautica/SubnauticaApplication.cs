@@ -2,15 +2,13 @@
 
 public class Subnautica : Application {
 
-    public Subnautica() : base(new LightEventConfig
+    public Subnautica() : base(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(SubnauticaProfile), typeof(Control_Subnautica),
+        gameStateType: typeof(GSI.GameStateSubnautica)))
     {
         Name = "Subnautica",
         ID = "subnautica",
         AppID = "264710",
         ProcessNames = new[] { "Subnautica.exe" },
-        ProfileType = typeof(SubnauticaProfile),
-        OverviewControlType = typeof(Control_Subnautica),
-        GameStateType = typeof(GSI.GameStateSubnautica),
         IconURI = "Resources/Subnautica.png"
     })
     { }        

@@ -35,22 +35,21 @@ public class GenericApplication : Application
         }
     }
 
-    public GenericApplication(string processName) : base(new LightEventConfig(() => new Event_GenericApplication()) {
+    public GenericApplication(string processName) : base(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(GenericApplicationProfile), typeof(Control_GenericApplication),
+        settingsType: typeof(GenericApplicationSettings),
+        lightEvent: static application => new Event_GenericApplication(application))) {
         Name = "Generic Application",
         ID = processName,
         ProcessNames = [processName],
-        SettingsType = typeof(GenericApplicationSettings),
-        ProfileType = typeof(GenericApplicationProfile),
-        OverviewControlType = typeof(Control_GenericApplication),
         Priority = 10,
     })
     {
         AllowLayer<WrapperLightsLayerHandler>();
     }
 
-    protected override async Task LoadSettings(Type settingsType)
+    protected override async Task LoadSettings()
     {
-        await base.LoadSettings(settingsType);
+        await base.LoadSettings();
 
         if (Settings is not GenericApplicationSettings genericApplicationSettings) return;
         

@@ -85,7 +85,7 @@ public partial class PercentLayerHandlerProperties : LayerHandlerProperties2Colo
 }
 
 public class PercentLayerHandler<TProperty> : LayerHandler<TProperty>
-    where TProperty : PercentLayerHandlerProperties
+    where TProperty : PercentLayerHandlerProperties, new()
 {
     private double _value;
     private ZoneKeyPercentDrawer _percentDrawer;

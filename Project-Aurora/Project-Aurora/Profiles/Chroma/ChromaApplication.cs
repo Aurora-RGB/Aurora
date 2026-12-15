@@ -7,13 +7,11 @@ using AuroraRgb.Modules.Razer;
 
 namespace AuroraRgb.Profiles.Chroma;
 
-public sealed class ChromaApplication() : Application(new LightEventConfig
+public sealed class ChromaApplication() : Application(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(RazerChromaProfile), typeof(Control_Chroma)))
 {
     Name = "Chroma Apps",
     ID = "chroma",
     ProcessNames = [],
-    ProfileType = typeof(RazerChromaProfile),
-    OverviewControlType = typeof(Control_Chroma),
     IconURI = "Resources/chroma.png",
     EnableByDefault = true,
     Priority = 6,

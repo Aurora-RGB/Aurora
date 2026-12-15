@@ -7,13 +7,12 @@ namespace MemoryAccessProfiles.Profiles.CloneHero;
 public class CloneHero : Application
 {
     public CloneHero()
-        : base(new LightEventConfig(() => new GameEvent_CloneHero())
+        : base(new LightEventConfig(global::AuroraRgb.ObjectFactories.CreateLightEventFactories(typeof(CloneHeroProfile), typeof(Control_CloneHero),
+            gameStateType: typeof(GameState_CloneHero),
+            lightEvent: static application => new GameEvent_CloneHero(application)))
         {
             Name = "Clone Hero", ID = "clonehero",
             ProcessNames = ["Clone Hero.exe"],
-            ProfileType = typeof(CloneHeroProfile),
-            OverviewControlType = typeof(Control_CloneHero),
-            GameStateType = typeof(GameState_CloneHero),
             IconURI = "Resources/ch_128x128.png"
         })
     {

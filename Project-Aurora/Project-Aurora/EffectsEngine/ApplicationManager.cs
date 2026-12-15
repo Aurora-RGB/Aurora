@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,7 +15,6 @@ using AuroraRgb.Profiles;
 using AuroraRgb.Profiles.Desktop;
 using AuroraRgb.Profiles.Generic_Application;
 using Common.Utils;
-using AssemblyExtensions = AuroraRgb.Utils.AssemblyExtensions;
 
 namespace AuroraRgb.EffectsEngine;
 
@@ -101,11 +99,9 @@ public sealed class ApplicationManager : IAsyncDisposable, IDisposable
 
     private static IEnumerable<Application> EnumerateDefaultApps()
     {
-        return from type in AssemblyExtensions.GetLoadableTypes(Assembly.GetExecutingAssembly())
-            where (type.BaseType == typeof(Application) || type.BaseType == typeof(GsiApplication)) && type != typeof(GenericApplication) && type != typeof(GsiApplication)
-            let inst = (Application)Activator.CreateInstance(type)
-            orderby inst.Config.Name
-            select inst;
+        return ObjectFactories.Applications.Values
+            .Select(create => create())
+            .OrderBy(application => application.Config.Name);
     }
 
     private static IEnumerable<Application> EnumerateUserApps()

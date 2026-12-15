@@ -78,18 +78,19 @@ public partial class Control_LayerControlPresenter
     private async void cmbLayerType_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (!IsLoaded || _isSettingNewLayer || sender is not ComboBox comboBox) return;
-        _Layer?.Dispose();
-        await ResetLayer((Type)comboBox.SelectedValue);
+        await ResetLayer(comboBox.SelectedItem as LayerHandlerMeta);
     }
 
-    private async Task ResetLayer(Type type)
+    private async Task ResetLayer(LayerHandlerMeta? metadata)
     {
-        if (!IsLoaded || _isSettingNewLayer || type == null) return;
+        if (!IsLoaded || _isSettingNewLayer || metadata is null || _Layer is not { } layer) return;
 
-        _Layer.Handler = (ILayerHandler)Activator.CreateInstance(type);
-        await SetLayer(_Layer);
+        var previousHandler = layer.Handler;
+        layer.Handler = metadata.Create();
+        previousHandler.Dispose();
+        await SetLayer(layer);
 
-        _Layer.AssociatedApplication.SaveProfiles();
+        layer.AssociatedApplication?.SaveProfiles();
 
         OverridesEditor.ForcePropertyListUpdate();
     }
@@ -98,7 +99,7 @@ public partial class Control_LayerControlPresenter
     {
         if (IsLoaded && !_isSettingNewLayer && sender is Button)
         {
-            await ResetLayer((Type)CmbLayerType.SelectedValue);
+            await ResetLayer(CmbLayerType.SelectedItem as LayerHandlerMeta);
         }
     }
 

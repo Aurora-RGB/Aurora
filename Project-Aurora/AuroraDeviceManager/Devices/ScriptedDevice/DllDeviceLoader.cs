@@ -1,5 +1,6 @@
 ﻿using System.Collections.Immutable;
 using System.Reflection;
+using Common.Utils;
 
 namespace AuroraDeviceManager.Devices.ScriptedDevice;
 
@@ -35,9 +36,9 @@ internal sealed class DllDeviceLoader(string dllFolder) : IDeviceLoader
 
                 foreach (var type in deviceAssembly.GetExportedTypes())
                 {
-                    if (!typeof(IDevice).IsAssignableFrom(type) || type.IsAbstract) continue;
+                    if (!typeof(IDevice).IsAssignableFrom(type) || type.IsAbstract || type.ContainsGenericParameters) continue;
                     _deviceAssemblies.Add(deviceAssembly);
-                    var devDll = (IDevice)Activator.CreateInstance(type);
+                    var devDll = RuntimeConstructor.Create<IDevice>(type);
                     Global.Logger.Information("Loaded device plugin {DeviceDll}", deviceDll);
                     devices.Add(devDll);
                 }

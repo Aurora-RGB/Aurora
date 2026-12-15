@@ -7,15 +7,14 @@ namespace AuroraRgb.Profiles.RocketLeague;
 public class RocketLeague : GsiApplication
 {
     public RocketLeague()
-        : base(new LightEventConfig(() => new RocketLeagueEvent())
+        : base(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(RocketLeagueBMProfile), typeof(Control_RocketLeague),
+            gameStateType: typeof(GSI.GameStateRocketLeague),
+            settingsType: typeof(RlSettings),
+            lightEvent: static application => new RocketLeagueEvent(application)))
         {
             Name = "Rocket League",
             ID = "rocketleague",
             ProcessNames = ["rocketleague.exe"],
-            ProfileType = typeof(RocketLeagueBMProfile),
-            SettingsType = typeof(RlSettings),
-            OverviewControlType = typeof(Control_RocketLeague),
-            GameStateType = typeof(GSI.GameStateRocketLeague),
             IconURI = "Resources/rocketleague_256x256.png"
         })
     {

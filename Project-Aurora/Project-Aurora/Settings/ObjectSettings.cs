@@ -5,23 +5,14 @@ using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace AuroraRgb.Settings;
 
-public abstract class ObjectSettings<T>
+public abstract class ObjectSettings<T>(Type settingsType, Func<T> createSettings) where T : class
 {
     protected abstract string SettingsSavePath { get; }
     public T? Settings { get; private set; }
 
     public async Task SaveSettings()
     {
-        await SaveSettings(typeof(T));
-    }
-
-    protected async Task SaveSettings(Type settingsType)
-    {
-        if (Settings == null) {
-            var settings = (T)Activator.CreateInstance(settingsType)!;
-            Settings = settings;
-            SettingsCreateHook(settings);
-        }
+        var settings = Settings ?? CreateSettings();
 
         var dir = Path.GetDirectoryName(SettingsSavePath);
         if (!Directory.Exists(dir))
@@ -32,7 +23,7 @@ public abstract class ObjectSettings<T>
         {
             try
             {
-                var json = JsonSerializer.Serialize(Settings, Settings.GetType(), SettingsJsonContext.Default);
+                var json = JsonSerializer.Serialize(settings, settings.GetType(), SettingsJsonContext.Default);
                 await File.WriteAllTextAsync(SettingsSavePath, json);
                 return;
             }
@@ -47,12 +38,7 @@ public abstract class ObjectSettings<T>
     /// <summary>A method that is called immediately after the settings being created. Can be overriden to provide specalized handling.</summary>
     protected virtual void SettingsCreateHook(T settings) { }
 
-    protected async Task LoadSettings()
-    {
-        await LoadSettings(typeof(T));
-    }
-
-    protected virtual async Task LoadSettings(Type settingsType)
+    protected virtual async Task LoadSettings()
     {
         if (File.Exists(SettingsSavePath))
         {
@@ -63,18 +49,22 @@ public abstract class ObjectSettings<T>
                 {
                     json = await streamReader.ReadToEndAsync();
                 }
-                Settings = (T)JsonSerializer.Deserialize(json, settingsType, SettingsJsonContext.Default);
+                Settings = (T?)JsonSerializer.Deserialize(json, settingsType, SettingsJsonContext.Default);
             }
             catch (Exception exc)
             {
                 Global.logger.Error(exc, "Exception occured while loading \\\"{Name}\\\" Settings", GetType().Name);
             }
         }
-        if (Equals(Settings, default(T)))
-        {
-            var settings = (T)Activator.CreateInstance(settingsType)!;
-            Settings = settings;;
-            SettingsCreateHook(settings);
-        }
+        if (Settings is null)
+            CreateSettings();
+    }
+
+    private T CreateSettings()
+    {
+        var settings = createSettings();
+        Settings = settings;
+        SettingsCreateHook(settings);
+        return settings;
     }
 }

@@ -2,13 +2,11 @@
 
 public class Osu : Application {
 
-    public Osu() : base(new LightEventConfig {
+    public Osu() : base(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(OsuProfile), typeof(Control_Osu),
+        gameStateType: typeof(GSI.GameState_Osu))) {
         Name = "Osu!",
         ID = "osu",
         ProcessNames = new[] { "osu!.exe" },
-        ProfileType = typeof(OsuProfile),
-        OverviewControlType = typeof(Control_Osu),
-        GameStateType = typeof(GSI.GameState_Osu),
         IconURI = "Resources/osu_256x256.png"
     }) { }
 }

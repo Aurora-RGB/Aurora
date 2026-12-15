@@ -9,15 +9,13 @@ namespace AuroraRgb.Profiles.CSGO;
 public class CSGO : GsiApplication
 {
     public CSGO()
-        : base(new LightEventConfig {
+        : base(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(CSGOProfile), typeof(ControlCsgo),
+            gameStateType: typeof(GSI.GameStateCsgo),
+            settingsType: typeof(NewJsonApplicationSettings))) {
             Name = "CS2",
             ID = "csgo",
             AppID = "730",
             ProcessNames = ["csgo.exe", "cs2.exe"],
-            SettingsType = typeof(NewJsonApplicationSettings),
-            ProfileType = typeof(CSGOProfile),
-            OverviewControlType = typeof(ControlCsgo),
-            GameStateType = typeof(GSI.GameStateCsgo),
             IconURI = "Resources/cs2.png"
         })
     {

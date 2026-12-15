@@ -1,12 +1,11 @@
 ﻿namespace AuroraRgb.Profiles.Desktop;
 
-public class Desktop() : Application(new LightEventConfig(() => new Event_Desktop())
+public class Desktop() : Application(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(DesktopProfile), typeof(Control_Desktop),
+    gameStateType: typeof(DesktopState),
+    lightEvent: static application => new Event_Desktop(application)))
 {
     Name = "Desktop",
     ID = "desktop",
-    ProfileType = typeof(DesktopProfile),
-    OverviewControlType = typeof(Control_Desktop),
-    GameStateType = typeof(DesktopState),
     IconURI = "Resources/desktop_icon.png"
 });
 

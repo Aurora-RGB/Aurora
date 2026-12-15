@@ -8,7 +8,7 @@ using OBSWebsocketDotNet.Types.Events;
 
 namespace AuroraRgb.Profiles.OBS;
 
-public sealed class GameEventObs : GameEvent_Generic
+public sealed class GameEventObs(Application application) : GameEvent_Generic(application)
 {
     private readonly OBSWebsocket _obsWebsocket = new();
 

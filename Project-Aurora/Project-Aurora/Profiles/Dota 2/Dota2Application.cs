@@ -9,15 +9,13 @@ namespace AuroraRgb.Profiles.Dota_2;
 public class Dota2 : GsiApplication
 {
     public Dota2()
-        : base(new LightEventConfig {
+        : base(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(Dota2Profile), typeof(Control_Dota2),
+            gameStateType: typeof(GSI.GameStateDota2),
+            settingsType: typeof(NewJsonApplicationSettings))) {
             Name = "Dota 2",
             ID = "dota2",
             AppID = "570",
             ProcessNames = ["dota2.exe"],
-            SettingsType = typeof(NewJsonApplicationSettings),
-            ProfileType = typeof(Dota2Profile),
-            OverviewControlType = typeof(Control_Dota2),
-            GameStateType = typeof(GSI.GameStateDota2),
             IconURI = "Resources/dota2_64x64.png"
         })
     {

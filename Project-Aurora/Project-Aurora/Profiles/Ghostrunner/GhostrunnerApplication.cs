@@ -5,13 +5,12 @@ using AuroraRgb.Modules;
 
 namespace AuroraRgb.Profiles.Ghostrunner;
 
-public sealed class GhostrunnerApplication() : Application(new LightEventConfig
+public sealed class GhostrunnerApplication() : Application(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(GhostrunnerProfile), typeof(ControlGhostrunner)))
 {
     Name = "Ghostrunner",
     ID = "ghostrunner",
     ProcessNames = [],  // will be set dynamically when iCUE game is "Ghostrunner"
-    ProfileType = typeof(GhostrunnerProfile),
-    OverviewControlType = typeof(ControlGhostrunner),
+
     IconURI = "Resources/Ghostrunner.png",
     EnableByDefault = true,
 })

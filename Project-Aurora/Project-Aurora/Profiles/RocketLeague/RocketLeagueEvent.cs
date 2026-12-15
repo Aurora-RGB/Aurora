@@ -6,7 +6,7 @@ using AuroraRgb.Profiles.RocketLeague.GSI;
 
 namespace AuroraRgb.Profiles.RocketLeague;
 
-public sealed class RocketLeagueEvent : LightEvent
+public sealed class RocketLeagueEvent(Application application) : LightEvent(application)
 {
     private RlTcpSocketListener? _listener;
 

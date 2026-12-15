@@ -396,7 +396,7 @@ public class PropertyEntryToValueConverter : IValueConverter
             return "unknown";
         }
 
-        var gameState = application.Config.Event.GameState;
+        var gameState = application.LightEvent.GameState;
         if (!gameState.PropertyMap.TryGetValue(entry.Path, out var getter))
         {
             return "???";

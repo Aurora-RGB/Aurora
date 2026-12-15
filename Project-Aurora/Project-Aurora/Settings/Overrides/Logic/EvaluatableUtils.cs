@@ -12,22 +12,22 @@ namespace AuroraRgb.Settings.Overrides.Logic;
 /// </summary>
 public static class EvaluatableDefaults {
 
-    private static readonly Dictionary<Type, Type> DefaultsMap = new()
+    private static readonly Dictionary<Type, Func<IEvaluatable>> DefaultsMap = new()
     {
-        [typeof(bool)] = typeof(BooleanConstant),
-        [typeof(int)] = typeof(NumberConstant),
-        [typeof(long)] = typeof(NumberConstant),
-        [typeof(float)] = typeof(NumberConstant),
-        [typeof(double)] = typeof(NumberConstant),
-        [typeof(string)] = typeof(StringConstant)
+        [typeof(bool)] = static () => new BooleanConstant(),
+        [typeof(int)] = static () => new NumberConstant(),
+        [typeof(long)] = static () => new NumberConstant(),
+        [typeof(float)] = static () => new NumberConstant(),
+        [typeof(double)] = static () => new NumberConstant(),
+        [typeof(string)] = static () => new StringConstant()
     };
 
     public static Evaluatable<T> Get<T>() => (Evaluatable<T>)Get(typeof(T));
 
     public static IEvaluatable Get(Type t) {
-        if (!DefaultsMap.TryGetValue(t, out var @default))
+        if (!DefaultsMap.TryGetValue(t, out var create))
             throw new ArgumentException($"Type '{t.Name}' does not have a default evaluatable type.");
-        return (IEvaluatable)Activator.CreateInstance(@default);
+        return create();
     }
 }
 
@@ -45,7 +45,7 @@ public static class EvaluatableHelpers {
     {
         if (@do.GetData(@do.GetFormats()
                 .FirstOrDefault(x => x != "SourcePresenter")) is IEvaluatable data &&
-            (evalType == null || data.GetType().GetGenericParentTypes(typeof(Evaluatable<>))[0] == evalType)) {
+            (evalType == null || data.GetType().GetGenericParentTypes(typeof(Evaluatable<>))?[0] == evalType)) {
             evaluatable = data;
             source = (Control_EvaluatablePresenter)@do.GetData("SourcePresenter")!;
             return true;

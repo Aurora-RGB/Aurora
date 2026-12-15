@@ -60,7 +60,7 @@ public partial class Control_RocketLeague
 
     private async void ButtonBase_OnClick(object sender, RoutedEventArgs e)
     {
-        if (_profileManager.Config.Application?.Settings is not RlSettings rlSettings) return;
+        if (_profileManager.Settings is not RlSettings rlSettings) return;
         var setPort = PortTextBox.Value ?? 49123;
         rlSettings.SocketPort = setPort;
 
@@ -85,13 +85,13 @@ public partial class Control_RocketLeague
 
     private void preview_team_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateRocketLeague gameStateRocketLeague) return;
+        if (_profileManager.LightEvent.GameState is not GameStateRocketLeague gameStateRocketLeague) return;
         gameStateRocketLeague.Player?.TeamNum = (int)(preview_team.SelectedItem as dynamic).Value;
     }
 
     private void preview_status_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_profileManager.Config.Event.GameState is not GameStateRocketLeague gameStateRocketLeague) return;
+        if (_profileManager.LightEvent.GameState is not GameStateRocketLeague gameStateRocketLeague) return;
         gameStateRocketLeague.GameStatus = (RlStatus)(preview_status.SelectedItem);
     }
 
@@ -101,21 +101,21 @@ public partial class Control_RocketLeague
         preview_boost_amount_label.Text = (int)(slider.Value * 100) + "%";
 
         if (!IsLoaded) return;
-        if (_profileManager.Config.Event.GameState is not GameStateRocketLeague gameStateRocketLeague) return;
+        if (_profileManager.LightEvent.GameState is not GameStateRocketLeague gameStateRocketLeague) return;
         gameStateRocketLeague.Player?.Boost = (int)Math.Round(slider.Value);
     }
 
     private void preview_team1_score_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
     {
         if (sender is not IntegerUpDown { Value: not null } upDown) return;
-        if (_profileManager.Config.Event.GameState is GameStateRocketLeague gameStateRocketLeague)
+        if (_profileManager.LightEvent.GameState is GameStateRocketLeague gameStateRocketLeague)
             gameStateRocketLeague.Game.Blue?.Goals = upDown.Value ?? 0;
     }
 
     private void preview_team2_score_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
     {
         if (sender is not IntegerUpDown { Value: not null } upDown) return;
-        if (_profileManager.Config.Event.GameState is GameStateRocketLeague gameStateRocketLeague)
+        if (_profileManager.LightEvent.GameState is GameStateRocketLeague gameStateRocketLeague)
             gameStateRocketLeague.Game.Orange?.Goals = upDown.Value ?? 0;
     }
 
@@ -123,7 +123,7 @@ public partial class Control_RocketLeague
     {
         if (sender is not ColorPicker) return;
         var clr = ColorPicker_team1.SelectedColor ?? new Color();
-        if (_profileManager.Config.Event.GameState is GameStateRocketLeague gameStateRocketLeague)
+        if (_profileManager.LightEvent.GameState is GameStateRocketLeague gameStateRocketLeague)
             gameStateRocketLeague.Game.Blue?.ColorPrimary = System.Drawing.Color.FromArgb(clr.A, clr.R, clr.G, clr.B);
     }
 
@@ -131,13 +131,13 @@ public partial class Control_RocketLeague
     {
         if (sender is not ColorPicker) return;
         var clr = ColorPicker_team2.SelectedColor ?? new Color();
-        if (_profileManager.Config.Event.GameState is GameStateRocketLeague gameStateRocketLeague)
+        if (_profileManager.LightEvent.GameState is GameStateRocketLeague gameStateRocketLeague)
             gameStateRocketLeague.Game.Orange?.ColorPrimary = System.Drawing.Color.FromArgb(clr.A, clr.R, clr.G, clr.B);
     }
 
     private void Control_RocketLeague_OnLoaded(object sender, RoutedEventArgs e)
     {
-        if (_profileManager.Config.Application?.Settings is RlSettings rlSettings)
+        if (_profileManager.Settings is RlSettings rlSettings)
         {
             PortTextBox.Value = rlSettings.SocketPort;
         }

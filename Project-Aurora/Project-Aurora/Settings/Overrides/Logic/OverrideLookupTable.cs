@@ -48,7 +48,12 @@ public class OverrideLookupTable : IOverrideLogic {
     /// Adds a new entry to the LookupTable based on the current VarType
     /// </summary>
     public void CreateNewLookup() {
-        LookupTable.Add(new LookupTableEntry(Activator.CreateInstance(VarType), new BooleanConstant()));
+        var value = VarType.GetConstructor(Type.EmptyTypes) is { } constructor
+            ? constructor.Invoke(null)
+            : VarType.IsValueType
+                ? Array.CreateInstance(VarType, 1).GetValue(0)
+                : throw new MissingMethodException(VarType.FullName, ".ctor()");
+        LookupTable.Add(new LookupTableEntry(value, new BooleanConstant()));
     }
 
     /// <summary>

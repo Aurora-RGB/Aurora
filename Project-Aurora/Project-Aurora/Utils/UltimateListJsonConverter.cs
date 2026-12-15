@@ -21,8 +21,6 @@ public class UltimateListJsonConverter : JsonConverter<IList<dynamic>>
         var genericTypes = objectType.GenericTypeArguments;
         var itemType = objectType.HasElementType ? objectType.GetElementType()! : genericTypes[0];
 
-        var list = existingValue ?? (objectType.IsAbstract ? new List<dynamic>() : ListInstance(objectType));
-
         var jsonType = reader.TokenType;
         switch (jsonType)
         {
@@ -41,6 +39,7 @@ public class UltimateListJsonConverter : JsonConverter<IList<dynamic>>
                 {
                     return ParseArray(values, itemType, serializer);
                 }
+                var list = existingValue ?? ListInstance(objectType);
                 ParseItems(values, list, itemType, serializer);
                 return list;
 
@@ -50,8 +49,9 @@ public class UltimateListJsonConverter : JsonConverter<IList<dynamic>>
                 {
                     return ParseArray(rootArray, itemType, serializer);
                 }
-                ParseItems(rootArray, list, itemType, serializer);
-                return list;
+                var arrayList = existingValue ?? ListInstance(objectType);
+                ParseItems(rootArray, arrayList, itemType, serializer);
+                return arrayList;
         }
 
         throw new NotImplementedException("Unknown list json type:" + jsonType);
@@ -108,12 +108,15 @@ public class UltimateListJsonConverter : JsonConverter<IList<dynamic>>
 
     private static IList<dynamic> ListInstance(Type objectType)
     {
+        if (objectType.IsAbstract)
+            return new List<dynamic>();
+
         var constructorInfo = objectType.GetConstructor(Type.EmptyTypes);
         if (constructorInfo == null)
         {
             throw new JsonException("Type " + objectType + " does not have parameterless constructor");
         }
-        return (IList<dynamic>)Activator.CreateInstance(objectType)!;
+        return (IList<dynamic>)constructorInfo.Invoke(null);
     }
 }
 

@@ -5,7 +5,6 @@ using System.Linq;
 using System.Windows.Controls;
 using System.Windows.Media;
 using AuroraRgb.Profiles;
-using AuroraRgb.Utils;
 using Common.Utils;
 using Newtonsoft.Json;
 
@@ -61,15 +60,21 @@ public class OverrideDynamicValue : IOverrideLogic
     /// <summary>The type of variable being handled by the dynamic value logic.</summary>
     public Type VarType
     {
-        get => _varType;
+        get;
         set
         {
             if ((value.IsClass || value.IsValueType) && !value.IsPrimitive)
             {
-                _value = new Lazy<object>(() => Instantiator.Constructor(value).Invoke(null));
+                _value = new Lazy<object>(() =>
+                {
+                    // create the object to be mutated for later
+                    var ctor = value.GetConstructor(Type.EmptyTypes) ??
+                               throw new MissingMethodException(value.FullName, ".ctor()");
+                    return ctor.Invoke(null);
+                });
             }
 
-            _varType = value;
+            field = value;
         }
     }
 
@@ -78,7 +83,6 @@ public class OverrideDynamicValue : IOverrideLogic
     public Dictionary<string, IEvaluatable> ConstructorParameters { get; set; }
 
     private Lazy<object> _value = new();
-    private Type _varType = null!;
 
     #endregion
 

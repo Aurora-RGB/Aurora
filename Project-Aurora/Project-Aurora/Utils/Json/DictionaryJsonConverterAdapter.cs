@@ -54,7 +54,7 @@ public abstract class GenericDictionaryJsonConverterAdapter<K, V> : JsonConverte
         {
             throw new JsonException("Type " + objectType + " does not have parameterless constructor");
         }
-        return (IDictionary<K, V>)Activator.CreateInstance(objectType)!;
+        return (IDictionary<K, V>)constructorInfo.Invoke(null);
     }
 }
 

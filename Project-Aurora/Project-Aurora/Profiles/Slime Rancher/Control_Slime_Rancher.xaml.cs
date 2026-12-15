@@ -35,7 +35,7 @@ public partial class Control_Slime_Rancher
     #endregion
         
     #region Preview Handlers
-    private GameStateSlimeRancher? State => _profile.Config.Event.GameState as GameStateSlimeRancher;
+    private GameStateSlimeRancher? State => _profile.LightEvent.GameState as GameStateSlimeRancher;
 
     private void InGameCh_Checked(object? sender, RoutedEventArgs e)
     {

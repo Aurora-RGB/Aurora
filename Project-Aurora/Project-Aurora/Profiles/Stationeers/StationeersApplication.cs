@@ -5,15 +5,13 @@ namespace AuroraRgb.Profiles.Stationeers;
 
 public class Stationeers : Application {
 
-    public Stationeers() : base(new LightEventConfig
+    public Stationeers() : base(new LightEventConfig(ObjectFactories.CreateLightEventFactories(typeof(StationeersProfile), typeof(Control_Stationeers),
+        gameStateType: typeof(GameStateStationeers)))
     {
         Name = "Stationeers",
         ID = "stationeers",
         AppID = "544550",
         ProcessNames = ["rocketstation.exe"],
-        ProfileType = typeof(StationeersProfile),
-        OverviewControlType = typeof(Control_Stationeers),
-        GameStateType = typeof(GameStateStationeers),
         IconURI = "Resources/Stationeers.png"
     })
     { }        

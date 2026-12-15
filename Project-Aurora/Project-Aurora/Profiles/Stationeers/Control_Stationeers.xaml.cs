@@ -38,7 +38,7 @@ public partial class Control_Stationeers
 
     #region Preview Handlers
 
-    private GameStateStationeers? State => _profile.Config.Event.GameState as GameStateStationeers;
+    private GameStateStationeers? State => _profile.LightEvent.GameState as GameStateStationeers;
 
     private void HealthSlider_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {

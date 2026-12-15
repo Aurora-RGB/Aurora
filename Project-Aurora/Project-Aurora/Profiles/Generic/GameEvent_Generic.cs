@@ -2,6 +2,11 @@
 
 public class GameEvent_Generic : LightEvent
 {
+    public GameEvent_Generic(Application application) : base(application)
+    {
+        UpdateLayerGameStates();
+    }
+
     public override void SetGameState(IGameState newGameState)
     {
         if (newGameState.GetType() != Application.Config.GameStateType)
@@ -13,7 +18,7 @@ public class GameEvent_Generic : LightEvent
 
     private void UpdateLayerGameStates()
     {
-        var settings = Application?.Profile;
+        var settings = Application.Profile;
         if (settings == null)
             return;
 
