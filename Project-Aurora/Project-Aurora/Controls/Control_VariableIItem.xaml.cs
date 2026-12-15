@@ -245,83 +245,89 @@ public partial class Control_VariableItem
 
     private void CmbbxEnum_control_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        SetValue(VariableObjectProperty, (sender as ComboBox).SelectedValue);
+        if (sender is not ComboBox comboBox) return;
+        SetValue(VariableObjectProperty, comboBox.SelectedValue);
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
 
     private void colorPickerControlValueChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
     {
-        var var_type = VariableObject.GetType();
-        var ctrlClr = (Color)((ColorPicker)sender).SelectedColor;
-        var clr = (RealColor)VariableObject;
-        clr.SetMediaColor(ctrlClr);
+        if (e.NewValue is not { } color || VariableObject is not RealColor clr) return;
+        clr.SetMediaColor(color);
         VariableObject = clr;
     }
 
     private void keySequenceControlValueChanged(object? sender, EventArgs e)
     {
-        SetValue(VariableObjectProperty, ((KeySequence)sender).Sequence);
+        if (sender is not KeySequence keySequence) return;
+        SetValue(VariableObjectProperty, keySequence.Sequence);
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
 
     private void ColorPickerMedia_control_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
     {
-        SetValue(VariableObjectProperty, (sender as ColorPicker).SelectedColor.Value);
+        if (e.NewValue is not { } color) return;
+        SetValue(VariableObjectProperty, color);
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
 
     private void ColorPickerDrawing_control_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
     {
-        var picker = sender as ColorPicker;
-        if (picker.SelectedColor == null)
-            picker.SelectedColor = Color.FromArgb(0, 0, 0, 0);
-
-        SetValue(VariableObjectProperty, ColorUtils.MediaColorToDrawingColor(picker.SelectedColor.Value));
+        if (sender is not ColorPicker picker) return;
+        var color = picker.SelectedColor ?? Color.FromArgb(0, 0, 0, 0);
+        picker.SelectedColor ??= color;
+        SetValue(VariableObjectProperty, ColorUtils.MediaColorToDrawingColor(color));
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
 
     private void DoubleUpDown_control_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
     {
-        SetValue(VariableObjectProperty, (double)((sender as DoubleUpDown).Value ?? 0.0));
+        if (sender is not DoubleUpDown input) return;
+        SetValue(VariableObjectProperty, input.Value ?? 0.0);
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
 
     private void FloatUpDown_control_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
     {
-        SetValue(VariableObjectProperty, (float)((sender as DoubleUpDown).Value ?? 0.0f));
+        if (sender is not DoubleUpDown input) return;
+        SetValue(VariableObjectProperty, (float)(input.Value ?? 0.0));
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
 
     private void LongUpDown_control_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
     {
-        SetValue(VariableObjectProperty, (sender as LongUpDown).Value ?? 0L);
+        if (sender is not LongUpDown input) return;
+        SetValue(VariableObjectProperty, input.Value ?? 0L);
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
 
     private void IntUpDown_control_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
     {
-        SetValue(VariableObjectProperty, (sender as IntegerUpDown).Value ?? 0);
+        if (sender is not IntegerUpDown input) return;
+        SetValue(VariableObjectProperty, input.Value ?? 0);
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
 
     private void Txtbx_control_TextChanged(object? sender, TextChangedEventArgs e)
     {
-        SetValue(VariableObjectProperty, (sender as TextBox).Text);
+        if (sender is not TextBox textBox) return;
+        SetValue(VariableObjectProperty, textBox.Text);
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
 
     private void Chkbx_control_VarChanged(object? sender, RoutedEventArgs e)
     {
-        SetValue(VariableObjectProperty, (sender as CheckBox).IsChecked.Value);
+        if (sender is not CheckBox { IsChecked: { } isChecked }) return;
+        SetValue(VariableObjectProperty, isChecked);
 
         VariableUpdated?.Invoke(this, VariableObject);
     }

@@ -26,7 +26,7 @@ public partial class Control_Logitech : INotifyPropertyChanged
         ConfigManager.Save(LogitechSdkModule.LightsyncConfig);
     }
 
-    private void ExcludeAdd_Click(object sender, RoutedEventArgs e)
+    private void ExcludeAdd_Click(object? sender, RoutedEventArgs e)
     {
         var excludedProgram = ExcludeProcessTb.Text;
         if (string.IsNullOrWhiteSpace(excludedProgram) || ExcludedPrograms.Contains(excludedProgram)) return;
@@ -35,7 +35,7 @@ public partial class Control_Logitech : INotifyPropertyChanged
         ExcludeProcessTb.Clear();
     }
 
-    private void ExcludedRemove_Click(object sender, RoutedEventArgs e)
+    private void ExcludedRemove_Click(object? sender, RoutedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(SelectedExcludedProgram) || !ExcludedPrograms.Contains(SelectedExcludedProgram))
             return;

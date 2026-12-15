@@ -30,9 +30,11 @@ namespace AuroraRgb.Settings.Overrides.Logic {
         }
 
         private void VariableEvaluatable_ExpressionChanged(object? sender, ExpressionChangeEventArgs e) {
+            if (sender is not Control_EvaluatablePresenter presenter || e.NewExpression is not { } expression) return;
+
             // Item1 refers to the parameter name, used as the key in the IEvaluatable list
-            var paramName = ((dynamic)((Control_EvaluatablePresenter)sender).DataContext).Item1;
-            Context.ConstructorParameters[paramName] = e.NewExpression;
+            var paramName = ((dynamic)presenter.DataContext).Item1;
+            Context.ConstructorParameters[paramName] = expression;
         }
     }
 

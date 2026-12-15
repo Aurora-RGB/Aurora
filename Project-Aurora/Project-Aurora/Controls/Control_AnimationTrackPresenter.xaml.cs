@@ -106,9 +106,10 @@ public partial class Control_AnimationTrackPresenter
 
     private void Control_AnimationFrameItem_AnimationFrameItemUpdated(object? sender, AnimationFrame? frame)
     {
-        if(frame == null)
+        if (frame == null)
         {
-            TrackItemsGrid.Children.Remove(sender as Control_AnimationFrameItem);
+            if (sender is not Control_AnimationFrameItem item) return;
+            TrackItemsGrid.Children.Remove(item);
 
             UpdateAnimationTrack();
         }
@@ -123,8 +124,8 @@ public partial class Control_AnimationTrackPresenter
 
     private void Control_AnimationFrameItem_PreviewMouseDown(object? sender, MouseButtonEventArgs e)
     {
-        //Selected
-        AnimationFrameItemSelected?.Invoke(sender, (sender as Control_AnimationFrameItem).ContextFrame);
+        if (sender is Control_AnimationFrameItem item)
+            AnimationFrameItemSelected?.Invoke(item, item.ContextFrame);
     }
 
     private void Control_AnimationFrameItem_CompletedDrag(object? sender, double delta)
@@ -134,51 +135,57 @@ public partial class Control_AnimationTrackPresenter
 
     private void Control_AnimationFrameItem_LeftSplitterDrag(object? sender, double delta)
     {
-        var oldMargin = (sender as Control_AnimationFrameItem).Margin.Left;
-        var oldWidth = (sender as Control_AnimationFrameItem).Width;
+        if (sender is not Control_AnimationFrameItem { ContextFrame: { } frame } item || ContextTrack is not { } track) return;
+
+        var oldMargin = item.Margin.Left;
+        var oldWidth = item.Width;
         var newMargin = oldMargin + delta;
         var newWidth = oldWidth - delta;
 
-        if (newWidth >= 0 && newMargin >= 0 && !CheckControlOverlap(sender as Control_AnimationFrameItem, delta, -delta))
+        if (newWidth >= 0 && newMargin >= 0 && !CheckControlOverlap(item, delta, -delta))
         {
-            (sender as Control_AnimationFrameItem).Width = newWidth;
-            (sender as Control_AnimationFrameItem).Margin = new Thickness(newMargin, 0, 0, 0);
+            item.Width = newWidth;
+            item.Margin = new Thickness(newMargin, 0, 0, 0);
 
-            (sender as Control_AnimationFrameItem).ContextFrame.SetDuration(ConvertToTime(newWidth));
-            ContextTrack.RemoveFrame(ConvertToTime(oldMargin, ContextTrack.GetShift()));
-            ContextTrack.SetFrame(ConvertToTime(newMargin, ContextTrack.GetShift()), (sender as Control_AnimationFrameItem).ContextFrame);
+            frame.SetDuration(ConvertToTime(newWidth));
+            track.RemoveFrame(ConvertToTime(oldMargin, track.GetShift()));
+            track.SetFrame(ConvertToTime(newMargin, track.GetShift()), frame);
         }
     }
 
     private void Control_AnimationFrameItem_RightSplitterDrag(object? sender, double delta)
     {
-        var oldWidth = (sender as Control_AnimationFrameItem).Width;
+        if (sender is not Control_AnimationFrameItem { ContextFrame: { } frame } item || ContextTrack is not { } track) return;
+
+        var oldWidth = item.Width;
         var newWidth = oldWidth + delta;
 
-        if(newWidth >= 0 && !CheckControlOverlap(sender as Control_AnimationFrameItem, 0, delta))
+        if (newWidth >= 0 && !CheckControlOverlap(item, 0, delta))
         {
-            (sender as Control_AnimationFrameItem).Width = newWidth;
+            item.Width = newWidth;
 
-            var time = ConvertToTime(((sender as Control_AnimationFrameItem).Margin.Left), ContextTrack.GetShift());
+            var time = ConvertToTime(item.Margin.Left, track.GetShift());
 
-            (sender as Control_AnimationFrameItem).ContextFrame.SetDuration(ConvertToTime(newWidth));
-            ContextTrack.RemoveFrame(ConvertToTime(time, ContextTrack.GetShift()));
-            ContextTrack.SetFrame(ConvertToTime(time, ContextTrack.GetShift()), (sender as Control_AnimationFrameItem).ContextFrame);
+            frame.SetDuration(ConvertToTime(newWidth));
+            track.RemoveFrame(ConvertToTime(time, track.GetShift()));
+            track.SetFrame(ConvertToTime(time, track.GetShift()), frame);
         }
     }
 
     private void Control_AnimationFrameItem_ContentSplitterDrag(object? sender, double delta)
     {
-        var oldMargin = (sender as Control_AnimationFrameItem).Margin.Left;
+        if (sender is not Control_AnimationFrameItem { ContextFrame: { } frame } item || ContextTrack is not { } track) return;
+
+        var oldMargin = item.Margin.Left;
         var newMargin = oldMargin + delta;
 
-        if (newMargin >= 0 && !CheckControlOverlap(sender as Control_AnimationFrameItem, delta))
+        if (newMargin >= 0 && !CheckControlOverlap(item, delta))
         {
-            (sender as Control_AnimationFrameItem).Margin = new Thickness(newMargin, 0, 0, 0);
+            item.Margin = new Thickness(newMargin, 0, 0, 0);
 
-            (sender as Control_AnimationFrameItem).ContextFrame.SetDuration(ConvertToTime((sender as Control_AnimationFrameItem).Width));
-            ContextTrack.RemoveFrame(ConvertToTime(oldMargin, ContextTrack.GetShift()));
-            ContextTrack.SetFrame(ConvertToTime(newMargin, ContextTrack.GetShift()), (sender as Control_AnimationFrameItem).ContextFrame);
+            frame.SetDuration(ConvertToTime(item.Width));
+            track.RemoveFrame(ConvertToTime(oldMargin, track.GetShift()));
+            track.SetFrame(ConvertToTime(newMargin, track.GetShift()), frame);
         }
     }
 
@@ -242,13 +249,13 @@ public partial class Control_AnimationTrackPresenter
 
     private void gridTrackItems_PreviewMouseLeftButtonDown(object? sender, MouseButtonEventArgs e)
     {
-        if (e.ClickCount == 2)
+        if (e.ClickCount == 2 && sender is Grid grid && ContextTrack is { } track)
         {
-            var mouseLoc = e.GetPosition(sender as Grid);
+            var mouseLoc = e.GetPosition(grid);
 
-            var time = ConvertToTime(mouseLoc.X, ContextTrack.GetShift());
+            var time = ConvertToTime(mouseLoc.X, track.GetShift());
 
-            ContextTrack.SetFrame(time, ContextTrack.GetFrame(time).GetCopy());
+            track.SetFrame(time, track.GetFrame(time).GetCopy());
 
             UpdateControls();
         }

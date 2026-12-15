@@ -93,10 +93,12 @@ public sealed class AudioDeviceProxy : IDisposable
 
     /// <summary>Indicates recorded data is available on the selected device.</summary>
     /// <remarks>This event is automatically reassigned to the new device when it is swapped.</remarks>
-    public event CaptureDataAvailableHandler WaveInDataAvailable
+    public event CaptureDataAvailableHandler? WaveInDataAvailable
     {
         add
         {
+            if (value is null) return;
+
             RunOnNaudioThread(() =>
             {
                 if (_disposed) return;
@@ -110,6 +112,8 @@ public sealed class AudioDeviceProxy : IDisposable
         }
         remove
         {
+            if (value is null) return;
+
             RunOnNaudioThread(() =>
             {
                 _waveInDataAvailable -= value;

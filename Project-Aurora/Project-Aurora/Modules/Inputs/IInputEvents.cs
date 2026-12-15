@@ -39,27 +39,27 @@ public interface IInputEvents : IDisposable
     /// <summary>
     /// Event for a Key pressed Down on a keyboard
     /// </summary>
-    event EventHandler<KeyboardKeyEventArgs> KeyDown;
+    event EventHandler<KeyboardKeyEventArgs>? KeyDown;
 
     /// <summary>
     /// Event for a Key released on a keyboard
     /// </summary>
-    event EventHandler<KeyboardKeyEventArgs> KeyUp;
+    event EventHandler<KeyboardKeyEventArgs>? KeyUp;
 
     /// <summary>
     /// Event that fires when a mouse button is pressed down.
     /// </summary>
-    event EventHandler<MouseKeyEventArgs> MouseButtonDown;
+    event EventHandler<MouseKeyEventArgs>? MouseButtonDown;
 
     /// <summary>
     /// Event that fires when a mouse button is released.
     /// </summary>
-    event EventHandler<MouseKeyEventArgs> MouseButtonUp;
+    event EventHandler<MouseKeyEventArgs>? MouseButtonUp;
 
     /// <summary>
     /// Event that fires when the mouse scroll wheel is scrolled.
     /// </summary>
-    event EventHandler<MouseScrollEventArgs> Scroll;
+    event EventHandler<MouseScrollEventArgs>? Scroll;
 
     IReadOnlyCollection<Keys> PressedKeys { get; }
     IReadOnlyCollection<MouseButtons> PressedMouseButtons { get; }

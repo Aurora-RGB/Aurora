@@ -180,7 +180,7 @@ public partial class Control_Minecraft
 
     #endregion
 
-    private async void Control_Minecraft_OnLoaded(object sender, RoutedEventArgs e)
+    private async void Control_Minecraft_OnLoaded(object? sender, RoutedEventArgs e)
     {
         await PopulateModList();
     }

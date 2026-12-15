@@ -81,7 +81,7 @@ public sealed partial class Control_DeviceCalibration : IDisposable
             _devicesUpdated.Release(_devicesUpdated.CurrentCount);
         }
 
-        async void OnUnloaded(object sender, RoutedEventArgs e)
+        async void OnUnloaded(object? sender, RoutedEventArgs e)
         {
             await ConfigManager.SaveAsync(await loadDeviceConfig);
         }
@@ -105,7 +105,7 @@ public sealed partial class Control_DeviceCalibration : IDisposable
         await _devicesUpdated.WaitAsync();
     }
 
-    private async void Control_DeviceCalibration_OnLoaded(object sender, RoutedEventArgs e)
+    private async void Control_DeviceCalibration_OnLoaded(object? sender, RoutedEventArgs e)
     {
         var ipcListener = await _ipcListener;
         if (ipcListener != null)
@@ -117,7 +117,7 @@ public sealed partial class Control_DeviceCalibration : IDisposable
         await RefreshLists();
     }
 
-    private async void WizardButton_OnClick(object sender, RoutedEventArgs e)
+    private async void WizardButton_OnClick(object? sender, RoutedEventArgs e)
     {
         if (_loadDeviceConfig is null || _rgbNetDevices.Count < 2)
         {

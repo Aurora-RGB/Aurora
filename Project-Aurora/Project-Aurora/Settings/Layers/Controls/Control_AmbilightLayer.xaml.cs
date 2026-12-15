@@ -61,11 +61,13 @@ public partial class Control_AmbilightLayer
         (DataContext as AmbilightLayerHandler)?.UpdateSpecificProcessHandle(((TextBox)e.Source).Text);
     }
 
-    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence> e)
+    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e)
     {
+        if (e.NewValue is not { } sequence) return;
+
         if (IsLoaded && _settingsSet && DataContext is AmbilightLayerHandler)
         {
-            ((AmbilightLayerHandler)DataContext).Properties._Sequence = e.NewValue;
+            ((AmbilightLayerHandler)DataContext).Properties._Sequence = sequence;
         }
     }
 }

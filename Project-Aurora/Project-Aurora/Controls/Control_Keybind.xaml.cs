@@ -99,13 +99,13 @@ public partial class Control_Keybind
             e.Handled = true;
     }
 
-    private async void Control_Keybind_OnLoaded(object sender, RoutedEventArgs e)
+    private async void Control_Keybind_OnLoaded(object? sender, RoutedEventArgs e)
     {
         (await InputsModule.InputEvents).KeyDown -= InputEventsKeyDown;
         (await InputsModule.InputEvents).KeyDown += InputEventsKeyDown;
     }
 
-    private async void Control_Keybind_OnUnloaded(object sender, RoutedEventArgs e)
+    private async void Control_Keybind_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         (await InputsModule.InputEvents).KeyDown -= InputEventsKeyDown;
     }

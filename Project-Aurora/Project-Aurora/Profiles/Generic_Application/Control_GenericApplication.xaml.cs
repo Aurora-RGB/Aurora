@@ -29,7 +29,7 @@ public partial class Control_GenericApplication
         DataContext = _app;
     }
 
-    private void Control_GenericApplication_OnLoaded(object sender, RoutedEventArgs e)
+    private void Control_GenericApplication_OnLoaded(object? sender, RoutedEventArgs e)
     {
         ProcessListBox.ItemsSource = _app.Config.ProcessNames;
         
@@ -39,12 +39,12 @@ public partial class Control_GenericApplication
         UpdateRemoveButton();
     }
 
-    private void Control_GenericApplication_OnUnloaded(object sender, RoutedEventArgs e)
+    private void Control_GenericApplication_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         _app.ProfileChanged -= Profile_manager_ProfileChanged;
     }
 
-    private async void RemoveSelectedButton_OnClick(object sender, RoutedEventArgs e)
+    private async void RemoveSelectedButton_OnClick(object? sender, RoutedEventArgs e)
     {
         if (_app.Settings is not GenericApplicationSettings settings || ProcessListBox.SelectedItem is not string selectedItem) return;
         _app.Config.ProcessNames = _app.Config.ProcessNames.Where(p => !p.Equals(selectedItem)).ToArray();
@@ -58,7 +58,7 @@ public partial class Control_GenericApplication
         UpdateRemoveButton();
     }
 
-    private async void AddProcessButton_OnClick(object sender, RoutedEventArgs e)
+    private async void AddProcessButton_OnClick(object? sender, RoutedEventArgs e)
     {
         if (_app.Settings is not GenericApplicationSettings settings || Global.LightingStateManager is not { } lightingStateManager) return;
 
@@ -98,7 +98,7 @@ public partial class Control_GenericApplication
         }
     }
 
-    private void ProcessListBox_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void ProcessListBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         UpdateRemoveButton();
     }

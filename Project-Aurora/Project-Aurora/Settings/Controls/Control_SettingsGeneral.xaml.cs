@@ -16,7 +16,7 @@ public partial class Control_SettingsGeneral
         TransparencyCheckbox.IsEnabled = TransparencyComponent.UseMica;
     }
 
-    private void Control_SettingsGeneral_OnLoaded(object sender, RoutedEventArgs e)
+    private void Control_SettingsGeneral_OnLoaded(object? sender, RoutedEventArgs e)
     {
         DataContext = Global.Configuration;
         RunAtWinStartup.IsChecked = AutoStartUtils.GetAutostartTask(out var delayAmount);
@@ -55,7 +55,7 @@ public partial class Control_SettingsGeneral
         AutoStartUtils.SetStartupDelay(integerUpDown.Value ?? 0);
     }
 
-    private async void ResetLocation_Clicked(object sender, RoutedEventArgs e)
+    private async void ResetLocation_Clicked(object? sender, RoutedEventArgs e)
     {
         try
         {
@@ -69,7 +69,7 @@ public partial class Control_SettingsGeneral
         }
     }
 
-    private void LocationReveal_Clicked(object sender, RoutedEventArgs e)
+    private void LocationReveal_Clicked(object? sender, RoutedEventArgs e)
     {
         LocationPanel.Visibility = Visibility.Visible;
         LocationRevealButton.Visibility = Visibility.Hidden;

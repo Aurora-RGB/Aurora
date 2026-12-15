@@ -147,11 +147,13 @@ public partial class Control_GradientLayer
         TriggerPropertyChanged();
     }
 
-    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence> e)
+    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e)
     {
+        if (e.NewValue is not { } sequence) return;
+
         if (!IsLoaded || !_settingsSet || DataContext is not GradientLayerHandler) return;
 
-        ((GradientLayerHandler)DataContext).Properties._Sequence = e.NewValue;
+        ((GradientLayerHandler)DataContext).Properties._Sequence = sequence;
         TriggerPropertyChanged();
     }
 

@@ -85,8 +85,8 @@ public partial class Control_AnimationMixPresenter
 
     private void NewTrack_AnimationTrackUpdated(object? sender, AnimationTrack? track)
     {
-        if (track == null)
-            TracksPanel.Children.Remove(sender as Control_AnimationTrackPresenter);
+        if (track == null && sender is Control_AnimationTrackPresenter presenter)
+            TracksPanel.Children.Remove(presenter);
 
         ContextMix.Clear();
 
@@ -251,7 +251,7 @@ public partial class Control_AnimationMixPresenter
         ContextMix = ContextMix.AddTrack(newManualColorTrack);
     }
 
-    private async void UserControl_Loaded(object sender, RoutedEventArgs e)
+    private async void UserControl_Loaded(object? sender, RoutedEventArgs e)
     {
         await StartUpdate();
     }

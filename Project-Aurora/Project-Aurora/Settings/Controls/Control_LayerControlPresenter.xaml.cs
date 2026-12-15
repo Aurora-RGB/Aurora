@@ -120,10 +120,12 @@ public partial class Control_LayerControlPresenter
             Layer.Handler._EnableExclusionMask = checkBox.IsChecked.Value;
     }
 
-    private void keyseq_ExcludeMask_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence> e)
+    private void keyseq_ExcludeMask_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e)
     {
+        if (e.NewValue is not { } sequence) return;
+
         if (IsLoaded && !_isSettingNewLayer)
-            Layer.Handler._ExclusionMask = e.NewValue;
+            Layer.Handler._ExclusionMask = sequence;
     }
 
     private void sldr_Opacity_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)

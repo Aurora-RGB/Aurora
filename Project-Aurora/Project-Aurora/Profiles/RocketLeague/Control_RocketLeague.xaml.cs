@@ -58,7 +58,7 @@ public partial class Control_RocketLeague
         preview_team2_score.Value = 0;
     }
 
-    private async void ButtonBase_OnClick(object sender, RoutedEventArgs e)
+    private async void ButtonBase_OnClick(object? sender, RoutedEventArgs e)
     {
         if (_profileManager.Settings is not RlSettings rlSettings) return;
         var setPort = PortTextBox.Value ?? 49123;
@@ -135,7 +135,7 @@ public partial class Control_RocketLeague
             gameStateRocketLeague.Game.Orange?.ColorPrimary = System.Drawing.Color.FromArgb(clr.A, clr.R, clr.G, clr.B);
     }
 
-    private void Control_RocketLeague_OnLoaded(object sender, RoutedEventArgs e)
+    private void Control_RocketLeague_OnLoaded(object? sender, RoutedEventArgs e)
     {
         if (_profileManager.Settings is RlSettings rlSettings)
         {

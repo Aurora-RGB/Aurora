@@ -17,7 +17,7 @@ namespace AuroraRgb.Controls
         //public PreviewType preview = PreviewType.GenericApplication;
         public string preview_key = "";
 
-        public event EventHandler EffectConfigUpdated;
+        public event EventHandler? EffectConfigUpdated;
 
 
         public EffectSettingsWindow()
@@ -68,8 +68,7 @@ namespace AuroraRgb.Controls
 
         private void FireEffectConfigUpdated()
         {
-            if (EffectConfigUpdated != null)
-                EffectConfigUpdated(this, new EventArgs());
+            EffectConfigUpdated?.Invoke(this, EventArgs.Empty);
         }
 
 
@@ -79,28 +78,28 @@ namespace AuroraRgb.Controls
             {
                 if (effect_speed_label is TextBlock)
                 {
-                    effect_speed_label.Text = "x " + (sender as Slider).Value;
+                    effect_speed_label.Text = "x " + e.NewValue;
                 }
 
-                EffectConfig.Speed = (float)(sender as Slider).Value;
+                EffectConfig.Speed = (float)e.NewValue;
                 FireEffectConfigUpdated();
             }
         }
 
         private void primary_color_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
         {
-            if (IsLoaded && (sender as ColorPicker).SelectedColor.HasValue)
+            if (IsLoaded && e.NewValue is { } color)
             {
-                EffectConfig.Primary = ColorUtils.MediaColorToDrawingColor((sender as ColorPicker).SelectedColor.Value);
+                EffectConfig.Primary = ColorUtils.MediaColorToDrawingColor(color);
                 FireEffectConfigUpdated();
             }
         }
 
         private void secondary_color_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
         {
-            if (IsLoaded && (sender as ColorPicker).SelectedColor.HasValue)
+            if (IsLoaded && e.NewValue is { } color)
             {
-                EffectConfig.Secondary = ColorUtils.MediaColorToDrawingColor((sender as ColorPicker).SelectedColor.Value);
+                EffectConfig.Secondary = ColorUtils.MediaColorToDrawingColor(color);
                 FireEffectConfigUpdated();
             }
         }
@@ -124,20 +123,20 @@ namespace AuroraRgb.Controls
 
         private void effect_angle_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
         {
-            if (IsLoaded)
+            if (IsLoaded && sender is IntegerUpDown angleInput)
             {
                 float outval;
-                if (float.TryParse((sender as IntegerUpDown).Text, out outval))
+                if (float.TryParse(angleInput.Text, out outval))
                 {
-                    (sender as IntegerUpDown).Background = new SolidColorBrush(Color.FromArgb(255, 255, 255, 255));
+                    angleInput.Background = new SolidColorBrush(Color.FromArgb(255, 255, 255, 255));
 
                     EffectConfig.Angle = outval;
                     FireEffectConfigUpdated();
                 }
                 else
                 {
-                    (sender as IntegerUpDown).Background = new SolidColorBrush(Color.FromArgb(255, 255, 0, 0));
-                    (sender as IntegerUpDown).ToolTip = "Entered value is not a number";
+                    angleInput.Background = new SolidColorBrush(Color.FromArgb(255, 255, 0, 0));
+                    angleInput.ToolTip = "Entered value is not a number";
                 }
             }
         }

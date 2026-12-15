@@ -39,7 +39,7 @@ namespace AuroraRgb.Settings.Overrides.Logic.Generic {
         }
 
         protected override void CaseUp_Click(object? sender, RoutedEventArgs e) {
-            var branch = (IfElseGeneric<T>.Branch)((Button)sender).DataContext;
+            if (sender is not Button { DataContext: IfElseGeneric<T>.Branch branch }) return;
             var index = context.ParentCondition.Cases.IndexOf(branch);
 
             // Check the clicked case to move up wasn't the first one or the last one (we don't want to move Elses around), move it up by
@@ -51,19 +51,19 @@ namespace AuroraRgb.Settings.Overrides.Logic.Generic {
         }
 
         protected override void CaseDown_Click(object? sender, RoutedEventArgs e) {
-            var branch = (IfElseGeneric<T>.Branch)((Button)sender).DataContext;
+            if (sender is not Button { DataContext: IfElseGeneric<T>.Branch branch }) return;
             var index = context.ParentCondition.Cases.IndexOf(branch);
 
             // Check the clicked case to move up wasn't the last one, and also check that the clicked one wasn't the second last one (we
             // don't want to move Elses), and move it up by removing it and re-adding it to the collection
-            if (index < context.ParentCondition.Cases.Count - 1 && index != context.ParentCondition.Cases.Count - 2) {
+            if (index >= 0 && index < context.ParentCondition.Cases.Count - 1 && index != context.ParentCondition.Cases.Count - 2) {
                 context.ParentCondition.Cases.RemoveAt(index);
                 context.ParentCondition.Cases.Insert(index + 1, branch);
             }
         }
 
         protected override void DeleteCase_Click(object? sender, RoutedEventArgs e) {
-            var branch = (IfElseGeneric<T>.Branch)((Button)sender).DataContext;
+            if (sender is not Button { DataContext: IfElseGeneric<T>.Branch branch }) return;
 
             // Check that when we are deleting, there is atleast two branches left after the deletion, so we have at minimum an If and an Else.
             if (context.ParentCondition.Cases.Count > 2)

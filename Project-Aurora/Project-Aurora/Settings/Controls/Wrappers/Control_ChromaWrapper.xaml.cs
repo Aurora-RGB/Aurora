@@ -34,12 +34,12 @@ public partial class Control_ChromaWrapper
             ChromaAdvancedButton.Visibility = Visibility.Hidden;
     }
 
-    private async void Control_ChromaWrapper_OnLoaded(object sender, RoutedEventArgs e)
+    private async void Control_ChromaWrapper_OnLoaded(object? sender, RoutedEventArgs e)
     {
         await Load();
     }
 
-    private async void Control_ChromaWrapper_OnUnloaded(object sender, RoutedEventArgs e)
+    private async void Control_ChromaWrapper_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         await Unload();
     }
@@ -199,7 +199,7 @@ public partial class Control_ChromaWrapper
         await ChromaInstallationUtils.DisableDeviceControlAsync();
     }
 
-    private void ChromaAdvancedButton_OnClick(object sender, RoutedEventArgs e)
+    private void ChromaAdvancedButton_OnClick(object? sender, RoutedEventArgs e)
     {
         ChromaInstallButton.IsEnabled = false;
         ChromaAdvancedButton.IsEnabled = false;

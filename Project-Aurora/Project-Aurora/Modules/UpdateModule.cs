@@ -27,7 +27,7 @@ public sealed class UpdateModule : AuroraModule
         }
     }
 
-    private async void SystemEvents_SessionSwitch(object sender, SessionSwitchEventArgs e)
+    private async void SystemEvents_SessionSwitch(object? sender, SessionSwitchEventArgs e)
     {
         if (e.Reason != SessionSwitchReason.SessionUnlock)
         {

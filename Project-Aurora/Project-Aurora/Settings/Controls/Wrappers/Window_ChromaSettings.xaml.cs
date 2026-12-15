@@ -69,12 +69,12 @@ public partial class Window_ChromaSettings : IDisposable
         _transparencyComponent.Dispose();
     }
 
-    private void RestoreDeviceControlButton_OnClick(object sender, RoutedEventArgs e)
+    private void RestoreDeviceControlButton_OnClick(object? sender, RoutedEventArgs e)
     {
         ChromaInstallationUtils.RestoreDeviceControl();
     }
 
-    private void ChromaDisableBloatButton_OnClick(object sender, RoutedEventArgs e)
+    private void ChromaDisableBloatButton_OnClick(object? sender, RoutedEventArgs e)
     {
         ChromaInstallationUtils.DisableChromaBloat();
     }

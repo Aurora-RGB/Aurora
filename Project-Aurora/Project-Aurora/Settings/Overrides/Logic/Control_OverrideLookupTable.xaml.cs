@@ -20,8 +20,8 @@ namespace AuroraRgb.Settings.Overrides.Logic {
         }
 
         private void DeleteLookupEntry_Click(object? sender, RoutedEventArgs e) {
-            var dc = (OverrideLookupTable.LookupTableEntry)((Button)sender).DataContext;
-            Table.LookupTable.Remove(dc);
+            if (sender is Button { DataContext: OverrideLookupTable.LookupTableEntry entry })
+                Table.LookupTable.Remove(entry);
         }
     }
 }

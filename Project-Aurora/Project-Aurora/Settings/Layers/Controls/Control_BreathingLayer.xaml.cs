@@ -14,7 +14,7 @@ public partial class Control_BreathingLayer
         DataContext = context;
     }
 
-    private void CurveGraphs_OnClick(object sender, RoutedEventArgs e)
+    private void CurveGraphs_OnClick(object? sender, RoutedEventArgs e)
     {
         Process.Start("explorer", "https://www.desmos.com/calculator/yxhba9jczx");
     }

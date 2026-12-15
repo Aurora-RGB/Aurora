@@ -227,7 +227,7 @@ public sealed class OnlineConfiguration(Task<RunningProcessMonitor> runningProce
         _shutdownProcesses = conflictingProcesses.ShutdownAurora.ToDictionary(p => p.ProcessName.ToLowerInvariant());
     }
 
-    private async void SystemEvents_SessionSwitch(object sender, SessionSwitchEventArgs e)
+    private async void SystemEvents_SessionSwitch(object? sender, SessionSwitchEventArgs e)
     {
         if (e.Reason != SessionSwitchReason.SessionUnlock)
         {

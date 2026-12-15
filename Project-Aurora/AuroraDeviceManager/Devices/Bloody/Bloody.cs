@@ -16,7 +16,7 @@ public class BloodyDevice : DefaultDevice
 
     private BloodyKeyboard? _keyboard;
 
-    private event EventHandler<Dictionary<DeviceKeys, SimpleColor>> DeviceUpdated;
+    private event EventHandler<Dictionary<DeviceKeys, SimpleColor>>? DeviceUpdated;
 
     protected override Task<bool> DoInitialize(CancellationToken cancellationToken)
     {

@@ -596,7 +596,8 @@ public sealed class AmbilightLayerHandler : LayerHandler<AmbilightLayerHandlerPr
 
     public override void Dispose()
     {
-        if (!_screenCapture.HasValue) _screenCapture.Value.ScreenshotTaken -= ScreenshotAction;
+        if (_screenCapture.CurrentValue is { } capture)
+            capture.ScreenshotTaken -= ScreenshotAction;
         _screenCapture.Dispose();
 
         base.Dispose();

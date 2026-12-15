@@ -11,7 +11,7 @@ public partial class Control_UnsecureDrivers
         InitializeComponent();
     }
 
-    private void Control_UnsecureDrivers_OnLoaded(object sender, RoutedEventArgs e)
+    private void Control_UnsecureDrivers_OnLoaded(object? sender, RoutedEventArgs e)
     {
         if (!IsVisible)
         {
@@ -56,12 +56,12 @@ public partial class Control_UnsecureDrivers
         }
     }
 
-    private void InpOutDeleteButton_OnClick(object sender, RoutedEventArgs e)
+    private void InpOutDeleteButton_OnClick(object? sender, RoutedEventArgs e)
     {
         DeleteInpOut();
     }
 
-    private void WinRing0DeleteButton_OnClick(object sender, RoutedEventArgs e)
+    private void WinRing0DeleteButton_OnClick(object? sender, RoutedEventArgs e)
     {
         DeleteWinRing0();
     }

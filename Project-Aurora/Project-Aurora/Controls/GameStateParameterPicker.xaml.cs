@@ -280,7 +280,7 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
     }
 
     private void NumericEntry_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e) {
-        var v = (sender as DoubleUpDown).Value;
+        var v = (sender as DoubleUpDown)?.Value;
 
         // If there is no value, then this will have been set programmatically, so do nothing since we don't want to end up in a change event handler loop
         if (!v.HasValue) return;
@@ -309,12 +309,12 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(prop));
     }
 
-    private void GameStateParameterPicker_OnLoaded(object sender, RoutedEventArgs e)
+    private void GameStateParameterPicker_OnLoaded(object? sender, RoutedEventArgs e)
     {
         UpdateConverterApp();
     }
 
-    private void PinButton_Click(object sender, RoutedEventArgs e)
+    private void PinButton_Click(object? sender, RoutedEventArgs e)
     {
         if (Popup.StaysOpen)
         {

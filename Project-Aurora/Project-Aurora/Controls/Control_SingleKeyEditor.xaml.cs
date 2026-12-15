@@ -55,12 +55,12 @@ public partial class Control_SingleKeyEditor
         set => SetValue(SelectedKeyProperty, value);
     }
 
-    private async void Control_SingleKeyEditor_OnLoaded(object sender, RoutedEventArgs e)
+    private async void Control_SingleKeyEditor_OnLoaded(object? sender, RoutedEventArgs e)
     {
         (await InputsModule.InputEvents).KeyDown += InputEvents_KeyDown;
     }
 
-    private async void Control_SingleKeyEditor_OnUnloaded(object sender, RoutedEventArgs e)
+    private async void Control_SingleKeyEditor_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         (await InputsModule.InputEvents).KeyDown -= InputEvents_KeyDown;
     }

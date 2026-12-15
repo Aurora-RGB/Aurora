@@ -62,11 +62,13 @@ public partial class Control_CSGOBombLayer
             csgoBombLayerHandler.Properties.GradualEffect = checkBox.IsChecked.Value;
     }
 
-    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence> e)
+    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e)
     {
+        if (e.NewValue is not { } sequence) return;
+
         if (IsLoaded && _settingsSet && DataContext is CSGOBombLayerHandler csgoBombLayerHandler)
         {
-            csgoBombLayerHandler.Properties._Sequence = e.NewValue;
+            csgoBombLayerHandler.Properties._Sequence = sequence;
         }
     }
 }

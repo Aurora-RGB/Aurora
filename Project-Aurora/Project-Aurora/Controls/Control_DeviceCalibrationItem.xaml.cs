@@ -91,7 +91,7 @@ public partial class Control_DeviceCalibrationItem
         Global.logger.Error(eventArgs.Exception, "Control_DeviceCalibrationItem._worker");
     }
 
-    private void ResetDevice_OnClick(object sender, RoutedEventArgs e)
+    private void ResetDevice_OnClick(object? sender, RoutedEventArgs e)
     {
         // full reset: clear curves, matrix and 3D-LUT, not just the manual sliders
         _calibration = DeviceCalibration.Identity;

@@ -28,7 +28,7 @@ public partial class Control_GenericGames : INotifyPropertyChanged
         ExcludedPrograms.CollectionChanged += ExcludedProgramsOnCollectionChanged;
     }
 
-    private void Control_Chroma_OnUnloaded(object sender, RoutedEventArgs e)
+    private void Control_Chroma_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         _gamebarGames.GameListChanged -= ProfileOnGamesChanged;
     }

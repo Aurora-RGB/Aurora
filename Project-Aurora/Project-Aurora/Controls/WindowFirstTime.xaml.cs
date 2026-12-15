@@ -25,7 +25,7 @@ public sealed partial class WindowFirstTime : IDisposable
         _transparencyComponent.Dispose();
     }
 
-    private void WindowFirstTime_OnLoaded(object sender, RoutedEventArgs e)
+    private void WindowFirstTime_OnLoaded(object? sender, RoutedEventArgs e)
     {
         CheckFirstTime();
         CheckUnsafeDrivers();
@@ -87,7 +87,7 @@ public sealed partial class WindowFirstTime : IDisposable
         e.Cancel = true;
     }
 
-    private void AutoUpdate_OnClick(object sender, RoutedEventArgs e)
+    private void AutoUpdate_OnClick(object? sender, RoutedEventArgs e)
     {
         var enabled = AutoUpdateCheckBox.IsChecked ?? true;
         Global.Configuration.UpdateBackground = enabled;

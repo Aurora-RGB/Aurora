@@ -61,11 +61,13 @@ public partial class ControlDiscordVoiceActivityLayer
             layerHandler.Properties.DefaultColor = ColorUtils.MediaColorToDrawingColor(picker.SelectedColor.Value);
     }
 
-    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence> e)
+    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e)
     {
+        if (e.NewValue is not { } sequence) return;
+
         if (IsLoaded && _settingsSet && DataContext is DiscordVoiceActivityLayerHandler layerHandler)
         {
-            layerHandler.Properties.Sequence = e.NewValue;
+            layerHandler.Properties.Sequence = sequence;
         }
     }
 }

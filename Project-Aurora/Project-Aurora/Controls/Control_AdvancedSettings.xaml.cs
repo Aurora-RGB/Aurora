@@ -22,7 +22,7 @@ public partial class Control_AdvancedSettings
         InitializeComponent();
     }
 
-    private void Control_AdvancedSettings_OnLoaded(object sender, RoutedEventArgs e)
+    private void Control_AdvancedSettings_OnLoaded(object? sender, RoutedEventArgs e)
     {
         if (!IsVisible)
         {
@@ -55,7 +55,7 @@ public partial class Control_AdvancedSettings
         AvailableInterfaces.AddRange(interfaces);
     }
 
-    private void Control_AdvancedSettings_OnUnloaded(object sender, RoutedEventArgs e)
+    private void Control_AdvancedSettings_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         PerformanceModeModule.AffinityChanged -= AffinityOnChanged;
     }
@@ -65,7 +65,7 @@ public partial class Control_AdvancedSettings
         Dispatcher.InvokeAsync(() => AffinityStatusText.Text = PerformanceModeModule.AffinityStatus);
     }
 
-    private void ApplyCpuSelection_OnClick(object sender, RoutedEventArgs e)
+    private void ApplyCpuSelection_OnClick(object? sender, RoutedEventArgs e)
     {
         var selected = AvailableProcessors.Where(c => c.Available && c.IsChecked).Select(c => c.Key).ToList();
         if (selected.Count == 0)

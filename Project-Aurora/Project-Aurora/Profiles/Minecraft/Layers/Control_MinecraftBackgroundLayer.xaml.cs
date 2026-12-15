@@ -47,9 +47,11 @@ namespace AuroraRgb.Profiles.Minecraft.Layers {
                 Context.Properties.SecondaryColor = ColorUtils.MediaColorToDrawingColor(e.NewValue.Value);
         }
 
-        private void KeySequence_Keys_SequenceUpdated(object sender, RoutedPropertyChangedEventArgs<KeySequence> e) {
+        private void KeySequence_Keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e) {
+            if (e.NewValue is not { } sequence) return;
+
             if (IsLoaded && settingsSet && DataContext is MinecraftBackgroundLayerHandler)
-                Context.Properties._Sequence = e.NewValue;
+                Context.Properties._Sequence = sequence;
         }
     }
 }

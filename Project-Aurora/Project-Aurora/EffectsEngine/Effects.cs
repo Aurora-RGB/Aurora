@@ -106,6 +106,8 @@ public class Effects(Task<DeviceManager> deviceManager)
     {
         add
         {
+            if (value is null) return;
+
             if (_newLayerRender?.GetInvocationList().Length < 2)
             {
                 Background.ChangeToBitmapEffectLayer();
@@ -114,6 +116,8 @@ public class Effects(Task<DeviceManager> deviceManager)
         }
         remove
         {
+            if (value is null) return;
+
             _newLayerRender -= value; // Update stored event listeners
             if (_newLayerRender?.GetInvocationList().Length < 2)
             {

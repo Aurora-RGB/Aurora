@@ -16,7 +16,7 @@ namespace AuroraRgb.Settings;
 
 public class ScriptSettings : INotifyPropertyChanged
 {
-    public event PropertyChangedEventHandler PropertyChanged;
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     [OnChangedMethod(nameof(OnEnabledChanged))] public bool Enabled { get; set; }
     [JsonIgnore] public bool ExceptionHit { get; set; }

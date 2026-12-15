@@ -15,7 +15,7 @@ internal interface IScreenCapture : IDisposable
     /// <returns></returns>
     void Capture(Rectangle desktopRegion, Bitmap bitmap);
 
-    event EventHandler<Bitmap> ScreenshotTaken;
+    event EventHandler<Bitmap>? ScreenshotTaken;
 
     IEnumerable<string> GetDisplays();
 }

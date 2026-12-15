@@ -88,7 +88,7 @@ public sealed class InputEvents : IInputEvents
         _activeProcessMonitor.ActiveProcessChanged += OnActiveProcessChanged;
     }
 
-    private void SystemEvents_SessionSwitch(object sender, SessionSwitchEventArgs e)
+    private void SystemEvents_SessionSwitch(object? sender, SessionSwitchEventArgs e)
     {
         switch (e.Reason)
         {

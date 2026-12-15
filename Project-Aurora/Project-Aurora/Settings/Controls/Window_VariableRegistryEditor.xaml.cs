@@ -26,12 +26,12 @@ public sealed partial class Window_VariableRegistryEditor : IDisposable
         _transparencyComponent.Dispose();
     }
 
-    private void Window_VariableRegistryEditor_OnLoaded(object sender, RoutedEventArgs e)
+    private void Window_VariableRegistryEditor_OnLoaded(object? sender, RoutedEventArgs e)
     {
         VarRegistryEditor.VarRegistrySource = _deviceConfig.VarRegistry;
     }
 
-    private void Window_VariableRegistryEditor_OnUnloaded(object sender, RoutedEventArgs e)
+    private void Window_VariableRegistryEditor_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         ConfigManager.Save(_deviceConfig);
         Dispose();

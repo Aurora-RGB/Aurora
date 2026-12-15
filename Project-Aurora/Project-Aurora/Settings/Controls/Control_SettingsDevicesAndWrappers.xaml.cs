@@ -70,7 +70,7 @@ public partial class Control_SettingsDevicesAndWrappers
         }
     }
 
-    private async void LayoutsRefreshButton_OnClick(object sender, RoutedEventArgs e)
+    private async void LayoutsRefreshButton_OnClick(object? sender, RoutedEventArgs e)
     {
         var keyboardLayoutManager = await _layoutManager;
         await keyboardLayoutManager.LoadBrandDefault();

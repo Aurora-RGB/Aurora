@@ -138,12 +138,11 @@ internal sealed class DxScreenCapture : IScreenCapture
 
     private static void OutputDisposed(object? sender, EventArgs e)
     {
-        if (sender == null)
+        if (sender is not Output5 output)
         {
             return;
         }
-        var output5 = (Output5)sender;
-        Duplicators.Remove(output5);
+        Duplicators.Remove(output);
         _outputs = null;
     }
 

@@ -99,7 +99,7 @@ public partial class Control_CalibrationWizard : IDisposable
         _ => new SimpleColor(0, 0, value)
     };
 
-    private void NextButton_OnClick(object sender, RoutedEventArgs e)
+    private void NextButton_OnClick(object? sender, RoutedEventArgs e)
     {
         if (_stepIndex < 0)
         {
@@ -118,7 +118,7 @@ public partial class Control_CalibrationWizard : IDisposable
         }
     }
 
-    private void BackButton_OnClick(object sender, RoutedEventArgs e)
+    private void BackButton_OnClick(object? sender, RoutedEventArgs e)
     {
         if (_stepIndex <= 0)
         {
@@ -255,7 +255,7 @@ public partial class Control_CalibrationWizard : IDisposable
         _phase3Seeded = true;
     }
 
-    private void OutputSlider_OnValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    private void OutputSlider_OnValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_applyingStep || _stepIndex < 0)
         {
@@ -274,7 +274,7 @@ public partial class Control_CalibrationWizard : IDisposable
         _worker.Trigger();
     }
 
-    private void RgbSlider_OnValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    private void RgbSlider_OnValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_applyingStep || _stepIndex < 0)
         {
@@ -300,7 +300,7 @@ public partial class Control_CalibrationWizard : IDisposable
         _worker.Trigger();
     }
 
-    private void AddColor_OnClick(object sender, RoutedEventArgs e)
+    private void AddColor_OnClick(object? sender, RoutedEventArgs e)
     {
         if (!TryParseColor(CustomColorBox.Text, out var color))
         {
@@ -366,7 +366,7 @@ public partial class Control_CalibrationWizard : IDisposable
         return new CalibrationCurve(inputs, outputs);
     }
 
-    private void CancelButton_OnClick(object sender, RoutedEventArgs e)
+    private void CancelButton_OnClick(object? sender, RoutedEventArgs e)
     {
         Close();
     }

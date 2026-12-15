@@ -51,11 +51,13 @@ public partial class Control_CSGOTypingIndicatorLayer
              layerHandler.Properties.TypingKeysColor = ColorUtils.MediaColorToDrawingColor(picker.SelectedColor.Value);
     }
 
-    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence> e)
+    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e)
     {
+        if (e.NewValue is not { } sequence) return;
+
         if (IsLoaded && settingsset && DataContext is CSGOTypingIndicatorLayerHandler layerHandler)
         {
-             layerHandler.Properties.Sequence = e.NewValue;
+             layerHandler.Properties.Sequence = sequence;
         }
     }
 }

@@ -57,7 +57,7 @@ public partial class Control_LedCaptureButton
         Global.key_recorder.Reset();
     }
 
-    private void Control_LedCaptureButton_OnUnloaded(object sender, RoutedEventArgs e)
+    private void Control_LedCaptureButton_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         Global.key_recorder.FinishedRecording -= KeyRemapped;
         Global.key_recorder.StopRecording();

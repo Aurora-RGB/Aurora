@@ -292,7 +292,7 @@ public partial class Control_VariableRegistryItem
         VarRegistry.SetVariable(VariableName, new SimpleColor(clr.R, clr.G, clr.B, clr.A));
     }
 
-    private void RealColorPickerControlValueChanged(object o, RoutedPropertyChangedEventArgs<MediaColor?> args)
+    private void RealColorPickerControlValueChanged(object? o, RoutedPropertyChangedEventArgs<MediaColor?> args)
     {
         var ctrlClr = args.NewValue;
         if (!ctrlClr.HasValue)
@@ -309,9 +309,10 @@ public partial class Control_VariableRegistryItem
         VarRegistry.SetVariable(VariableName, e.NewValue);
     }
 
-    private void Txtbx_control_TextChanged(object sender, TextChangedEventArgs e)
+    private void Txtbx_control_TextChanged(object? sender, TextChangedEventArgs e)
     {
-        VarRegistry.SetVariable(VariableName, ((TextBox)sender).Text);
+        if (sender is TextBox textBox)
+            VarRegistry.SetVariable(VariableName, textBox.Text);
     }
 
     private void HexBoxOnPreviewTextInput(object? sender, TextCompositionEventArgs e)
@@ -319,18 +320,20 @@ public partial class Control_VariableRegistryItem
         e.Handled = !int.TryParse(e.Text, NumberStyles.HexNumber, CultureInfo.CurrentCulture, out _);
     }
 
-    private void HexBox_TextChanged(object sender, TextChangedEventArgs e)
+    private void HexBox_TextChanged(object? sender, TextChangedEventArgs e)
     {
-        var text = ((TextBox)sender).Text;
+        if (sender is not TextBox textBox) return;
+        var text = textBox.Text;
         //Hacky fix to stop error when nothing is entered
         if (string.IsNullOrWhiteSpace(text))
             text = "0";
         VarRegistry.SetVariable(VariableName, int.Parse(text, NumberStyles.HexNumber, CultureInfo.CurrentCulture));
     }
 
-    private void ChkbxControl_VarChanged(object sender, RoutedEventArgs e)
+    private void ChkbxControl_VarChanged(object? sender, RoutedEventArgs e)
     {
-        VarRegistry.SetVariable(VariableName, ((CheckBox)sender).IsChecked.GetValueOrDefault());
+        if (sender is CheckBox checkBox)
+            VarRegistry.SetVariable(VariableName, checkBox.IsChecked.GetValueOrDefault());
     }
 
     private void btn_reset_Click(object? sender, RoutedEventArgs e)

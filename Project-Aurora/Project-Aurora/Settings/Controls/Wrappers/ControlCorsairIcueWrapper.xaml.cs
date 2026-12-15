@@ -19,7 +19,7 @@ public partial class ControlCorsairIcueWrapper
         InitializeComponent();
     }
 
-    private async void ControlCorsairIcueWrapper_OnLoaded(object sender, RoutedEventArgs e)
+    private async void ControlCorsairIcueWrapper_OnLoaded(object? sender, RoutedEventArgs e)
     {
         IcueModule.AuroraIcueServer.StatusChanged += AuroraIcueServerOnStatusChanged;
         IcueModule.AuroraIcueServer.Sdk.GameChanged += SdkOnGameChanged;
@@ -29,7 +29,7 @@ public partial class ControlCorsairIcueWrapper
         UpdateGsGame();
     }
 
-    private void ControlCorsairIcueWrapper_OnUnloaded(object sender, RoutedEventArgs e)
+    private void ControlCorsairIcueWrapper_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         IcueModule.AuroraIcueServer.StatusChanged -= AuroraIcueServerOnStatusChanged;
         IcueModule.AuroraIcueServer.Sdk.GameChanged -= SdkOnGameChanged;
@@ -144,7 +144,7 @@ public partial class ControlCorsairIcueWrapper
         }
     }
 
-    private void VariablesButton_OnClick(object sender, RoutedEventArgs e)
+    private void VariablesButton_OnClick(object? sender, RoutedEventArgs e)
     {
         var window = new Window_IcueVariables();
         window.Show();

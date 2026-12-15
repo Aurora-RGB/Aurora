@@ -17,7 +17,7 @@ public partial class ControlPawnIo
         InitializeComponent();
     }
 
-    private void ControlPawnIo_OnLoaded(object sender, RoutedEventArgs e)
+    private void ControlPawnIo_OnLoaded(object? sender, RoutedEventArgs e)
     {
         if (!IsVisible)
         {
@@ -29,7 +29,7 @@ public partial class ControlPawnIo
         UpdateInpOutStatus();
     }
 
-    private void ControlPawnIo_OnUnloaded(object sender, RoutedEventArgs e)
+    private void ControlPawnIo_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         _registryWatcher.RegistryChanged -= RegistryWatcherOnRegistryChanged;
         _registryWatcher.StopWatching();
@@ -40,7 +40,7 @@ public partial class ControlPawnIo
         UpdateInpOutStatus();
     }
 
-    private void PawnIoLink_RequestNavigate(object sender, RequestNavigateEventArgs e)
+    private void PawnIoLink_RequestNavigate(object? sender, RequestNavigateEventArgs e)
     {
         Process.Start("explorer", e.Uri.AbsoluteUri);
         e.Handled = true;

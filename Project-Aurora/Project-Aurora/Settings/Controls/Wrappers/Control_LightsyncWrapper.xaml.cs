@@ -22,7 +22,7 @@ public partial class Control_LightsyncWrapper
         InitializeComponent();
     }
 
-    private async void Control_SettingsDevicesAndWrappers_OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    private async void Control_SettingsDevicesAndWrappers_OnIsVisibleChanged(object? sender, DependencyPropertyChangedEventArgs e)
     {
         if (!IsVisible)
         {

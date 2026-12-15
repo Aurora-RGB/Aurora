@@ -94,7 +94,7 @@ namespace AuroraRgb.Controls
             source.sequence_freestyle_checkbox.IsChecked = @new.Type == KeySequenceType.FreeForm;
 
             // Fire an event? Dunno if this is really neccessary but since it was already there I feel like I should keep it
-            source.SequenceUpdated?.Invoke(source, new RoutedPropertyChangedEventArgs<Settings.KeySequence>((Settings.KeySequence)e.OldValue, source.Sequence));
+            source.SequenceUpdated?.Invoke(source, new RoutedPropertyChangedEventArgs<Settings.KeySequence?>((Settings.KeySequence?)e.OldValue, source.Sequence));
         }
         #endregion
 
@@ -131,7 +131,7 @@ namespace AuroraRgb.Controls
 
 
         /// <summary>Fired whenever the KeySequence object is changed or re-created. Does NOT trigger when keys are changed.</summary>
-        public event RoutedPropertyChangedEventHandler<Settings.KeySequence>? SequenceUpdated;
+        public event RoutedPropertyChangedEventHandler<Settings.KeySequence?>? SequenceUpdated;
         /// <summary>Fired whenever keys are changed.</summary>
         public event EventHandler? SequenceKeysChange;
         public event SelectionChangedEventHandler? SelectionChanged;
@@ -212,7 +212,8 @@ namespace AuroraRgb.Controls
 
         private void sequence_record_keys_Click(object? sender, RoutedEventArgs e)
         {
-            RecordKeySequence(RecordingTag, (sender as Button), this.keys_keysequence);
+            if (sender is not Button button) return;
+            RecordKeySequence(RecordingTag, button, this.keys_keysequence);
             _allowListRefresh = false;
             AddDeviceKeys();
             _allowListRefresh = true;
@@ -271,9 +272,9 @@ namespace AuroraRgb.Controls
         private void sequence_freestyle_checkbox_Checked(object? sender, RoutedEventArgs e)
         {
             Settings.KeySequence seq = Sequence;
-            if (seq != null && sender is CheckBox && (sender as CheckBox).IsChecked.HasValue)
+            if (seq != null && sender is CheckBox { IsChecked: { } isChecked })
             {
-                seq.Type = (sender as CheckBox).IsChecked.Value ? KeySequenceType.FreeForm : KeySequenceType.Sequence;
+                seq.Type = isChecked ? KeySequenceType.FreeForm : KeySequenceType.Sequence;
                 Sequence = seq;
 
                 sequence_updateToLayerEditor();
@@ -303,7 +304,7 @@ namespace AuroraRgb.Controls
             {
                 Sequence.Freeform = eventArgs.FreeForm;
 
-                SequenceUpdated?.Invoke(this, new RoutedPropertyChangedEventArgs<Settings.KeySequence>(Sequence, Sequence));
+                SequenceUpdated?.Invoke(this, new RoutedPropertyChangedEventArgs<Settings.KeySequence?>(Sequence, Sequence));
             }
         }
 

@@ -248,12 +248,12 @@ public partial class Control_ProfilesStack
     private void cmbtnOpenBitmapWindow_Clicked(object? sender, RoutedEventArgs e) => Window_BitmapView.Open();
     private void cmbtnOpenHttpDebugWindow_Clicked(object? sender, RoutedEventArgs e) => Window_GSIHttpDebug.Open(_httpListener);
 
-    private async void Control_ProfilesStack_OnLoaded(object sender, RoutedEventArgs e)
+    private async void Control_ProfilesStack_OnLoaded(object? sender, RoutedEventArgs e)
     {
         (await _lightingStateManager).ApplicationManager.EventAdded += LightingStateManagerOnEventAdded;
     }
 
-    private async void Control_ProfilesStack_OnUnloaded(object sender, RoutedEventArgs e)
+    private async void Control_ProfilesStack_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         (await _lightingStateManager).ApplicationManager.EventAdded -= LightingStateManagerOnEventAdded;
     }
@@ -276,7 +276,7 @@ public partial class Control_ProfilesStack
         await Dispatcher.BeginInvoke(() => GenerateProfileStack());
     }
 
-    private async void CmenuProfiles_OnClosed(object sender, RoutedEventArgs e)
+    private async void CmenuProfiles_OnClosed(object? sender, RoutedEventArgs e)
     {
         await Dispatcher.BeginInvoke(() => GenerateProfileStack());
     }

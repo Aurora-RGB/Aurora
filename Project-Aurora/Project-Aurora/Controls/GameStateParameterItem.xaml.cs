@@ -16,7 +16,7 @@ public partial class GameStateParameterItem
 
     public PropertyEntryToValueConverter Converter { get; set; } = new();
 
-    private void GameStateParameterItem_OnLoaded(object sender, RoutedEventArgs e)
+    private void GameStateParameterItem_OnLoaded(object? sender, RoutedEventArgs e)
     {
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(50), DispatcherPriority.Background, TimerTick, Dispatcher);
         _timer.Start();
@@ -27,7 +27,7 @@ public partial class GameStateParameterItem
         ValueText.Text = Converter.Convert(DataContext, typeof(string), null, CultureInfo.InvariantCulture).ToString();
     }
 
-    private void GameStateParameterItem_OnUnloaded(object sender, RoutedEventArgs e)
+    private void GameStateParameterItem_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         _timer?.Stop();
     }

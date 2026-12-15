@@ -96,7 +96,7 @@ public sealed partial class Control_ProfileImage : IDisposable, IAsyncDisposable
         }
     }
 
-    private void Control_ProfileImage_OnMouseEnter(object sender, MouseEventArgs e)
+    private void Control_ProfileImage_OnMouseEnter(object? sender, MouseEventArgs e)
     {
         if (_isGenericApplication)
         {
@@ -104,12 +104,12 @@ public sealed partial class Control_ProfileImage : IDisposable, IAsyncDisposable
         }
     }
 
-    private void Control_ProfileImage_OnMouseLeave(object sender, MouseEventArgs e)
+    private void Control_ProfileImage_OnMouseLeave(object? sender, MouseEventArgs e)
     {
         RemoveButton.Visibility = Visibility.Hidden;
     }
 
-    private void RemoveButton_OnMouseDown(object sender, MouseButtonEventArgs e)
+    private void RemoveButton_OnMouseDown(object? sender, MouseButtonEventArgs e)
     {
         ProfileRemoved?.Invoke(this, new ProfileEventArgs(Application));
     }
@@ -137,14 +137,14 @@ public sealed partial class Control_ProfileImage : IDisposable, IAsyncDisposable
         return Brushes.Transparent;
     }
 
-    private void Control_ProfileImage_OnLoaded(object sender, RoutedEventArgs e)
+    private void Control_ProfileImage_OnLoaded(object? sender, RoutedEventArgs e)
     {
         _profilesStack.FocusedAppChanged += OnFocusedAppChanged;
         _lightingStateManager.ApplicationManager.OverlayProfilesChanged += ApplicationManagerOnOverlayProfilesChanged;
         UpdateIndicatorBackground();
     }
 
-    private void Control_ProfileImage_OnUnloaded(object sender, RoutedEventArgs e)
+    private void Control_ProfileImage_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         _profilesStack.FocusedAppChanged -= OnFocusedAppChanged;
         _lightingStateManager.ApplicationManager.OverlayProfilesChanged -= ApplicationManagerOnOverlayProfilesChanged;

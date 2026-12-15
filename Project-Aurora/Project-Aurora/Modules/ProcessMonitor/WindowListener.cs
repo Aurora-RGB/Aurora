@@ -83,13 +83,12 @@ public sealed class WindowListener : IDisposable
     {
         lock (_disposeLock)
         {
-            if (_stopped)
+            if (_stopped || sender is not AutomationElement element)
             {
                 return;
             }
             try
             {
-                var element = (AutomationElement)sender;
                 using var process = Process.GetProcessById(element.Current.ProcessId);
                 if (process.ProcessName == Aurora)
                 {

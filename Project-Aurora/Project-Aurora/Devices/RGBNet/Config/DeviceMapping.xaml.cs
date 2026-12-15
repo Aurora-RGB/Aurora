@@ -265,7 +265,7 @@ public partial class DeviceMapping
 
     #endregion
 
-    private async void DeviceEnabledChckBox_OnClicked(object sender, RoutedEventArgs e)
+    private async void DeviceEnabledChckBox_OnClicked(object? sender, RoutedEventArgs e)
     {
         if (_remappableDevice == null)
         {

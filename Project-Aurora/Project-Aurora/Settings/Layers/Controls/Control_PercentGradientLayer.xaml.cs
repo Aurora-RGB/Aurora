@@ -51,10 +51,12 @@ public partial class Control_PercentGradientLayer : IProfileContainingControl
         VariablePath.Application = MaxVariablePath.Application = profile;
     }
 
-    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence> e)
+    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e)
     {
+        if (e.NewValue is not { } sequence) return;
+
         if (IsLoaded && _settingsSet && DataContext is PercentGradientLayerHandler)
-            ((PercentGradientLayerHandler)DataContext).Properties._Sequence = e.NewValue;
+            ((PercentGradientLayerHandler)DataContext).Properties._Sequence = sequence;
     }
 
     private void UserControl_Loaded(object? sender, RoutedEventArgs e)

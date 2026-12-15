@@ -49,13 +49,17 @@ public partial class Control_ETS2BlinkerLayer
             Context.Properties.BlinkerOffColor = ColorUtils.MediaColorToDrawingColor(picker.SelectedColor.Value);
     }
 
-    private void LeftBlinker_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence> e) {
+    private void LeftBlinker_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e) {
+        if (e.NewValue is not { } sequence) return;
+
         if (IsLoaded && _settingsSet && DataContext is ETS2BlinkerLayerHandler)
-            Context.Properties.LeftBlinkerSequence = e.NewValue;
+            Context.Properties.LeftBlinkerSequence = sequence;
     }
 
-    private void RightBlinker_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence> e) {
+    private void RightBlinker_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e) {
+        if (e.NewValue is not { } sequence) return;
+
         if (IsLoaded && _settingsSet && DataContext is ETS2BlinkerLayerHandler)
-            Context.Properties.RightBlinkerSequence = e.NewValue;
+            Context.Properties.RightBlinkerSequence = sequence;
     }
 }

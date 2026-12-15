@@ -58,6 +58,8 @@ public sealed class Temporary<T>(Func<T> produce, bool callDispose = true) : IDi
 
     public bool HasValue => _value != null;
 
+    public T? CurrentValue => _value;
+
     public void Dispose()
     {
         lock (Instances)

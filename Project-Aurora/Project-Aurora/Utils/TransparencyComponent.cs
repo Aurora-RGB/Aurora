@@ -46,7 +46,7 @@ public sealed class TransparencyComponent : IDisposable
         _window.MouseDown += Window_MouseDown;
     }
     
-    private void Window_MouseDown(object sender, MouseButtonEventArgs e)
+    private void Window_MouseDown(object? sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton != MouseButton.Left) return;
         try
@@ -60,12 +60,12 @@ public sealed class TransparencyComponent : IDisposable
         }
     }
 
-    private void WindowOnLoaded(object sender, RoutedEventArgs e)
+    private void WindowOnLoaded(object? sender, RoutedEventArgs e)
     {
         AcrylicWindow.SetAcrylicAccentState(_window, AcrylicAccentState.Disabled);
 
         // Get PresentationSource
-        var presentationSource = PresentationSource.FromVisual((Visual)sender);
+        var presentationSource = PresentationSource.FromVisual(_window);
 
         // Subscribe to PresentationSource's ContentRendered event
         if (presentationSource != null) presentationSource.ContentRendered += Window_ContentRendered;

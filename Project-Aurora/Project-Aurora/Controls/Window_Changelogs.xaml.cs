@@ -38,7 +38,7 @@ public sealed partial class Window_Changelogs : IDisposable
         DeleteChangelogs();
     }
 
-    private void UIElement_OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    private void UIElement_OnPreviewMouseWheel(object? sender, MouseWheelEventArgs e)
     {
         ScrollViewer.ScrollToVerticalOffset(ScrollViewer.VerticalOffset - e.Delta);
         e.Handled = true;

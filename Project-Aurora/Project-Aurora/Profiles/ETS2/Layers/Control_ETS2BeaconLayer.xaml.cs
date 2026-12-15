@@ -60,8 +60,10 @@ public partial class Control_ETS2BeaconLayer
             context.Properties.PrimaryColor = ColorUtils.MediaColorToDrawingColor(colorPicker.SelectedColor.Value);
     }
 
-    private void keyPicker_SequenceUpdated(object sender, RoutedPropertyChangedEventArgs<KeySequence> e) {
+    private void keyPicker_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e) {
+        if (e.NewValue is not { } sequence) return;
+
         if (IsReady)
-            context.Properties.Sequence = e.NewValue;
+            context.Properties.Sequence = sequence;
     }
 }

@@ -27,15 +27,19 @@ namespace AuroraRgb.Settings.Overrides.Logic {
         // We cannot do a TwoWay binding on the items of an ObservableCollection if that item may be replaced (it would be fine if only the instance's
         // values were being changed), so we have to capture change events and replace them in the list.
         private void ConditionPresenter_ConditionChanged(object? sender, ExpressionChangeEventArgs e) {
-            Context.SubConditions[Context.SubConditions.IndexOf((Evaluatable<bool>)e.OldExpression)] = (Evaluatable<bool>)e.NewExpression;
+            if (e.OldExpression is not Evaluatable<bool> oldCondition || e.NewExpression is not Evaluatable<bool> newCondition) return;
+
+            var index = Context.SubConditions.IndexOf(oldCondition);
+            if (index >= 0)
+                Context.SubConditions[index] = newCondition;
         }
 
         private void DeleteButton_Click(object? sender, RoutedEventArgs e) {
             // The DataContext of the clicked button (which is the sender) is the ICondition since
             // it is created for each item inside the ItemsControl items source.
             // We can then simply call remove on the conditions list to remove it.
-            var cond = (Evaluatable<bool>)((FrameworkElement)sender).DataContext;
-            Context.SubConditions.Remove(cond);
+            if (sender is FrameworkElement { DataContext: Evaluatable<bool> condition })
+                Context.SubConditions.Remove(condition);
         }
     }
 }

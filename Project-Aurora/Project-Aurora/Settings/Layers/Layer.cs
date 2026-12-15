@@ -258,5 +258,5 @@ public partial class Layer : INotifyPropertyChanged, ICloneable, IDisposable
 /// To use, the layer handler should call <code>LayerRender?.Invoke(this, layer.GetBitmap());</code> at the end of their <see cref="Layer.Render(IGameState)"/> method.
 /// </summary>
 public interface INotifyRender {
-    event EventHandler<GdiBitmap> LayerRender;
+    event EventHandler<GdiBitmap>? LayerRender;
 }

@@ -25,12 +25,12 @@ public partial class Control_EvaluatablePresenter
 
     /// <summary>Event that fires when a new evaluatable replaces the current one. Note that this only fires when the user replaces
     /// the evaluatable by dropping a new one onto the presenter, not when it is changed by code.</summary>
-    public event EventHandler<ExpressionChangeEventArgs> ExpressionChanged;
+    public event EventHandler<ExpressionChangeEventArgs>? ExpressionChanged;
 
 
     #region Expression Property
-    public IEvaluatable Expression {
-        get => (IEvaluatable)GetValue(ExpressionProperty);
+    public IEvaluatable? Expression {
+        get => (IEvaluatable?)GetValue(ExpressionProperty);
         set => SetValue(ExpressionProperty, value);
     }
 
@@ -235,7 +235,8 @@ public partial class Control_EvaluatablePresenter
 
     /// <summary>Event that is applied to the drag area that allows the user to pick up this evaluatable.</summary>
     private void DragArea_StartDrag(object? sender, MouseEventArgs e, Point initialPoint) {
-        var @do = new DataObject(Expression);
+        if (Expression is not { } expression) return;
+        var @do = new DataObject(expression);
         @do.SetData("SourcePresenter", this);
         DragDrop.DoDragDrop(this, @do, DragDropEffects.Move | DragDropEffects.Copy);
     }
@@ -246,7 +247,7 @@ public partial class Control_EvaluatablePresenter
         => EvaluatableHelpers.TryGetData(@do, out evaluatable, out source, EvalType);
     #endregion
 
-    private void Control_EvaluatablePresenter_OnUnloaded(object sender, RoutedEventArgs e)
+    private void Control_EvaluatablePresenter_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         // unsubscribe from the expression's property changed event to prevent memory leaks
         if (Expression is INotifyPropertyChanged npc)
@@ -271,8 +272,8 @@ public class EvaluatableBackgroundSelector : IValueConverter {
 /// Event arguments passed to subscribers when the IEvaluatable expression changes on a <see cref="Control_EvaluatablePresenter"/>.
 /// </summary>
 public class ExpressionChangeEventArgs : EventArgs {
-    public IEvaluatable OldExpression { get; set; }
-    public IEvaluatable NewExpression { get; set; }
+    public IEvaluatable? OldExpression { get; set; }
+    public IEvaluatable? NewExpression { get; set; }
 }
 
 

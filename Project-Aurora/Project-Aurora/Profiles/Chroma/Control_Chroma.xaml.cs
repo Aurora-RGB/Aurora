@@ -27,7 +27,7 @@ public partial class Control_Chroma : INotifyPropertyChanged
         ExcludedPrograms.CollectionChanged += ExcludedProgramsOnCollectionChanged;
     }
 
-    private void Control_Chroma_OnUnloaded(object sender, RoutedEventArgs e)
+    private void Control_Chroma_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         ChromaRegistrySettings().ChromaAppsChanged -= ProfileOnChromaAppsChanged;
     }

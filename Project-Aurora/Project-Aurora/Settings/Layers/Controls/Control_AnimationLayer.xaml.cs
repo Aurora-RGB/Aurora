@@ -135,32 +135,34 @@ namespace AuroraRgb.Settings.Layers.Controls
         }
 
         private void chkboxForceKeySequence_Checked(object? sender, RoutedEventArgs e) {
-            if (CanSet && sender is CheckBox)
-                Context.Properties._forceKeySequence = ((sender as CheckBox).IsChecked.HasValue ? (sender as CheckBox).IsChecked.Value : false);
+            if (CanSet && sender is CheckBox checkBox)
+                Context.Properties._forceKeySequence = checkBox.IsChecked ?? false;
         }
 
         private void chkboxScaleToKeySequence_Checked(object? sender, RoutedEventArgs e) {
-            if (CanSet && sender is CheckBox)
-                Context.Properties._scaleToKeySequenceBounds = ((sender as CheckBox).IsChecked.HasValue ? (sender as CheckBox).IsChecked.Value : false);
+            if (CanSet && sender is CheckBox checkBox)
+                Context.Properties._scaleToKeySequenceBounds = checkBox.IsChecked ?? false;
         }
 
-        private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence> e) {
+        private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e) {
+            if (e.NewValue is not { } sequence) return;
+
             if (CanSet && sender is KeySequence)
-                Context.Properties._Sequence = e.NewValue;
+                Context.Properties._Sequence = sequence;
         }
 
         private void updownAnimationDuration_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e) {
-            if (CanSet && sender is Xceed.Wpf.Toolkit.DoubleUpDown)
-                Context.Properties._AnimationDuration = (float)((sender as Xceed.Wpf.Toolkit.DoubleUpDown).Value.HasValue ? (sender as Xceed.Wpf.Toolkit.DoubleUpDown).Value.Value : 0.0f);
+            if (CanSet && sender is Xceed.Wpf.Toolkit.DoubleUpDown input)
+                Context.Properties._AnimationDuration = (float)(input.Value ?? 0.0);
         }
 
         private void updownAnimationRepeat_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e) {
-            if (CanSet && sender is Xceed.Wpf.Toolkit.IntegerUpDown)
-                Context.Properties._AnimationRepeat = ((sender as Xceed.Wpf.Toolkit.IntegerUpDown).Value.HasValue ? (sender as Xceed.Wpf.Toolkit.IntegerUpDown).Value.Value : 0);
+            if (CanSet && sender is Xceed.Wpf.Toolkit.IntegerUpDown input)
+                Context.Properties._AnimationRepeat = input.Value ?? 0;
         }
 
         private void triggerMode_SelectionChanged(object? sender, SelectionChangedEventArgs e) {
-            var selectedItem = (AnimationTriggerMode)(sender as ComboBox).SelectedValue;
+            if (sender is not ComboBox { SelectedValue: AnimationTriggerMode selectedItem }) return;
             if (CanSet)
                 Context.Properties._TriggerMode = selectedItem;
 
@@ -202,12 +204,13 @@ namespace AuroraRgb.Settings.Layers.Controls
         }
 
         private void triggerPath_TextChanged(object? sender, TextChangedEventArgs e) {
-            if (CanSet)
-                Context.Properties.TriggerPath = new VariablePath(((ComboBox)sender).Text);
+            if (CanSet && sender is ComboBox comboBox)
+                Context.Properties.TriggerPath = new VariablePath(comboBox.Text);
         }
 
         private void triggerAnyKey_Checked(object? sender, RoutedEventArgs e) {
-            bool val = (sender as CheckBox).IsChecked ?? false;
+            if (sender is not CheckBox checkBox) return;
+            bool val = checkBox.IsChecked ?? false;
             if (CanSet)
                 Context.Properties._TriggerAnyKey = val;
 
@@ -215,19 +218,21 @@ namespace AuroraRgb.Settings.Layers.Controls
             triggerKeys.IsEnabled = !val;
         }
 
-        private void triggerKeys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence> e) {
+        private void triggerKeys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e) {
+            if (e.NewValue is not { } sequence) return;
+
             if (CanSet)
-                Context.Properties._TriggerKeySequence = e.NewValue;
+                Context.Properties._TriggerKeySequence = sequence;
         }
 
         private void translateToKey_Checked(object? sender, RoutedEventArgs e) {
-            if (CanSet)
-                Context.Properties._KeyTriggerTranslate = (sender as CheckBox).IsChecked;
+            if (CanSet && sender is CheckBox checkBox)
+                Context.Properties._KeyTriggerTranslate = checkBox.IsChecked;
         }
 
         private void stackModeCb_SelectionChanged(object? sender, SelectionChangedEventArgs e) {
-            if (CanSet)
-                Context.Properties._StackMode = (AnimationStackMode)(sender as ComboBox).SelectedValue;
+            if (CanSet && sender is ComboBox { SelectedValue: AnimationStackMode stackMode })
+                Context.Properties._StackMode = stackMode;
         }
 
         private void btnInfo_Click(object? sender, RoutedEventArgs e) {
@@ -236,13 +241,13 @@ namespace AuroraRgb.Settings.Layers.Controls
         }
 
         private void whileKeyHeldTerminate_Checked(object? sender, RoutedEventArgs e) {
-            if (CanSet)
-                Context.Properties._WhileKeyHeldTerminateRunning = (sender as CheckBox).IsChecked;
+            if (CanSet && sender is CheckBox checkBox)
+                Context.Properties._WhileKeyHeldTerminateRunning = checkBox.IsChecked;
         }
 
         private void triggerEvaluatable_ExpressionChanged(object? sender, ExpressionChangeEventArgs e) {
-            if (CanSet)
-                Context.Properties._EvaluatableTrigger = e.NewExpression;
+            if (CanSet && e.NewExpression is { } expression)
+                Context.Properties._EvaluatableTrigger = expression;
         }
     }
 }

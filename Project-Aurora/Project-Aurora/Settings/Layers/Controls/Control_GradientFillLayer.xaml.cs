@@ -97,10 +97,12 @@ public partial class Control_GradientFillLayer
             ((GradientFillLayerHandler)DataContext).Properties._FillEntireKeyboard = checkBox.IsChecked.HasValue && checkBox.IsChecked.Value;
     }
 
-    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence> e)
+    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e)
     {
+        if (e.NewValue is not { } sequence) return;
+
         if (IsLoaded && settingsset && DataContext is GradientFillLayerHandler)
-            ((GradientFillLayerHandler)DataContext).Properties._Sequence = e.NewValue;
+            ((GradientFillLayerHandler)DataContext).Properties._Sequence = sequence;
     }
 
     private void UserControl_Loaded(object? sender, RoutedEventArgs e)

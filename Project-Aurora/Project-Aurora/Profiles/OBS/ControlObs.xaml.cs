@@ -13,18 +13,18 @@ public partial class ControlObs
         InitializeComponent();
     }
 
-    private void WsUrl_OnTextChanged(object sender, TextChangedEventArgs e)
+    private void WsUrl_OnTextChanged(object? sender, TextChangedEventArgs e)
     {
         Global.Configuration.ObsWebsocketUrl = WsUrl.Text;
     }
 
-    private void SavePassword_OnClick(object sender, RoutedEventArgs e)
+    private void SavePassword_OnClick(object? sender, RoutedEventArgs e)
     {
         Global.SensitiveData.ObsWebSocketPassword = ObsPasswordTextBox.Password;
         ObsPasswordTextBox.Password = string.Empty;
     }
 
-    private async void Reconnect_Clicked(object sender, RoutedEventArgs e)
+    private async void Reconnect_Clicked(object? sender, RoutedEventArgs e)
     {
         if (_profile.LightEvent is not GameEventObs obsEvent)
         {

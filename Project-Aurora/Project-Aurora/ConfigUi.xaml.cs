@@ -384,7 +384,7 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
         await _profilesStack.GenerateProfileStack();
     }
 
-    private void Window_Unloaded(object sender, RoutedEventArgs e)
+    private void Window_Unloaded(object? sender, RoutedEventArgs e)
     {
         KeyboardGrid.Children.Clear();
         Task.Run(Window_UnloadedAsync).Wait();
@@ -601,7 +601,7 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
         _virtualKeyboardTimer.Dispose(50);
     }
 
-    private void RenderPauseNotice_OnPreviewMouseDown(object sender, MouseButtonEventArgs e)
+    private void RenderPauseNotice_OnPreviewMouseDown(object? sender, MouseButtonEventArgs e)
     {
         _lastActivated = DateTime.UtcNow;
     }
@@ -615,7 +615,7 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
         });
     }
 
-    private void KeyboardViewBorder_OnMouseDown(object sender, MouseButtonEventArgs e)
+    private void KeyboardViewBorder_OnMouseDown(object? sender, MouseButtonEventArgs e)
     {
         e.Handled = true;
     }

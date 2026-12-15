@@ -24,10 +24,8 @@ public partial class Control_PluginManager
 
     private async void chkEnabled_Checked(object? sender, RoutedEventArgs e)
     {
-        if (sender == null)
+        if (sender is not CheckBox { IsChecked: { } enabled, DataContext: KeyValuePair<string, IPlugin> plugin })
             return;
-        var chk = (CheckBox)sender;
-        var plugin = (KeyValuePair<string, IPlugin>)chk.DataContext;
-        (await _host).SetPluginEnabled(plugin.Key, (bool)chk.IsChecked);
+        (await _host).SetPluginEnabled(plugin.Key, enabled);
     }
 }

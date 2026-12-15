@@ -49,7 +49,7 @@ public partial class Control_IcueGameVariables
         }
     }
 
-    private void Control_IcueGameVariables_OnUnloaded(object sender, RoutedEventArgs e)
+    private void Control_IcueGameVariables_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         if (_gameStorage is not null)
             _gameStorage.StateChanged -= GameStorageOnStateChanged;

@@ -42,7 +42,7 @@ public partial class Control_ProfileManager
         InitializeComponent();
     }
 
-    private void Control_ProfileManager_OnLoaded(object sender, RoutedEventArgs e)
+    private void Control_ProfileManager_OnLoaded(object? sender, RoutedEventArgs e)
     {
         lstProfiles.SelectionChanged += lstProfiles_SelectionChanged;
 
@@ -53,7 +53,7 @@ public partial class Control_ProfileManager
         }
     }
 
-    private void Control_ProfileManager_OnUnloaded(object sender, RoutedEventArgs e)
+    private void Control_ProfileManager_OnUnloaded(object? sender, RoutedEventArgs e)
     {
         lstProfiles.SelectionChanged -= lstProfiles_SelectionChanged;
 

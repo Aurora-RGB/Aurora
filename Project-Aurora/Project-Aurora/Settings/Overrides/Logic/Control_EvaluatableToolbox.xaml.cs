@@ -39,8 +39,8 @@ public partial class Control_EvaluatableToolbox
     #region New Evaluatable Spawning
     /// <summary>Handler for when the user drags a new evalutable from the list of available evaluatables.</summary>
     private void EvaluatableSpawnerItem_StartDrag(object? sender, MouseEventArgs e, Point initial) {
-        var dc = (EvaluatableRegistry.EvaluatableTypeContainer)((FrameworkElement)sender).DataContext;
-        DragDrop.DoDragDrop(this, dc.Create(), DragDropEffects.Move);
+        if (sender is FrameworkElement { DataContext: EvaluatableRegistry.EvaluatableTypeContainer container })
+            DragDrop.DoDragDrop(this, container.Create(), DragDropEffects.Move);
     }
     #endregion
 
@@ -48,8 +48,8 @@ public partial class Control_EvaluatableToolbox
     #region Evaluatable Templates
     /// <summary>Handler for when the user drags an evaluatable out from their list of saved evaluatables.</summary>
     private void EvaluatableTemplateItem_StartDrag(object? sender, MouseEventArgs e, Point initial) {
-        var dc = (TemplateContext)((FrameworkElement)sender).DataContext;
-        DragDrop.DoDragDrop(this, dc.Value.Clone(), DragDropEffects.Move);
+        if (sender is FrameworkElement { DataContext: TemplateContext template })
+            DragDrop.DoDragDrop(this, template.Value.Clone(), DragDropEffects.Move);
     }
 
     private void EvaluatableTemplateList_DragEnter(object? sender, DragEventArgs e) {
@@ -100,8 +100,8 @@ public partial class Control_EvaluatableToolbox
     }
 
     private void RenameTemplateButton_Click(object? sender, MouseButtonEventArgs e) {
+        if (sender is not FrameworkElement { DataContext: TemplateContext dc }) return;
         e.Handled = true;
-        var dc = (TemplateContext)((FrameworkElement)sender).DataContext;
         if (AskUserForName(out var newName, dc.Key) && dc.Key != newName) {
             TemplateSource.Remove(dc.Key);
             TemplateSource[newName] = dc.Value;
@@ -109,8 +109,8 @@ public partial class Control_EvaluatableToolbox
     }
 
     private void DeleteTemplateButton_Click(object? sender, MouseButtonEventArgs e) {
+        if (sender is not FrameworkElement { DataContext: TemplateContext dc }) return;
         e.Handled = true;
-        var dc = (TemplateContext)((FrameworkElement)sender).DataContext;
         if (MessageBox.Show($"Are you sure you wish to remove template '{dc.Key}'? This cannot be undone.", "Confirm delete", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             TemplateSource.Remove(dc.Key);
     }

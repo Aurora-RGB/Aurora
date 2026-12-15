@@ -112,7 +112,8 @@ public sealed class LogitechSdkListener : IDisposable
         switch (command)
         {
             case LogitechPipeCommand.Init:
-                Init((PipeListener)sender!, span);
+                if (sender is PipeListener listener)
+                    Init(listener, span);
                 break;
             case LogitechPipeCommand.SetTargetDevice:
                 SetTargetDevice(span);

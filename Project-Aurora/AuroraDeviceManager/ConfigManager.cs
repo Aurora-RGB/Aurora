@@ -33,7 +33,7 @@ public sealed class ConfigManager: IDisposable
 
         _configFileWatcher.Changed += ConfigFileWatcherOnChanged;
 
-        void ConfigFileWatcherOnChanged(object sender, FileSystemEventArgs e)
+        void ConfigFileWatcherOnChanged(object? sender, FileSystemEventArgs e)
         {
             Thread.Sleep(200);
             try

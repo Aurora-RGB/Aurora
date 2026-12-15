@@ -22,11 +22,11 @@ namespace AuroraRgb.Utils {
 		#region StartDrag Property
 		/// <summary>Sets the event that will be called when the target element is pressed and the mosue moved a minimum distance as set by the system parameters.</summary>
 		/// <param name="obj">The target element which the event should be attached to.</param>
-		public static StartDragEventHandler GetStartDrag(DependencyObject obj) => (StartDragEventHandler)obj.GetValue(StartDragProperty);
+		public static StartDragEventHandler? GetStartDrag(DependencyObject obj) => (StartDragEventHandler?)obj.GetValue(StartDragProperty);
 		/// <summary>Sets the event that will be called when the target element is pressed and the mosue moved a minimum distance as set by the system parameters.</summary>
 		/// <param name="obj">The target element which the event should be attached to. Has no effect on DependencyProperties that are not <see cref="UIElement"/>s.</param>
 		/// <param name="value">The event that will be called when the drag is started.</param>
-		public static void SetStartDrag(DependencyObject obj, StartDragEventHandler value) => obj.SetValue(StartDragProperty, value);
+		public static void SetStartDrag(DependencyObject obj, StartDragEventHandler? value) => obj.SetValue(StartDragProperty, value);
 
 		/// <summary>This property represents an event that is fired when the drag is initiated.</summary>
 		public static readonly DependencyProperty StartDragProperty =
@@ -47,6 +47,11 @@ namespace AuroraRgb.Utils {
 			} else if (e.OldValue != null && e.NewValue == null) {
 				el.MouseLeftButtonDown -= DependencyTarget_MouseLeftButtonDown;
 				el.MouseMove -= DependencyTarget_MouseMove;
+				el.MouseLeftButtonUp -= DependencyTarget_MouseLeftButtonUp;
+				if (GetMouseDownStart(el) is not null) {
+					SetMouseDownStart(el, null);
+					el.ReleaseMouseCapture();
+				}
 			}
 		}
 		#endregion
@@ -55,32 +60,29 @@ namespace AuroraRgb.Utils {
 		/// <summary>LeftButtonDown event for any elements who have the behaviour attached. Will set that object's <see cref="MouseDownStartProperty" /> to the
 		/// current position of the mouse relative to the sending object.</summary>
 		private static void DependencyTarget_MouseLeftButtonDown(object? sender, MouseButtonEventArgs e) {
-			var trg = (UIElement)sender;
+			if (sender is not UIElement trg) return;
 			e.Handled = true;
 			trg.CaptureMouse(); // Capture mouse to detect mouse movement off the element
-			SetMouseDownStart(trg, e.GetPosition((IInputElement)sender));
+			SetMouseDownStart(trg, e.GetPosition(trg));
 		}
 
 		/// <summary>MouseMove event from any elements who have the behaviour attached. Will check if the mouse went down on this element and then if the user
 		/// has dragged the mouse atleast the distance set by the system parameters. If both these cases are true, fires a single StartDrag event.</summary>
 		private static void DependencyTarget_MouseMove(object? sender, MouseEventArgs e) {
-			var @do = (UIElement)sender;
-			var p = GetMouseDownStart(@do);
-			var delta = e.GetPosition((IInputElement)sender) - p; // Calculate the distance between the current mouse position and the initial mouse down position
-																  // Note that this is a Vector? because one of the operands (GetMouseDownStart) is a Point?, so if the Point is null, this cascades to the Vector.
+			if (sender is not UIElement target || GetMouseDownStart(target) is not { } start) return;
 
-			// If this element is being dragged (delta will be null if not), then check the delta is atleast as much as the system parameters
-			if (delta != null && (Math.Abs(delta.Value.X) > SystemParameters.MinimumHorizontalDragDistance || Math.Abs(delta.Value.Y) > SystemParameters.MinimumVerticalDragDistance)) {
-				@do.ReleaseMouseCapture();
-				GetStartDrag(@do)?.Invoke(sender, e, p.Value); // Invoke the StartDrag event assigned to the DependecyObject
-				SetMouseDownStart(@do, null); // Set the start mouse point to null to prevent this StartDrag being called again for this drag.
+			var delta = e.GetPosition(target) - start;
+			if (Math.Abs(delta.X) > SystemParameters.MinimumHorizontalDragDistance || Math.Abs(delta.Y) > SystemParameters.MinimumVerticalDragDistance) {
+				target.ReleaseMouseCapture();
+				GetStartDrag(target)?.Invoke(target, e, start);
+				SetMouseDownStart(target, null);
 			}
 		}
 
 		/// <summary>LeftButtonUp handler for any elements with the behaviour attached. Will set that object's <see cref="MouseDownStartProperty"/> to null to prevent
 		/// the <see cref="DependencyTarget_MouseMove(object, MouseEventArgs)"/> event from running and triggering a StartDrag event.</summary>
 		private static void DependencyTarget_MouseLeftButtonUp(object? sender, MouseButtonEventArgs e) {
-			var trg = (UIElement)sender;
+			if (sender is not UIElement trg) return;
 			trg.ReleaseMouseCapture();
 			SetMouseDownStart(trg, null);
 		}
