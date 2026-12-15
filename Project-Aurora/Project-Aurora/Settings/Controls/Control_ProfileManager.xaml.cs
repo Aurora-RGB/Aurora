@@ -198,7 +198,7 @@ public partial class Control_ProfileManager
             {
                 Title = "Import profile",
                 // Set filter for file extension and default file extension 
-                Filter = "Importable files (*.json;*.cueprofile;*.cuefolder)|*.json;*.cueprofile;*.cuefolder|JSON files (*.json)|*.json|CUE Profile Files (*.cueprofile;*.cuefolder)|*.cueprofile;*.cuefolder"
+                Filter = "JSON files (*.json)|*.json"
             };
 
             // Display OpenFileDialog by calling ShowDialog method
