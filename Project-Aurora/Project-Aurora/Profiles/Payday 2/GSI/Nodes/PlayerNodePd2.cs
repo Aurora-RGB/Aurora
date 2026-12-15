@@ -8,7 +8,6 @@ namespace AuroraRgb.Profiles.Payday_2.GSI.Nodes;
 /// <summary>
 /// Information about a player
 /// </summary>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
 public class PlayerNodePd2
 {
     public static readonly PlayerNodePd2 Default = new();

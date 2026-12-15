@@ -1,5 +1,4 @@
-﻿using Newtonsoft.Json;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 
 namespace AuroraRgb.Profiles.Stationeers.GSI.Nodes;
 
@@ -8,7 +7,7 @@ public partial class GameStateNode
     public static readonly GameStateNode Default = new();
 
     // Binds to "game_state" in your JSON payload
-    [JsonProperty("game_state")]
+    [JsonPropertyName("game_state")]
     public int GameState { get; set; }
 
     /*

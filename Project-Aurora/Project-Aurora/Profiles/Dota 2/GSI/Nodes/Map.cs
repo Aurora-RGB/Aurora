@@ -104,7 +104,8 @@ public class Map_Dota2
     /// <summary>
     /// Match ID of the current game
     /// </summary>
-    [AutoJsonPropertyName("matchid")]
+    [JsonPropertyName("matchid")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
     public long MatchID { get; set; }
 
     /// <summary>

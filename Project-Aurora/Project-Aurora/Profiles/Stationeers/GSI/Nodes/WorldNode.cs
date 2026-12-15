@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace AuroraRgb.Profiles.Stationeers.GSI.Nodes;
 
@@ -7,10 +7,10 @@ public class WorldNode
     public static readonly WorldNode Default = new();
 
     public string Planet { get; set; } = string.Empty;
-    [JsonProperty("timeofday")]
+    [JsonPropertyName("timeofday")]
     public float TimeOfDay { get; set; }
-    [JsonProperty("planetpressure")]
+    [JsonPropertyName("planetpressure")]
     public int PlanetPressure { get; set; }
-    [JsonProperty("planettemperature")]
+    [JsonPropertyName("planettemperature")]
     public int PlanetTemperature { get; set; } 
 }

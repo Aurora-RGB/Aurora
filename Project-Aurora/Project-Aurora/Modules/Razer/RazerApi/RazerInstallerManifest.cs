@@ -21,7 +21,6 @@ public class RazerManifestInfo(string version, string url)
     public string Url { get; set; } = url;
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 public class RazerManifest(RazerManifestResource[] resources)
 {
     public RazerManifestResource[] Resources { get; set; } = resources;

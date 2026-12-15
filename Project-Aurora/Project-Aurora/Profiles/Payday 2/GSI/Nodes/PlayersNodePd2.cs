@@ -36,9 +36,9 @@ public class PlayersNodePd2
     /// </summary>
     public PlayerNodePd2 LocalPlayer { get; }
 
-    public PlayersNodePd2(PlayerNodePd2 player1, PlayerNodePd2? player2, PlayerNodePd2? player3, PlayerNodePd2? player4)
+    public PlayersNodePd2(PlayerNodePd2? player1, PlayerNodePd2? player2, PlayerNodePd2? player3, PlayerNodePd2? player4)
     {
-        Player1 = player1;
+        Player1 = player1 ?? PlayerNodePd2.Default;
         Player2 = player2 ?? PlayerNodePd2.Default;
         Player3 = player3 ?? PlayerNodePd2.Default;
         Player4 = player4 ?? PlayerNodePd2.Default;

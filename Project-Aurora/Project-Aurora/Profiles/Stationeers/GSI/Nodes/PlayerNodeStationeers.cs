@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace AuroraRgb.Profiles.Stationeers.GSI.Nodes;
 
@@ -6,19 +6,19 @@ public class PlayerNodeStationeers
 {
     public static readonly PlayerNodeStationeers Default = new();
 
-    [JsonProperty("oxygentanklevel")]
+    [JsonPropertyName("oxygentanklevel")]
     public int OxygenTankLevel { get; set; }
-    [JsonProperty("oxygentankcapacity")]
+    [JsonPropertyName("oxygentankcapacity")]
     public int OxygenTankCapacity { get; set; }
 
-    [JsonProperty("wastetanklevel")]
+    [JsonPropertyName("wastetanklevel")]
     public int WasteTankLevel { get; set; }
-    [JsonProperty("wastetankcapacity")]
+    [JsonPropertyName("wastetankcapacity")]
     public int WasteTankCapacity { get; set; }
 
-    [JsonProperty("fueltanklevel")]
+    [JsonPropertyName("fueltanklevel")]
     public int FuelTankLevel { get; set; }
-    [JsonProperty("fueltankcapacity")]
+    [JsonPropertyName("fueltankcapacity")]
     public int FuelTankCapacity { get; set; }
 
     public int Battery { get; set; }
@@ -28,10 +28,10 @@ public class PlayerNodeStationeers
     public int Water { get; set; }
     public int Pressure { get; set; }
 
-    [JsonProperty("visorclosed")]
+    [JsonPropertyName("visorclosed")]
     public bool VisorClosed {  get; set; }
-    [JsonProperty("visoropening")]
+    [JsonPropertyName("visoropening")]
     public bool VisorOpening { get; set; }
-    [JsonProperty("visorclosing")]
+    [JsonPropertyName("visorclosing")]
     public bool VisorClosing { get; set; }
 }

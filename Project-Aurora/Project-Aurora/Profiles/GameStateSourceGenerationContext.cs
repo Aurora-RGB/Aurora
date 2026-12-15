@@ -8,6 +8,7 @@ using AuroraRgb.Profiles.Stationeers.GSI;
 
 namespace AuroraRgb.Profiles;
 
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
 [JsonSerializable(typeof(GameStateCsgo))]
 [JsonSerializable(typeof(GameStateDiscord))]
 [JsonSerializable(typeof(GameStateDota2))]

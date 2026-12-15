@@ -32,6 +32,12 @@ public class MapNode
     public int Round { get; set; }
 
     /// <summary>
+    /// Number of matches needed to win the series
+    /// </summary>
+    [JsonPropertyName("num_matches_to_win_series")]
+    public int MatchesToWinSeries { get; set; }
+
+    /// <summary>
     /// Counter-Terrorist team information
     /// </summary>
     [JsonPropertyName("team_ct")]

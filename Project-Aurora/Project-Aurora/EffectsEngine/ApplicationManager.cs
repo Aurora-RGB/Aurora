@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -295,6 +296,18 @@ public sealed class ApplicationManager : IAsyncDisposable, IDisposable
     public Application? GetProfileFromAppId(string appid)
     {
         return !EventAppIDs.TryGetValue(appid, out var value) ? Events.GetValueOrDefault(appid) : value;
+    }
+
+    public bool TryGetProfileFromAppId(string appid, [MaybeNullWhen(false)] out Application application)
+    {
+        if (EventAppIDs.TryGetValue(appid, out var val))
+        {
+            application = val;
+            return true;
+        }
+
+        application = Events.GetValueOrDefault(appid);
+        return application != null;
     }
 
     //TODO make this event based rather than polling

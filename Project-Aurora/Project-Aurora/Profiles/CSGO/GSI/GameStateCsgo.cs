@@ -1,6 +1,5 @@
 ﻿using System.Text.Json.Serialization;
 using AuroraRgb.Profiles.CSGO.GSI.Nodes;
-using AuroraRgb.Profiles.CSGO.GSI.Nodes.Converters;
 using AuroraRgb.Profiles.Dota_2.GSI.Nodes;
 
 namespace AuroraRgb.Profiles.CSGO.GSI;
@@ -38,8 +37,7 @@ public partial class GameStateCsgo : GameState
     /// A previous GameState
     /// </summary>
     [JsonPropertyName("previously")]
-    [JsonConverter(typeof(PreviousNodeConverter<PreviousState>))]
-    public PreviousState Previously { get; set; } = PreviousState.Default;
+    public PreviousState Previously { get; set; } = new();
 
     /// <summary>
     /// Information about GSI authentication

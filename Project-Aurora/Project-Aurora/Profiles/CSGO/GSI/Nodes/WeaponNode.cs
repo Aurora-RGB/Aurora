@@ -67,12 +67,14 @@ public enum WeaponTypeCs
     /// Sniper rifles
     /// </summary>
     [Description("Sniper Rifle")]
+    [JsonStringEnumMemberName("Sniper Rifle")]
     SniperRifle,
 
     /// <summary>
     /// Submachine gun
     /// </summary>
     [Description("Submachine Gun")]
+    [JsonStringEnumMemberName("Submachine Gun")]
     SubmachineGun,
 
     /// <summary>
@@ -84,6 +86,7 @@ public enum WeaponTypeCs
     /// Machine gun
     /// </summary>
     [Description("Machine Gun")]
+    [JsonStringEnumMemberName("Machine Gun")]
     MachineGun,
 
     /// <summary>
@@ -110,6 +113,7 @@ public enum WeaponTypeCs
     /// Stackable Item
     /// </summary>
     [Description("Stackable Item")]
+    [JsonStringEnumMemberName("Stackable Item")]
     StackableItem
 }
 

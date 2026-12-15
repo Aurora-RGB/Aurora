@@ -6,7 +6,6 @@ namespace AuroraRgb.Profiles.Payday_2.GSI;
 /// <summary>
 /// A class representing various information retaining to Payday 2
 /// </summary>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
 public partial class GameState_PD2 : GameState
 {
     /// <summary>

@@ -64,7 +64,7 @@ public class PlayerNode
     /// <summary>
     /// Player's state information
     /// </summary>
-    public PlayerStateNode State  { get; set; } = PlayerStateNode.Default;
+    public PlayerStateNode State  { get; set; } = new();
 }
 
 /// <summary>

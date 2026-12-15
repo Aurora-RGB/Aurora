@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -27,11 +28,14 @@ namespace AuroraRgb.EffectsEngine;
 
 public sealed class LightingStateManager : IDisposable
 {
-    private static readonly JsonSerializerOptions GameStateJsonSerializerOptions = new()
+    private static readonly GameStateSourceGenerationContext LegacyGameStateJsonContext = new(
+        new JsonSerializerOptions(GameStateSourceGenerationContext.Default.Options)
     {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        TypeInfoResolverChain = { GameStateSourceGenerationContext.Default }
-    };
+        PropertyNameCaseInsensitive = true,
+        AllowTrailingCommas = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        NumberHandling = JsonNumberHandling.AllowReadingFromString
+    });
 
     private Application? _currentEvent;
     public Application CurrentEvent => _currentEvent ?? ApplicationManager.DesktopProfile;
@@ -318,7 +322,7 @@ public sealed class LightingStateManager : IDisposable
 
         var gameStateType = profile.Config.GameStateType;
         var jsonStream = eventArgs.Json;
-        if (JsonSerializer.Deserialize(jsonStream, gameStateType, GameStateJsonSerializerOptions) is not IGameState gameState)
+        if (JsonSerializer.Deserialize(jsonStream, gameStateType, GameStateSourceGenerationContext.Default) is not IGameState gameState)
         {
             return;
         }
@@ -340,12 +344,8 @@ public sealed class LightingStateManager : IDisposable
                  return;   
             }
             
-            var provider = JObject.Parse(newtonsoftGameState.GetNode("provider"));
-            var appid = provider.GetValue("appid").ToString();
-            var name = provider.GetValue("name").ToString().ToLowerInvariant();
-
-            Application? profile;
-            if ((profile = ApplicationManager.GetProfileFromAppId(appid)) == null && (profile = ApplicationManager.GetProfileFromProcessName(name)) == null)
+            var profile = GetJsonGamestateProfile(newtonsoftGameState);
+            if (profile == null)
             {
                 return;
             }
@@ -356,8 +356,12 @@ public sealed class LightingStateManager : IDisposable
                 return;
             }
 
-            // System.Text.Json game states can still receive data from the legacy endpoint.
-            if (JsonConvert.DeserializeObject(newtonsoftGameState.Json, profile.Config.GameStateType, NewtJsonSerializerSettings) is IGameState gameState)
+            var gameStateType = profile.Config.GameStateType;
+            var typeInfo = LegacyGameStateJsonContext.GetTypeInfo(gameStateType);
+            var state = typeInfo != null
+                ? JsonSerializer.Deserialize(newtonsoftGameState.Json, typeInfo)
+                : JsonConvert.DeserializeObject(newtonsoftGameState.Json, gameStateType, NewtJsonSerializerSettings);
+            if (state is IGameState gameState)
             {
                 profile.SetGameState(gameState);
             }
@@ -370,6 +374,18 @@ public sealed class LightingStateManager : IDisposable
                 throw;
             }
         }
+    }
+
+    private Application? GetJsonGamestateProfile(NewtonsoftGameState newtonsoftGameState)
+    {
+        var provider = JObject.Parse(newtonsoftGameState.GetNode("provider"));
+        var appid = provider.GetValue("appid")?.ToString();
+        var name = provider.GetValue("name")?.ToString().ToLowerInvariant();
+
+        if (appid != null && ApplicationManager.TryGetProfileFromAppId(appid, out var idApp))
+            return idApp;
+
+        return name != null ? ApplicationManager.GetProfileFromProcessName(name) : null;
     }
 
     public void ResetGameState(object? sender, string process)
