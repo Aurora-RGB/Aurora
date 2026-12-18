@@ -74,6 +74,5 @@
     <PackageVersion Include="VdfConverter" Version="1.0.3" />
     <PackageVersion Include="Vortice.XInput" Version="3.8.3" />
     <PackageVersion Include="Vulcan.NET" Version="2.2.0" />
-    <PackageVersion Include="WPFToolkits" Version="3.5.50211.1" />
   </ItemGroup>
 </Project>

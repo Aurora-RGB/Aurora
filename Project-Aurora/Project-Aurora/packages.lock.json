@@ -389,12 +389,6 @@
         "resolved": "3.8.3",
         "contentHash": "ViuQjqlwaOvqPhmbFqnXDf4ItM7jvPFLLqtmtCP37aWwvyxQa7xuYeWQs2Oi5IEfUxfb6JZj5IRwGjxERRIoaA=="
       },
-      "WPFToolkits": {
-        "type": "Direct",
-        "requested": "[3.5.50211.1, )",
-        "resolved": "3.5.50211.1",
-        "contentHash": "CJ2hQCO4gBlMd4OyagGwVYETd99OsG0cn7d0ZlJFLlTK9R5qcLQp4R8+Tp3ZL6Lf3JxZhMTWWsJG0+4KJ97Spg=="
-      },
       "AvalonEdit": {
         "type": "Transitive",
         "resolved": "6.3.0.90",

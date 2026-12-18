@@ -111,7 +111,6 @@
         <PackageReference Include="TaskScheduler" />
         <PackageReference Include="VdfConverter" />
         <PackageReference Include="Vortice.XInput" />
-        <PackageReference Include="WPFToolkits" />
         <PackageReference Include="CoordinateSharp" />
 
         <!-- temporary, waiting for manual event reset fix
