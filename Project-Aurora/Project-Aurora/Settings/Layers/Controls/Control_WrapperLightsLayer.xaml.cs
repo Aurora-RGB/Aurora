@@ -6,7 +6,7 @@ using System.Windows.Controls;
 namespace AuroraRgb.Settings.Layers.Controls
 {
     /// <summary>
-    /// Interaction logic for Control_SolidFillLayer.xaml
+    /// Editor for wrapper key cloning.
     /// </summary>
     public partial class Control_WrapperLightsLayer : UserControl
     {
@@ -37,24 +37,6 @@ namespace AuroraRgb.Settings.Layers.Controls
         {
             SetSettings();
             this.Loaded -= UserControl_Loaded;
-        }
-
-        private void ce_color_factor_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (IsLoaded)
-                this.ce_color_factor_label.Text = ((float)this.ce_color_factor.Value).ToString();
-        }
-
-        private void ce_color_hsv_sine_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (IsLoaded)
-                this.ce_color_hsv_sine_label.Text = ((float)this.ce_color_hsv_sine.Value).ToString();
-        }
-
-        private void ce_color_hsv_gamma_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (IsLoaded)
-                this.ce_color_hsv_gamma_label.Text = ((float)this.ce_color_hsv_gamma.Value).ToString();
         }
 
         private void CloneSourceKS_SequenceKeysChange(object? sender, EventArgs e) {

@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Modules.Razer;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using Common.Devices;
 using Common.Utils;
@@ -83,12 +82,22 @@ public partial class RazerLayerHandlerProperties : LayerHandlerProperties
 [LogicOverrideIgnoreProperty("_PrimaryColor")]
 [LogicOverrideIgnoreProperty("_Sequence")]
 [LayerHandlerMeta(Name = "Razer Chroma", IsDefault = true)]
-public class RazerLayerHandler() : LayerHandler<RazerLayerHandlerProperties>("Chroma Layer")
+public class RazerLayerHandler() : LayerHandler<RazerLayerHandlerProperties>("Chroma Layer"), ILayerEditorSource
 {
-    protected override UserControl CreateControl()
-    {
-        return new Control_RazerLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            new LayerEditorPanel("Color Adjustment",
+                LayerEditorField.For("Enable Color Post Process", (RazerLayerHandlerProperties properties) => properties.ColorPostProcessEnabled),
+                LayerEditorField.For("Brightness Change", (RazerLayerHandlerProperties properties) => properties.BrightnessChange)
+                    with { Number = new(-1, 1, 0.001) { Slider = true }, EnabledWhen = new(nameof(RazerLayerHandlerProperties.ColorPostProcessEnabled), true) },
+                LayerEditorField.For("Saturation Change", (RazerLayerHandlerProperties properties) => properties.SaturationChange)
+                    with { Number = new(-1, 1, 0.001) { Slider = true }, EnabledWhen = new(nameof(RazerLayerHandlerProperties.ColorPostProcessEnabled), true) },
+                LayerEditorField.For("Hue Shift", (RazerLayerHandlerProperties properties) => properties.HueShift)
+                    with { Number = new(-180, 180, 1) { Slider = true }, EnabledWhen = new(nameof(RazerLayerHandlerProperties.ColorPostProcessEnabled), true) }),
+            new LayerEditorPanel("Key Color Cloning",
+                LayerEditorField.For("Key Clones", (RazerLayerHandlerProperties properties) => properties.KeyCloneMap))));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     private static readonly DeviceKeys[] DeviceKeysArray = Enum.GetValues<DeviceKeys>();
 

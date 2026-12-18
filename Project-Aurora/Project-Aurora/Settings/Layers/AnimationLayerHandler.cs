@@ -4,13 +4,12 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.EffectsEngine.Animations;
 using AuroraRgb.Modules;
 using AuroraRgb.Modules.Inputs;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Settings.Overrides.Logic;
 using Common.Devices;
@@ -100,7 +99,7 @@ namespace AuroraRgb.Settings.Layers
 
     [LogicOverrideIgnoreProperty("PrimaryColor")]
     [LogicOverrideIgnoreProperty("SecondaryColor")]
-    public sealed class AnimationLayerHandler() : LayerHandler<AnimationLayerHandlerProperties, BitmapEffectLayer>("Animation Layer")
+    public sealed class AnimationLayerHandler() : LayerHandler<AnimationLayerHandlerProperties, BitmapEffectLayer>("Animation Layer"), ILayerEditorSource
     {
         private readonly List<RunningAnimation> _runningAnimations = [];
         private readonly Stopwatch _animTimeStopwatch = new();
@@ -118,9 +117,22 @@ namespace AuroraRgb.Settings.Layers
             (await InputsModule.InputEvents).KeyUp += InputEvents_KeyUp;
         }
 
-        protected override UserControl CreateControl() {
-            return new Control_AnimationLayer(this);
-        }
+        private static readonly LayerEditorDefinition Definition = new(
+            new LayerEditorColumn(
+                new LayerEditorPanel("Animation",
+                    LayerEditorField.For("Duration (seconds)", (AnimationLayerHandlerProperties properties) => properties._AnimationDuration)
+                        with { Number = new(0.1, 1024, 0.1) },
+                    LayerEditorField.For("Repeat Times", (AnimationLayerHandlerProperties properties) => properties._AnimationRepeat)
+                        with { Number = new(0, 1024, 1) }),
+                new LayerEditorPanel("Keys",
+                    LayerEditorField.For("Display Only on Key Sequence keys", (AnimationLayerHandlerProperties properties) => properties._forceKeySequence),
+                    LayerEditorField.For("Scale to Key Sequence bounds", (AnimationLayerHandlerProperties properties) => properties._scaleToKeySequenceBounds),
+                    LayerEditorField.For("Affected Keys", (AnimationLayerHandlerProperties properties) => properties._Sequence)
+                        with { RecordingTag = "SolidColorLayer" })),
+            new LayerEditorColumn(
+                new LayerEditorCustomSection("AnimationTrigger")));
+
+        public LayerEditorDefinition GetEditorDefinition() => Definition;
 
         public override bool HighResource()
         {

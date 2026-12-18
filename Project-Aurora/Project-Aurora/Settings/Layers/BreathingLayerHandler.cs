@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Common.Utils;
@@ -51,15 +50,26 @@ public partial class BreathingLayerHandlerProperties : LayerHandlerProperties2Co
     }
 }
 
-public class BreathingLayerHandler() : LayerHandler<BreathingLayerHandlerProperties>("Breathing Layer")
+public class BreathingLayerHandler() : LayerHandler<BreathingLayerHandlerProperties>("Breathing Layer"), ILayerEditorSource
 {
     private Color _currentPrimaryColor = Color.Transparent;
     private Color _currentSecondaryColor = Color.Transparent;
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_BreathingLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Primary Color", (BreathingLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Use a random primary color", (BreathingLayerHandlerProperties properties) => properties._RandomPrimaryColor),
+            LayerEditorField.For("Secondary Color", (BreathingLayerHandlerProperties properties) => properties.SecondaryColor),
+            LayerEditorField.For("Use a random secondary color", (BreathingLayerHandlerProperties properties) => properties._RandomSecondaryColor),
+            LayerEditorField.For("Effect Speed", (BreathingLayerHandlerProperties properties) => properties.EffectSpeed)
+                with { Number = new(1, null, 0.1) },
+            LayerEditorField.For("Smoothing", (BreathingLayerHandlerProperties properties) => properties.CurveFunction),
+            new LayerEditorLink("Curve Graphs", new Uri("https://www.desmos.com/calculator/yxhba9jczx"))),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (BreathingLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "Breathing Layer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

@@ -2,10 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Common.Devices;
@@ -53,7 +52,7 @@ public partial class GlitchLayerHandlerProperties : LayerHandlerProperties2Color
 
 [LogicOverrideIgnoreProperty("_PrimaryColor")]
 [LogicOverrideIgnoreProperty("SecondaryColor")]
-public class GlitchLayerHandler() : LayerHandler<GlitchLayerHandlerProperties>("Glitch Layer")
+public class GlitchLayerHandler() : LayerHandler<GlitchLayerHandlerProperties>("Glitch Layer"), ILayerEditorSource
 {
     private readonly Random _randomizer = new();
     private readonly Dictionary<DeviceKeys, Color> _glitchColors = new();
@@ -61,10 +60,16 @@ public class GlitchLayerHandler() : LayerHandler<GlitchLayerHandlerProperties>("
 
     private long _previousTime;
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_GlitchLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Update Interval (seconds)", (GlitchLayerHandlerProperties properties) => properties.UpdateInterval)
+                with { Number = new(0.01, 120, 0.1) },
+            LayerEditorField.For("Allow Transparency", (GlitchLayerHandlerProperties properties) => properties.AllowTransparency)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (GlitchLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "PercentLayer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

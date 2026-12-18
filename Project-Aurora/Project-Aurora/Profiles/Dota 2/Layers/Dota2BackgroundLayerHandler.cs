@@ -1,9 +1,9 @@
 ﻿using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.Dota_2.GSI;
 using AuroraRgb.Profiles.Dota_2.GSI.Nodes;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Newtonsoft.Json;
 
@@ -69,16 +69,24 @@ public partial class Dota2BackgroundLayerHandlerProperties : LayerHandlerPropert
 
 }
 
-public class Dota2BackgroundLayerHandler() : LayerHandler<Dota2BackgroundLayerHandlerProperties>("Dota 2 - Background")
+public class Dota2BackgroundLayerHandler() : LayerHandler<Dota2BackgroundLayerHandlerProperties>("Dota 2 - Background"), ILayerEditorSource
 {
     private bool _isDimming;
     private double _dimValue = 1.0;
     private int _dimBgAt = 15;
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_Dota2BackgroundLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Dire Color", (Dota2BackgroundLayerHandlerProperties properties) => properties.DireColor),
+            LayerEditorField.For("Radiant Color", (Dota2BackgroundLayerHandlerProperties properties) => properties.RadiantColor),
+            LayerEditorField.For("Ambient Color", (Dota2BackgroundLayerHandlerProperties properties) => properties.DefaultColor)),
+        new LayerEditorColumn(
+            new LayerEditorPanel("Dimming",
+                LayerEditorField.For("Dim background after time and on death", (Dota2BackgroundLayerHandlerProperties properties) => properties.DimEnabled),
+                LayerEditorField.For("Dim delay (seconds)", (Dota2BackgroundLayerHandlerProperties properties) => properties.DimDelay)
+                    with { Number = new(0, 120, null) { Slider = true, Format = "{0:0} s" }, EnabledWhen = new(nameof(Dota2BackgroundLayerHandlerProperties.DimEnabled), true) })));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     private Color _currentColor = Color.Transparent;
     public override EffectLayer Render(IGameState state)

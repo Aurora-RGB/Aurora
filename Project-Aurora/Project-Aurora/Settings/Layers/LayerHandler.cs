@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
 using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using JetBrains.Annotations;
 using Newtonsoft.Json;
@@ -165,20 +166,20 @@ public abstract class LayerHandler<TProperty, LayerType> : ILayerHandler
 
     private Task<UserControl> CreateControlOnMain()
     {
-        var tcs = new TaskCompletionSource<UserControl>(TaskCreationOptions.RunContinuationsAsynchronously);
-        System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+        return System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
         {
             var layerControl = CreateControl();
             (layerControl as IProfileContainingControl)?.SetProfile(Application);
-            tcs.SetResult(layerControl);
-        }, DispatcherPriority.Loaded);
-        return tcs.Task;
+            return layerControl;
+        }, DispatcherPriority.Loaded).Task;
     }
 
-    protected virtual UserControl CreateControl()
-    {
-        return new Control_DefaultLayer();
-    }
+    private static readonly LayerEditorDefinition NoEditorSettings = new(
+        new LayerEditorColumn(new LayerEditorText("This layer has no editable settings.")));
+
+    protected virtual UserControl CreateControl() => new DefinedLayerEditor(
+        this is ILayerEditorSource editor ? editor.GetEditorDefinition() : NoEditorSettings,
+        Properties, Application, id => LayerEditorSections.Create(this, id));
 
     [OnDeserialized]
     [UsedImplicitly]

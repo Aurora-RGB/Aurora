@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.CSGO.GSI;
 using AuroraRgb.Profiles.CSGO.GSI.Nodes;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Newtonsoft.Json;
 
@@ -79,7 +79,7 @@ public partial class CSGOBackgroundLayerHandlerProperties : LayerHandlerProperti
     }
 }
 
-public class CSGOBackgroundLayerHandler() : LayerHandler<CSGOBackgroundLayerHandlerProperties>("CSGO - Background")
+public class CSGOBackgroundLayerHandler() : LayerHandler<CSGOBackgroundLayerHandlerProperties>("CSGO - Background"), ILayerEditorSource
 {
     private bool _isDimming;
     private double _dimValue = 100.0;
@@ -87,10 +87,20 @@ public class CSGOBackgroundLayerHandler() : LayerHandler<CSGOBackgroundLayerHand
     
     private Color _currentColor = Color.Transparent;
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_CSGOBackgroundLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("CT Color", (CSGOBackgroundLayerHandlerProperties properties) => properties.CtColor),
+            LayerEditorField.For("T Color", (CSGOBackgroundLayerHandlerProperties properties) => properties.TColor),
+            LayerEditorField.For("Ambient Color", (CSGOBackgroundLayerHandlerProperties properties) => properties.DefaultColor)),
+        new LayerEditorColumn(
+            new LayerEditorPanel("Dimming",
+                LayerEditorField.For("Dim background after time and on death", (CSGOBackgroundLayerHandlerProperties properties) => properties.DimEnabled),
+                LayerEditorField.For("Dim delay (seconds)", (CSGOBackgroundLayerHandlerProperties properties) => properties.DimDelay)
+                    with { Number = new(0, 120, null) { Slider = true, Format = "{0:0} s" }, EnabledWhen = new(nameof(CSGOBackgroundLayerHandlerProperties.DimEnabled), true) },
+                LayerEditorField.For("Dim amount (%)", (CSGOBackgroundLayerHandlerProperties properties) => properties.DimAmount)
+                    with { Number = new(1, 100, 1), EnabledWhen = new(nameof(CSGOBackgroundLayerHandlerProperties.DimEnabled), true) })));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

@@ -1,9 +1,8 @@
 ﻿using System.Diagnostics;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Newtonsoft.Json;
@@ -41,12 +40,22 @@ public partial class RadialLayerProperties : LayerHandlerProperties {
     }
 }
 
-public class RadialLayerHandler() : LayerHandler<RadialLayerProperties, BitmapEffectLayer>("RadialLayer")
+public class RadialLayerHandler() : LayerHandler<RadialLayerProperties, BitmapEffectLayer>("RadialLayer"), ILayerEditorSource
 {
     private readonly Stopwatch _sw = new();
     private float _angle;
 
-    protected override UserControl CreateControl() => new Control_RadialLayer(this);
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Gradient", (RadialLayerProperties properties) => properties.Brush.Colors),
+            LayerEditorField.For("Rotation speed", (RadialLayerProperties properties) => properties.AnimationSpeed),
+            LayerEditorField.For("Segment count", (RadialLayerProperties properties) => properties.Brush.SegmentCount)
+                with { Number = new(1, 90, 1) }),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (RadialLayerProperties properties) => properties._Sequence)
+                with { RecordingTag = "RadialLayer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState) {
         if (Invalidated)

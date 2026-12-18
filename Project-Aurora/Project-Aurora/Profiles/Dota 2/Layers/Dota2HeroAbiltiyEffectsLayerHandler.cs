@@ -9,11 +9,12 @@ using AuroraRgb.EffectsEngine.Animations;
 using AuroraRgb.Profiles.Dota_2.GSI;
 using AuroraRgb.Profiles.Dota_2.GSI.Nodes;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 
 namespace AuroraRgb.Profiles.Dota_2.Layers
 {
-    public class Dota2HeroAbilityEffectsLayerHandler : LayerHandler<LayerHandlerProperties2Color, BitmapEffectLayer>
+    public class Dota2HeroAbilityEffectsLayerHandler : LayerHandler<LayerHandlerProperties2Color, BitmapEffectLayer>, ILayerEditorSource
     {
         private enum Dota2AbilityEffects
         {
@@ -123,10 +124,11 @@ namespace AuroraRgb.Profiles.Dota_2.Layers
             UpdateAnimations();
         }
 
-        protected override UserControl CreateControl()
-        {
-            return new Control_Dota2HeroAbilityEffectsLayer(this);
-        }
+        private static readonly LayerEditorDefinition Definition = new(
+            new LayerEditorColumn(
+                new LayerEditorCustomSection("HeroAbilityAnimation")));
+
+        public LayerEditorDefinition GetEditorDefinition() => Definition;
 
         public override EffectLayer Render(IGameState state)
         {

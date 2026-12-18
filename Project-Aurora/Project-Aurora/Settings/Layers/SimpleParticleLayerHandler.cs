@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Drawing;
-using System.Windows.Controls;
+using System.Linq;
 using AuroraRgb.Bitmaps.GdiPlus;
 using AuroraRgb.BrushAdapters;
 using AuroraRgb.EffectsEngine;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Common;
@@ -204,9 +204,22 @@ namespace AuroraRgb.Settings.Layers {
         }
 
         // An override proxy for setting the particle color stops
-        [JsonIgnore, LogicOverridable("Color over time")] public EffectBrush ParticleBrush {
-            get => new EffectBrush(_particleColorStops.ToMediaBrush());
-            set => _particleColorStops = value == null ? null : ColorStopCollection.FromMediaBrush(value.GetMediaBrush());
+        [JsonIgnore, LogicOverridable("Color over time")]
+        public EffectBrush ParticleBrush
+        {
+            get => new(EffectBrush.BrushType.Linear)
+            {
+                End = new PointF(1, 1),
+                ColorGradients = EffectBrush.PadGradientStops(ParticleColorStops.GetGradientStops()
+                    .Select(stop => KeyValuePair.Create((double)stop.Key, stop.Value)))
+            };
+            set => _particleColorStops = value == null ? null : value.Type switch
+            {
+                EffectBrush.BrushType.Linear or EffectBrush.BrushType.Radial =>
+                    new ColorStopCollection(value.ColorGradients.Select(stop => KeyValuePair.Create((float)stop.Key, stop.Value))),
+                EffectBrush.BrushType.Solid => new ColorStopCollection { { 0f, value.ColorGradients[0.0] } },
+                _ => new ColorStopCollection { { 0f, Color.Red } }
+            };
         }
 
         private static readonly ColorStopCollection DefaultParticleColor = new()
@@ -245,11 +258,58 @@ namespace AuroraRgb.Settings.Layers {
     /// </summary>
     [LayerHandlerMeta(Name = "Particle", IsDefault = true)]
     [LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties._PrimaryColor))]
-    public class SimpleParticleLayerHandler : ParticleLayerHandlerBase<SimpleParticle, SimpleParticleLayerProperties> {
+    public class SimpleParticleLayerHandler : ParticleLayerHandlerBase<SimpleParticle, SimpleParticleLayerProperties>, ILayerEditorSource {
 
         private double _nextSpawnInterval; // How many seconds until next set of particle spawns
         
-        protected override UserControl CreateControl() => new Control_ParticleLayer(this);
+        private static readonly LayerEditorDefinition Definition = new(
+            new LayerEditorColumn(
+                new LayerEditorPanel("Spawning",
+                    LayerEditorField.For("Spawn Location", (SimpleParticleLayerProperties properties) => properties.SpawnLocation),
+                    LayerEditorField.For("Color (over time)", (SimpleParticleLayerProperties properties) => properties.ParticleColorStops),
+                    LayerEditorField.For("Spawn Time Minimum", (SimpleParticleLayerProperties properties) => properties.MinSpawnTime)
+                        with { Number = new(0, null, 0.1) { MaximumPath = nameof(SimpleParticleLayerProperties.MaxSpawnTime) } },
+                    LayerEditorField.For("Spawn Time Maximum", (SimpleParticleLayerProperties properties) => properties.MaxSpawnTime)
+                        with { Number = new(null, null, 0.1) { MinimumPath = nameof(SimpleParticleLayerProperties.MinSpawnTime) } },
+                    LayerEditorField.For("Spawn Amount Minimum", (SimpleParticleLayerProperties properties) => properties.MinSpawnAmount)
+                        with { Number = new(1, null, 1) { MaximumPath = nameof(SimpleParticleLayerProperties.MaxSpawnAmount) } },
+                    LayerEditorField.For("Spawn Amount Maximum", (SimpleParticleLayerProperties properties) => properties.MaxSpawnAmount)
+                        with { Number = new(null, null, 1) { MinimumPath = nameof(SimpleParticleLayerProperties.MinSpawnAmount) } },
+                    LayerEditorField.For("Lifetime Minimum", (SimpleParticleLayerProperties properties) => properties.MinLifetime)
+                        with { Number = new(null, null, 0.1) { MaximumPath = nameof(SimpleParticleLayerProperties.MaxLifetime) } },
+                    LayerEditorField.For("Lifetime Maximum", (SimpleParticleLayerProperties properties) => properties.MaxLifetime)
+                        with { Number = new(null, null, 0.1) { MinimumPath = nameof(SimpleParticleLayerProperties.MinLifetime) } }),
+                LayerEditorField.For("Spawn Region", (SimpleParticleLayerProperties properties) => properties._Sequence)
+                    with { RecordingTag = "ParticleSpawnRegion", CanvasOnly = true, VisibleWhen = new(nameof(SimpleParticleLayerProperties.SpawnLocation), ParticleSpawnLocations.Region) }),
+            new LayerEditorColumn(
+                new LayerEditorPanel("Motion",
+                    LayerEditorField.For("Horizontal Velocity Minimum", (SimpleParticleLayerProperties properties) => properties.MinInitialVelocityX)
+                        with { Number = new(null, null, 0.1) { MaximumPath = nameof(SimpleParticleLayerProperties.MaxInitialVelocityX) } },
+                    LayerEditorField.For("Horizontal Velocity Maximum", (SimpleParticleLayerProperties properties) => properties.MaxInitialVelocityX)
+                        with { Number = new(null, null, 0.1) { MinimumPath = nameof(SimpleParticleLayerProperties.MinInitialVelocityX) } },
+                    LayerEditorField.For("Vertical Velocity Minimum", (SimpleParticleLayerProperties properties) => properties.MinInitialVelocityY)
+                        with { Number = new(null, null, 0.1) { MaximumPath = nameof(SimpleParticleLayerProperties.MaxInitialVelocityY) } },
+                    LayerEditorField.For("Vertical Velocity Maximum", (SimpleParticleLayerProperties properties) => properties.MaxInitialVelocityY)
+                        with { Number = new(null, null, 0.1) { MinimumPath = nameof(SimpleParticleLayerProperties.MinInitialVelocityY) } },
+                    LayerEditorField.For("Horizontal Acceleration", (SimpleParticleLayerProperties properties) => properties.AccelerationX)
+                        with { Number = new(null, null, 0.1) },
+                    LayerEditorField.For("Vertical Acceleration", (SimpleParticleLayerProperties properties) => properties.AccelerationY)
+                        with { Number = new(null, null, 0.1) },
+                    LayerEditorField.For("Horizontal Drag", (SimpleParticleLayerProperties properties) => properties.DragX)
+                        with { Number = new(0, 1, null) { Slider = true } },
+                    LayerEditorField.For("Vertical Drag", (SimpleParticleLayerProperties properties) => properties.DragY)
+                        with { Number = new(0, 1, null) { Slider = true } }),
+                new LayerEditorPanel("Size",
+                    LayerEditorField.For("Initial Size Minimum", (SimpleParticleLayerProperties properties) => properties.MinSize)
+                        with { Number = new(null, null, 1) { MaximumPath = nameof(SimpleParticleLayerProperties.MaxSize) } },
+                    LayerEditorField.For("Initial Size Maximum", (SimpleParticleLayerProperties properties) => properties.MaxSize)
+                        with { Number = new(null, null, 1) { MinimumPath = nameof(SimpleParticleLayerProperties.MinSize) } },
+                    LayerEditorField.For("Size Change", (SimpleParticleLayerProperties properties) => properties.DeltaSize)
+                        with { Number = new(null, null, 0.5) })),
+            new LayerEditorColumn(
+                new LayerEditorCustomSection("ParticlePreview")));
+
+        public LayerEditorDefinition GetEditorDefinition() => Definition;
 
         protected override void SpawnParticles(double deltaTime)
         {

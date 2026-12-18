@@ -5,10 +5,9 @@ using AuroraRgb.EffectsEngine;
 using AuroraRgb.Modules;
 using AuroraRgb.Modules.Icue;
 using AuroraRgb.Profiles;
+using AuroraRgb.Settings.Layers.Editor;
 using Common.Devices;
 using Common.Utils;
-using System.Windows.Controls;
-using AuroraRgb.Settings.Layers.Controls;
 
 namespace AuroraRgb.Settings.Layers;
 
@@ -30,14 +29,19 @@ public partial class IcueSdkLayerHandlerProperties : LayerHandlerProperties
 }
 
 [LayerHandlerMeta(Name = "Corsair iCUE", IsDefault = true)]
-public sealed class IcueSdkLayerHandler : LayerHandler<IcueSdkLayerHandlerProperties>
+public sealed class IcueSdkLayerHandler : LayerHandler<IcueSdkLayerHandlerProperties>, ILayerEditorSource
 {
     public IcueSdkLayerHandler() : base("Corsair iCUE")
     {
         IcueModule.AuroraIcueServer.Sdk.ColorsUpdated += SdkListenerOnColorsUpdated;
     }
 
-    protected override UserControl CreateControl() => new Control_IcueLayer(this);
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            new LayerEditorPanel("Key Color Cloning",
+                LayerEditorField.For("Key Clones", (IcueSdkLayerHandlerProperties properties) => properties.KeyCloneMap))));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

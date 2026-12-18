@@ -1,9 +1,9 @@
 ﻿using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.Minecraft.GSI;
 using AuroraRgb.Settings;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 
 namespace AuroraRgb.Profiles.Minecraft.Layers;
@@ -19,11 +19,17 @@ public partial class MinecraftBackgroundLayerHandlerProperties : LayerHandlerPro
     }
 }
 
-public class MinecraftBackgroundLayerHandler() : LayerHandler<MinecraftBackgroundLayerHandlerProperties>("Background Layer")
+public class MinecraftBackgroundLayerHandler() : LayerHandler<MinecraftBackgroundLayerHandlerProperties>("Background Layer"), ILayerEditorSource
 {
-    protected override UserControl CreateControl() {
-        return new Control_MinecraftBackgroundLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Day Time Color", (MinecraftBackgroundLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Night Time Color", (MinecraftBackgroundLayerHandlerProperties properties) => properties.SecondaryColor)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (MinecraftBackgroundLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "Minecraft Background Layer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState) {
         if (gameState is not GameStateMinecraft stateMinecraft) return EffectLayer;

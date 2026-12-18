@@ -7,7 +7,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows;
 using AuroraRgb.Devices;
 using AuroraRgb.Modules.GameStateListen;
 using AuroraRgb.Modules.ProcessMonitor;
@@ -53,17 +52,26 @@ public sealed class LightingStateManager : IDisposable
     private readonly Task<PluginManager> _pluginManager;
     private readonly Task<DeviceManager> _deviceManager;
     private readonly Task<ActiveProcessMonitor> _activeProcessMonitor;
+    private readonly Action<Exception>? _reportUpdateError;
 
     private bool Initialized { get; set; }
 
     public LightingStateManager(Task<PluginManager> pluginManager,
         Task<DeviceManager> deviceManager, Task<ActiveProcessMonitor> activeProcessMonitor, Task<RunningProcessMonitor> runningProcessMonitor)
+        : this(pluginManager, deviceManager, activeProcessMonitor, runningProcessMonitor, null, null)
+    {
+    }
+
+    internal LightingStateManager(Task<PluginManager> pluginManager, Task<DeviceManager> deviceManager,
+        Task<ActiveProcessMonitor> activeProcessMonitor, Task<RunningProcessMonitor> runningProcessMonitor,
+        Func<bool>? isRecordingKeybind, Action<Exception>? reportUpdateError)
     {
         _pluginManager = pluginManager;
         _deviceManager = deviceManager;
         _activeProcessMonitor = activeProcessMonitor;
+        _reportUpdateError = reportUpdateError;
         
-        ApplicationManager = new ApplicationManager(runningProcessMonitor, activeProcessMonitor);
+        ApplicationManager = new ApplicationManager(runningProcessMonitor, activeProcessMonitor, isRecordingKeybind);
 
         _updateTimer = new SingleConcurrentThread("LightingStateManager", TimerUpdate, ExceptionCallback, ThreadPriority.Highest);
     }
@@ -149,8 +157,7 @@ public sealed class LightingStateManager : IDisposable
             catch (Exception exc)
             {
                 Global.logger.Error(exc, "ProfilesManager.Update() Exception:");
-                //TODO make below non-blocking
-                MessageBox.Show("Error while updating light effects: " + exc.Message);
+                _reportUpdateError?.Invoke(exc);
             }
         }
         _currentTick += _watch.ElapsedMilliseconds;

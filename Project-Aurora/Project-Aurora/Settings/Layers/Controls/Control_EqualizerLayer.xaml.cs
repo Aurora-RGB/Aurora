@@ -9,10 +9,6 @@ using System.Windows.Threading;
 using AuroraRgb.Bitmaps.GdiPlus;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Modules.AudioCapture;
-using AuroraRgb.Utils;
-using ColorBox.Implementation;
-using Xceed.Wpf.Toolkit;
-using Color = System.Windows.Media.Color;
 using Image = System.Windows.Controls.Image;
 using MessageBox = System.Windows.MessageBox;
 
@@ -23,8 +19,6 @@ namespace AuroraRgb.Settings.Layers.Controls;
 /// </summary>
 public partial class ControlEqualizerLayer
 {
-    private bool _settingsSet;
-
     private Window? _previewWindow;
     private readonly Image _previewImage = new();
     private static bool _previewWindowOpen;
@@ -41,138 +35,9 @@ public partial class ControlEqualizerLayer
         DataContext = dataContext;
     }
 
-    private void SetSettings()
-    {
-        if (DataContext is not EqualizerLayerHandler || _settingsSet) return;
-        affectedKeys.Sequence = ((EqualizerLayerHandler)DataContext).Properties._Sequence;
-
-        eq_type.SelectedValue = ((EqualizerLayerHandler)DataContext).Properties.EqType;
-        eq_view_type.SelectedValue = ((EqualizerLayerHandler)DataContext).Properties.ViewType;
-        eq_background_mode.SelectedValue = ((EqualizerLayerHandler)DataContext).Properties.BackgroundMode;
-        Clr_primary_color.SelectedColor = ColorUtils.DrawingColorToMediaColor(
-            ((EqualizerLayerHandler)DataContext).Properties._PrimaryColor ?? System.Drawing.Color.Empty);
-        Clr_secondary_color.SelectedColor = ColorUtils.DrawingColorToMediaColor(((EqualizerLayerHandler)DataContext).Properties.SecondaryColor);
-
-        var brush = ((EqualizerLayerHandler)DataContext).Properties.Gradient.GetMediaBrush();
-        try
-        {
-            gradient_editor.Brush = brush;
-        }
-        catch (Exception exc)
-        {
-            Global.logger.Error(exc, "Could not set brush");
-        }
-
-        updown_max_amplitude_value.Value = (int)((EqualizerLayerHandler)DataContext).Properties.MaxAmplitude;
-        Clr_dim_color.SelectedColor = ColorUtils.DrawingColorToMediaColor(((EqualizerLayerHandler)DataContext).Properties.DimColor);
-        lstbx_frequencies.ItemsSource = ((EqualizerLayerHandler)DataContext).Properties.Frequencies;
-        chkbox_scale_with_system_volume.IsChecked = ((EqualizerLayerHandler)DataContext).Properties.ScaleWithSystemVolume;
-        UpdownDecayInput.Value = ((EqualizerLayerHandler)DataContext).Properties.Decay;
-
-        _settingsSet = true;
-    }
-
-    private void eq_type_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (IsLoaded && _settingsSet && DataContext is EqualizerLayerHandler && sender is ComboBox comboBox)
-            ((EqualizerLayerHandler)DataContext).Properties.EqType = (EqualizerType)comboBox.SelectedValue;
-    }
-
-    private void eq_view_type_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (IsLoaded && _settingsSet && DataContext is EqualizerLayerHandler && sender is ComboBox comboBox)
-            ((EqualizerLayerHandler)DataContext).Properties.ViewType = (EqualizerPresentationType)comboBox.SelectedValue;
-    }
-
-    private void eq_background_mode_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (IsLoaded && _settingsSet && DataContext is EqualizerLayerHandler && sender is ComboBox comboBox)
-            ((EqualizerLayerHandler)DataContext).Properties.BackgroundMode = (EqualizerBackgroundMode)comboBox.SelectedValue;
-    }
-
-    private void Clr_primary_color_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
-    {
-        if (IsLoaded && _settingsSet && DataContext is EqualizerLayerHandler &&
-            sender is ColorPicker { SelectedColor: { } } picker)
-            ((EqualizerLayerHandler)DataContext).Properties._PrimaryColor =
-                ColorUtils.MediaColorToDrawingColor(picker.SelectedColor.Value);
-    }
-
-    private void Clr_secondary_color_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
-    {
-        if (IsLoaded && _settingsSet && DataContext is EqualizerLayerHandler &&
-            (sender as ColorPicker)?.SelectedColor != null)
-            ((EqualizerLayerHandler)DataContext).Properties.SecondaryColor =
-                ColorUtils.MediaColorToDrawingColor(((ColorPicker)sender).SelectedColor.Value);
-    }
-
-    private void Gradient_editor_BrushChanged(object? sender, BrushChangedEventArgs e)
-    {
-        if (IsLoaded && _settingsSet && DataContext is EqualizerLayerHandler && sender is ColorBox.Implementation.ColorBox box)
-            ((EqualizerLayerHandler)DataContext).Properties.Gradient = new EffectBrush(box.Brush);
-    }
-
-    private void Button_SetGradientRainbow_Click(object? sender, RoutedEventArgs e)
-    {
-        ((EqualizerLayerHandler)DataContext).Properties.Gradient = new EffectBrush(ColorSpectrum.Rainbow);
-
-        var brush = ((EqualizerLayerHandler)DataContext).Properties.Gradient.GetMediaBrush();
-        try
-        {
-            gradient_editor.Brush = brush;
-        }
-        catch (Exception exc)
-        {
-            Global.logger.Error(exc, "Could not set brush");
-        }
-    }
-
-    private void Button_SetGradientRainbowLoop_Click(object? sender, RoutedEventArgs e)
-    {
-        ((EqualizerLayerHandler)DataContext).Properties.Gradient = new EffectBrush(ColorSpectrum.RainbowLoop);
-
-        var brush = ((EqualizerLayerHandler)DataContext).Properties.Gradient.GetMediaBrush();
-        try
-        {
-            gradient_editor.Brush = brush;
-        }
-        catch (Exception exc)
-        {
-            Global.logger.Error(exc, "Could not set brush");
-        }
-    }
-
-    private void updown_max_amplitude_value_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
-    {
-        if (IsLoaded && _settingsSet && DataContext is EqualizerLayerHandler layerHandler && (sender as DoubleUpDown)?.Value is { } value)
-            layerHandler.Properties.MaxAmplitude = value;
-    }
-
-    private void chkbox_scale_with_system_sound_Checked(object? sender, RoutedEventArgs e)
-    {
-        if (IsLoaded && _settingsSet && DataContext is EqualizerLayerHandler && (sender as CheckBox)?.IsChecked != null)
-            ((EqualizerLayerHandler)DataContext).Properties.ScaleWithSystemVolume = ((CheckBox)sender).IsChecked.Value;
-    }
-
-    private void Clr_dim_color_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
-    {
-        if (IsLoaded && _settingsSet && DataContext is EqualizerLayerHandler && (sender as ColorPicker)?.SelectedColor != null)
-            ((EqualizerLayerHandler)DataContext).Properties.DimColor = ColorUtils.MediaColorToDrawingColor(((ColorPicker)sender).SelectedColor.Value);
-    }
-
-    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e)
-    {
-        if (e.NewValue is not { } sequence) return;
-
-        if (IsLoaded && _settingsSet && DataContext is EqualizerLayerHandler)
-        {
-            ((EqualizerLayerHandler)DataContext).Properties._Sequence = sequence;
-        }
-    }
-
     private void UserControl_Loaded(object? sender, RoutedEventArgs e)
     {
-        SetSettings();
+        lstbx_frequencies.ItemsSource = ((EqualizerLayerHandler)DataContext).Properties.Frequencies;
         SetDeviceComboBoxSource();
 
         Loaded -= UserControl_Loaded;
@@ -279,13 +144,12 @@ public partial class ControlEqualizerLayer
 
     private void InputOutput_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (!IsLoaded)
+        if (!IsLoaded || InputOutputComboBox.SelectedValue is not DeviceFlow deviceFlow)
         {
             return;
         }
 
         var layerHandler = (EqualizerLayerHandler)DataContext;
-        var deviceFlow = (DeviceFlow)InputOutputComboBox.SelectedValue;
         layerHandler.Properties.DeviceFlow = deviceFlow;
 
         SetDeviceComboBoxSource();
@@ -293,8 +157,7 @@ public partial class ControlEqualizerLayer
 
     private void SetDeviceComboBoxSource()
     {
-        var deviceFlow = (DeviceFlow)InputOutputComboBox.SelectedValue;
-        switch (deviceFlow)
+        switch (InputOutputComboBox.SelectedValue)
         {
             case DeviceFlow.Input:
                 DeviceComboBox.ItemsSource = AudioDevices.RecordingDevices;
@@ -305,15 +168,5 @@ public partial class ControlEqualizerLayer
         }
     }
 
-    private void Updown_decay_value_OnValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
-    {
-        var decayValue = UpdownDecayInput.Value;
-        if (decayValue == null || !IsLoaded)
-        {
-            return;
-        }
 
-        var layerHandler = (EqualizerLayerHandler)DataContext;
-        layerHandler.Properties.Decay = decayValue.Value;
-    }
 }

@@ -8,29 +8,9 @@
              xmlns:logic="clr-namespace:AuroraRgb.Settings.Overrides.Logic"
              x:Class="AuroraRgb.Settings.Layers.Controls.Control_AnimationLayer"
              mc:Ignorable="d" Loaded="UserControl_Loaded">
-    <Grid>
-        <GroupBox Header="Animation" Height="49" Width="590" HorizontalAlignment="Left" VerticalAlignment="Top">
-            <Grid>
-                <Button x:Name="btnEditAnimation" Content="Edit Animation" HorizontalAlignment="Left" VerticalAlignment="Top" Click="btnEditAnimation_Click" Width="142" Height="23"/>
-
-                <Label Content="Animation Duration:" Margin="0,-1,261,0" HorizontalAlignment="Right" VerticalAlignment="Top" Width="118"/>
-                <xctk:DoubleUpDown x:Name="updownAnimationDuration" HorizontalAlignment="Right" Height="20" Margin="0,2,201,0" VerticalAlignment="Top" Width="60" Value="0" Minimum="0.1" Maximum="1024" Increment="0.1" ValueChanged="updownAnimationDuration_ValueChanged" />
-                <Label Content="secs" Margin="0,-1,169,0" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-
-                <Label Content="Repeat Times:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,-1,68,0" />
-                <xctk:IntegerUpDown x:Name="updownAnimationRepeat" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,4,0" Width="60" Minimum="0" Maximum="1024" Increment="1" ValueChanged="updownAnimationRepeat_ValueChanged" />
-            </Grid>
-        </GroupBox>
-
-        <GroupBox Header="Keys" Margin="0,53,0,0" Width="242" HorizontalAlignment="Left">
-            <Grid>
-                <CheckBox x:Name="chkboxForceKeySequence" Content="Display Only on Key Sequence keys" HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" Checked="chkboxForceKeySequence_Checked" Unchecked="chkboxForceKeySequence_Checked"/>
-                <CheckBox x:Name="chkboxScaleToKeySequence" Content="Scale to Key Sequence bounds" HorizontalAlignment="Left" Margin="0,21,0,0" VerticalAlignment="Top" Checked="chkboxScaleToKeySequence_Checked" Unchecked="chkboxScaleToKeySequence_Checked"/>
-                <controls:KeySequence x:Name="KeySequence_keys" Margin="0,42,0,0" HorizontalAlignment="Left" Width="230" RecordingTag="SolidColorLayer" Title="Affected Keys" SequenceUpdated="KeySequence_keys_SequenceUpdated"/>
-            </Grid>
-        </GroupBox>
-
-        <GroupBox x:Name="triggerGroupbox" Header="Trigger" Margin="257,53,0,0" Width="333" MinHeight="299" HorizontalAlignment="Left">
+    <StackPanel>
+        <Button Content="Edit Animation" HorizontalAlignment="Left" Margin="0,0,0,6" Click="btnEditAnimation_Click" />
+        <GroupBox x:Name="triggerGroupbox" Header="Trigger" Width="333" Padding="6" HorizontalAlignment="Left">
             <ScrollViewer>
                 <Grid>
                     <Grid x:Name="triggerGridLayout">
@@ -84,5 +64,6 @@
                 </Grid>
             </ScrollViewer>
         </GroupBox>
-    </Grid>
+
+    </StackPanel>
 </UserControl>

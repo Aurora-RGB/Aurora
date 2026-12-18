@@ -2,12 +2,11 @@
 using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Timers;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Modules;
 using AuroraRgb.Modules.Inputs;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Newtonsoft.Json;
@@ -60,7 +59,7 @@ public sealed partial class TimerLayerHandlerProperties : LayerHandlerProperties
     }
 }
 
-public class TimerLayerHandler : LayerHandler<TimerLayerHandlerProperties, BitmapEffectLayer> {
+public class TimerLayerHandler : LayerHandler<TimerLayerHandlerProperties, BitmapEffectLayer>, ILayerEditorSource {
     private readonly CustomTimer _timer;
     private bool _isActive;
 
@@ -83,9 +82,19 @@ public class TimerLayerHandler : LayerHandler<TimerLayerHandlerProperties, Bitma
         base.Dispose();
     }
 
-    protected override UserControl CreateControl() {
-        return new Control_TimerLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Default Color", (TimerLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Active Color", (TimerLayerHandlerProperties properties) => properties.SecondaryColor),
+            LayerEditorField.For("Duration (ms)", (TimerLayerHandlerProperties properties) => properties.Duration),
+            LayerEditorField.For("Animation type", (TimerLayerHandlerProperties properties) => properties.AnimationType),
+            LayerEditorField.For("Repeat action", (TimerLayerHandlerProperties properties) => properties.RepeatAction)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Trigger Keys", (TimerLayerHandlerProperties properties) => properties.TriggerKeys),
+            LayerEditorField.For("Affected Keys", (TimerLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "ToggleKeyLayer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState) {
         if (Invalidated)

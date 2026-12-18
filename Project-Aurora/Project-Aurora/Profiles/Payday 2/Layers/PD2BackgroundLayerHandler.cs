@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.Payday_2.GSI;
 using AuroraRgb.Profiles.Payday_2.GSI.Nodes;
 using AuroraRgb.Settings;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Common.Devices;
 using Newtonsoft.Json;
@@ -17,62 +17,110 @@ public partial class PD2BackgroundLayerHandlerProperties : LayerHandlerPropertie
     private Color? _ambientColor;
 
     [JsonProperty("_AmbientColor")]
-    public Color AmbientColor => Logic?._AmbientColor ?? _ambientColor ?? Color.Empty;
+    public Color AmbientColor
+    {
+        get => Logic?._AmbientColor ?? _ambientColor ?? Color.Empty;
+        set => _ambientColor = value;
+    }
 
     private Color? _assaultColor;
 
     [JsonProperty("_AssaultColor")]
-    public Color AssaultColor => Logic?._AssaultColor ?? _assaultColor ?? Color.Empty;
+    public Color AssaultColor
+    {
+        get => Logic?._AssaultColor ?? _assaultColor ?? Color.Empty;
+        set => _assaultColor = value;
+    }
 
     private Color? _wintersColor;
 
     [JsonProperty("_WintersColor")]
-    public Color WintersColor => Logic?._WintersColor ?? _wintersColor ?? Color.Empty;
+    public Color WintersColor
+    {
+        get => Logic?._WintersColor ?? _wintersColor ?? Color.Empty;
+        set => _wintersColor = value;
+    }
 
     private float? _assaultSpeedMultiplier;
 
     [JsonProperty("_AssaultSpeedMultiplier")]
-    public float AssaultSpeedMultiplier => Logic?._AssaultSpeedMultiplier ?? _assaultSpeedMultiplier ?? 0.0F;
+    public float AssaultSpeedMultiplier
+    {
+        get => Logic?._AssaultSpeedMultiplier ?? _assaultSpeedMultiplier ?? 0.0F;
+        set => _assaultSpeedMultiplier = value;
+    }
 
     private Color? _assaultFadeColor;
 
     [JsonProperty("_AssaultFadeColor")]
-    public Color AssaultFadeColor => Logic?._AssaultFadeColor ?? _assaultFadeColor ?? Color.Empty;
+    public Color AssaultFadeColor
+    {
+        get => Logic?._AssaultFadeColor ?? _assaultFadeColor ?? Color.Empty;
+        set => _assaultFadeColor = value;
+    }
 
     private bool? _assaultAnimationEnabled;
 
     [JsonProperty("_AssaultAnimationEnabled")]
-    public bool AssaultAnimationEnabled => Logic?._AssaultAnimationEnabled ?? _assaultAnimationEnabled ?? false;
+    public bool AssaultAnimationEnabled
+    {
+        get => Logic?._AssaultAnimationEnabled ?? _assaultAnimationEnabled ?? false;
+        set => _assaultAnimationEnabled = value;
+    }
 
     private Color? _lowSuspicionColor;
 
     [JsonProperty("_LowSuspicionColor")]
-    public Color LowSuspicionColor => Logic?._LowSuspicionColor ?? _lowSuspicionColor ?? Color.Empty;
+    public Color LowSuspicionColor
+    {
+        get => Logic?._LowSuspicionColor ?? _lowSuspicionColor ?? Color.Empty;
+        set => _lowSuspicionColor = value;
+    }
 
     private Color? _mediumSuspicionColor;
 
     [JsonProperty("_MediumSuspicionColor")]
-    public Color MediumSuspicionColor => Logic?._MediumSuspicionColor ?? _mediumSuspicionColor ?? Color.Empty;
+    public Color MediumSuspicionColor
+    {
+        get => Logic?._MediumSuspicionColor ?? _mediumSuspicionColor ?? Color.Empty;
+        set => _mediumSuspicionColor = value;
+    }
 
     private Color? _highSuspicionColor;
 
     [JsonProperty("_HighSuspicionColor")]
-    public Color HighSuspicionColor => Logic?._HighSuspicionColor ?? _highSuspicionColor ?? Color.Empty;
+    public Color HighSuspicionColor
+    {
+        get => Logic?._HighSuspicionColor ?? _highSuspicionColor ?? Color.Empty;
+        set => _highSuspicionColor = value;
+    }
 
     private bool? _showSuspicion;
 
     [JsonProperty("_ShowSuspicion")]
-    public bool ShowSuspicion => Logic?._ShowSuspicion ?? _showSuspicion ?? false;
+    public bool ShowSuspicion
+    {
+        get => Logic?._ShowSuspicion ?? _showSuspicion ?? false;
+        set => _showSuspicion = value;
+    }
 
     private PercentEffectType? _suspicionEffectType;
 
     [JsonProperty("_SuspicionEffectType")]
-    public PercentEffectType SuspicionEffectType => Logic?._SuspicionEffectType ?? _suspicionEffectType ?? PercentEffectType.AllAtOnce;
+    public PercentEffectType SuspicionEffectType
+    {
+        get => Logic?._SuspicionEffectType ?? _suspicionEffectType ?? PercentEffectType.AllAtOnce;
+        set => _suspicionEffectType = value;
+    }
 
     private bool? _peripheralUse;
 
     [JsonProperty("_PeripheralUse")]
-    public bool PeripheralUse => Logic?._PeripheralUse ?? _peripheralUse ?? false;
+    public bool PeripheralUse
+    {
+        get => Logic?._PeripheralUse ?? _peripheralUse ?? false;
+        set => _peripheralUse = value;
+    }
 
     public override void Default()
     {
@@ -93,15 +141,32 @@ public partial class PD2BackgroundLayerHandlerProperties : LayerHandlerPropertie
     }
 }
 
-public class PD2BackgroundLayerHandler : LayerHandler<PD2BackgroundLayerHandlerProperties, BitmapEffectLayer>
+public class PD2BackgroundLayerHandler : LayerHandler<PD2BackgroundLayerHandlerProperties, BitmapEffectLayer>, ILayerEditorSource
 {
     private float _noReturnFlashamount = 1.0f;
     private float _noReturnTimeleft;
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_PD2BackgroundLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            new LayerEditorPanel("Background",
+                LayerEditorField.For("Ambient Color", (PD2BackgroundLayerHandlerProperties properties) => properties.AmbientColor),
+                LayerEditorField.For("Use background color with other peripheral devices", (PD2BackgroundLayerHandlerProperties properties) => properties.PeripheralUse)),
+            new LayerEditorPanel("Assault",
+                LayerEditorField.For("Assault Color", (PD2BackgroundLayerHandlerProperties properties) => properties.AssaultColor),
+                LayerEditorField.For("Captain Winters Color", (PD2BackgroundLayerHandlerProperties properties) => properties.WintersColor),
+                LayerEditorField.For("Assault Speed", (PD2BackgroundLayerHandlerProperties properties) => properties.AssaultSpeedMultiplier)
+                    with { Number = new(0.5, 1.5, null) { Slider = true, Format = "x {0:0.00}" } },
+                LayerEditorField.For("Assault Fade Color", (PD2BackgroundLayerHandlerProperties properties) => properties.AssaultFadeColor),
+                LayerEditorField.For("Enable assault animation", (PD2BackgroundLayerHandlerProperties properties) => properties.AssaultAnimationEnabled))),
+        new LayerEditorColumn(
+            new LayerEditorPanel("Suspicion",
+                LayerEditorField.For("Show the suspicion meter in the background", (PD2BackgroundLayerHandlerProperties properties) => properties.ShowSuspicion),
+                LayerEditorField.For("Low Suspicion Color", (PD2BackgroundLayerHandlerProperties properties) => properties.LowSuspicionColor),
+                LayerEditorField.For("Medium Suspicion Color", (PD2BackgroundLayerHandlerProperties properties) => properties.MediumSuspicionColor),
+                LayerEditorField.For("High Suspicion Color", (PD2BackgroundLayerHandlerProperties properties) => properties.HighSuspicionColor),
+                LayerEditorField.For("Suspicion Effect Type", (PD2BackgroundLayerHandlerProperties properties) => properties.SuspicionEffectType))));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState state)
     {

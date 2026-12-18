@@ -1,21 +1,22 @@
 ﻿using System.ComponentModel;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 
 namespace AuroraRgb.Settings.Layers;
 
-public class SolidColorLayerHandler() : LayerHandler<LayerHandlerProperties>("SolidColorLayer")
+public class SolidColorLayerHandler() : LayerHandler<LayerHandlerProperties>("SolidColorLayer"), ILayerEditorSource
 {
     private KeySequence _propertiesSequence = new();
     private Color _color = Color.Transparent;
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_SolidColorLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(new LayerEditorColumn(
+        LayerEditorField.For("Color", (LayerHandlerProperties properties) => properties._PrimaryColor),
+        LayerEditorField.For("Affected Keys", (LayerHandlerProperties properties) => properties._Sequence)
+            with { RecordingTag = "SolidColorLayer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

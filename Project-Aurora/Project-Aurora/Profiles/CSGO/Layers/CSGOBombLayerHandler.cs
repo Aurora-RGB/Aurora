@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.CSGO.GSI;
 using AuroraRgb.Profiles.CSGO.GSI.Nodes;
 using AuroraRgb.Settings;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Common.Devices;
 using Newtonsoft.Json;
@@ -59,7 +59,7 @@ public partial class CSGOBombLayerHandlerProperties : LayerHandlerProperties2Col
     }
 }
 
-public class CSGOBombLayerHandler() : LayerHandler<CSGOBombLayerHandlerProperties>("CSGO - Bomb Effect")
+public class CSGOBombLayerHandler() : LayerHandler<CSGOBombLayerHandlerProperties>("CSGO - Bomb Effect"), ILayerEditorSource
 {
     private readonly Stopwatch _bombTimer = new();
 
@@ -68,10 +68,16 @@ public class CSGOBombLayerHandler() : LayerHandler<CSGOBombLayerHandlerPropertie
     private long _bombFlashTime;
     private long _bombFlashEdat;
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_CSGOBombLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Bomb Flash Color", (CSGOBombLayerHandlerProperties properties) => properties.FlashColor),
+            LayerEditorField.For("Bomb Primed Color", (CSGOBombLayerHandlerProperties properties) => properties.PrimedColor),
+            LayerEditorField.For("Use gradual effect", (CSGOBombLayerHandlerProperties properties) => properties.GradualEffect)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (CSGOBombLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "CSGO - Bomb Effect" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

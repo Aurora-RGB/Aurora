@@ -206,8 +206,20 @@ public class RealColorConverter : IValueConverter
 /// </summary>
 public class EffectMediaBrushConverter : IValueConverter
 {
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => ((EffectBrush)value).GetMediaBrush();
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => new EffectBrush((Brush)value);
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => (value as EffectBrush)?.ToMediaBrush();
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => (value as Brush)?.ToEffectBrush();
+}
+
+/// <summary>
+/// Converts a media color to a solid brush for display.
+/// </summary>
+public class ColorToBrushConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        new SolidColorBrush(value as MediaColor? ?? MediaColor.FromArgb(0, 0, 0, 0));
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotImplementedException();
 }
 
 public class BoolToColorConverter : IValueConverter
@@ -216,16 +228,16 @@ public class BoolToColorConverter : IValueConverter
 
     public static readonly Tuple<DrawingColor, DrawingColor> TextRedWhite = new(DrawingColor.Red, DrawingColor.FromArgb(255, 186, 186, 186));
 
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        bool b = (bool)(value ?? false);
-        Tuple<DrawingColor, DrawingColor> clrs = parameter as Tuple<DrawingColor, DrawingColor> ?? TextWhiteRed;
-        DrawingColor clr = b ? clrs.Item1 : clrs.Item2;
+        var b = (bool)(value ?? false);
+        var clrs = parameter as Tuple<DrawingColor, DrawingColor> ?? TextWhiteRed;
+        var clr = b ? clrs.Item1 : clrs.Item2;
 
         return new SolidColorBrush(ColorUtils.DrawingColorToMediaColor(clr));
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         throw new NotImplementedException();
     }

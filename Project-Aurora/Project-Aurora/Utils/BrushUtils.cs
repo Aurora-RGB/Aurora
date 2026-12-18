@@ -2,12 +2,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Drawing.Drawing2D;
-using System.Globalization;
 using System.Linq;
-using System.Windows.Data;
 using AuroraRgb.EffectsEngine;
+using Common.Utils;
 using D = System.Drawing;
-using M = System.Windows.Media;
 
 namespace AuroraRgb.Utils
 {
@@ -121,7 +119,7 @@ namespace AuroraRgb.Utils
             // At this point, offset is determined to be between two stops, so find which two and then interpolate them.
             for (var i = 1; i < _stops.Count; i++) {
                 if (offset > _stops.Keys[i - 1] && offset < _stops.Keys[i])
-                    return ColorUtils.BlendColors(
+                    return CommonColorUtils.BlendColors(
                         _stops.Values[i - 1],
                         _stops.Values[i],
                         (offset - _stops.Keys[i - 1]) / (_stops.Keys[i] - _stops.Keys[i - 1])
@@ -142,43 +140,13 @@ namespace AuroraRgb.Utils
             _stops[offset] = color;
         }
 
-        /// <summary>
-        /// Creates a new media brush from this stop collection.
-        /// </summary>
-        public M.LinearGradientBrush ToMediaBrush() {
-            M.GradientStopCollection gsc;
-            if (_stops.Count == 0)
-                gsc = new M.GradientStopCollection(new[] { new M.GradientStop(M.Colors.Transparent, 0), new M.GradientStop(M.Colors.Transparent, 1) });
-            else if (_stops.Count == 1)
-                gsc = new M.GradientStopCollection(new[] { new M.GradientStop(_stops.Values[0].ToMediaColor(), 0), new M.GradientStop(_stops.Values[0].ToMediaColor(), 1) });
-            else
-                gsc = new M.GradientStopCollection(_stops.Select(s => new M.GradientStop(s.Value.ToMediaColor(), s.Key)));
-            return new M.LinearGradientBrush(gsc);
-        }
-
-        /// <summary>
-        /// Creates a new stop collection from the given media brush.
-        /// </summary>
-        public static ColorStopCollection FromMediaBrush(M.Brush brush)
+        internal IEnumerable<KeyValuePair<float, D.Color>> GetGradientStops()
         {
-            switch (brush)
-            {
-                case M.GradientBrush gb:
-                {
-                    var colorPositions = gb.GradientStops
-                        .GroupBy(gs => gs.Offset)
-                        .Distinct()
-                        .ToDictionary(
-                            gs => (float)gs.First().Offset,
-                            gs => gs.First().Color.ToDrawingColor()
-                        );
-                    return new ColorStopCollection(colorPositions);
-                }
-                case M.SolidColorBrush sb:
-                    return new ColorStopCollection { { 0f, sb.Color.ToDrawingColor() } };
-                default:
-                    throw new InvalidOperationException($"Brush of type '{brush.GetType().Name} could not be converted to a ColorStopCollection.");
-            }
+            if (_stops.Count > 1)
+                return _stops;
+
+            var color = _stops.Count == 0 ? D.Color.Transparent : _stops.Values[0];
+            return [KeyValuePair.Create(0f, color), KeyValuePair.Create(1f, color)];
         }
 
         /// <summary>
@@ -193,14 +161,5 @@ namespace AuroraRgb.Utils
         public IEnumerator<KeyValuePair<float, D.Color>> GetEnumerator() => ((IEnumerable<KeyValuePair<float, D.Color>>)_stops).GetEnumerator();
         IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable<KeyValuePair<float, D.Color>>)_stops).GetEnumerator();
         #endregion
-    }
-
-    /// <summary>
-    /// Converter that converts a <see cref="M.Color"/> into a <see cref="M.SolidColorBrush"/>.
-    /// Does not support converting back.
-    /// </summary>
-    public class ColorToBrushConverter : IValueConverter {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => new M.SolidColorBrush((value as M.Color?) ?? M.Color.FromArgb(0, 0, 0, 0));
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotImplementedException();
     }
 }

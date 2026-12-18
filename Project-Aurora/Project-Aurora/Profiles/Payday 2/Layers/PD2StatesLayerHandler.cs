@@ -1,11 +1,11 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.Payday_2.GSI;
 using AuroraRgb.Profiles.Payday_2.GSI.Nodes;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Common.Devices;
 using Newtonsoft.Json;
@@ -72,14 +72,22 @@ public partial class PD2StatesLayerHandlerProperties : LayerHandlerProperties2Co
 
 }
 
-public class PD2StatesLayerHandler() : LayerHandler<PD2StatesLayerHandlerProperties>("PD2StatesLayerHandler")
+public class PD2StatesLayerHandler() : LayerHandler<PD2StatesLayerHandlerProperties>("PD2StatesLayerHandler"), ILayerEditorSource
 {
     private readonly EffectLayer _swansongLayer = new BitmapEffectLayer("Payday 2 - Swansong", true);
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_PD2StatesLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Downed Color", (PD2StatesLayerHandlerProperties properties) => properties.DownedColor),
+            LayerEditorField.For("Arrested Color", (PD2StatesLayerHandlerProperties properties) => properties.ArrestedColor)),
+        new LayerEditorColumn(
+            new LayerEditorPanel("Swan Song",
+                LayerEditorField.For("Enable Swan Song effect", (PD2StatesLayerHandlerProperties properties) => properties.ShowSwanSong),
+                LayerEditorField.For("Swan Song Color", (PD2StatesLayerHandlerProperties properties) => properties.SwanSongColor),
+                LayerEditorField.For("Swan Song Speed", (PD2StatesLayerHandlerProperties properties) => properties.SwanSongSpeedMultiplier)
+                    with { Number = new(0.5, 1.5, null) { Slider = true, Format = "x {0:0.00}" } })));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

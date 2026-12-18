@@ -1,7 +1,6 @@
-﻿using System.Windows.Controls;
-using AuroraRgb.EffectsEngine;
+﻿using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Common.Utils;
@@ -36,16 +35,24 @@ namespace AuroraRgb.Settings.Layers
 
     [LogicOverrideIgnoreProperty("_PrimaryColor")]
     [LogicOverrideIgnoreProperty("SecondaryColor")]
-    public class GradientFillLayerHandler : LayerHandler<GradientFillLayerHandlerProperties>
+    public class GradientFillLayerHandler : LayerHandler<GradientFillLayerHandlerProperties>, ILayerEditorSource
     {
         public GradientFillLayerHandler() : base("GradientFillLayer")
         {
         }
 
-        protected override UserControl CreateControl()
-        {
-            return new Control_GradientFillLayer(this);
-        }
+        private static readonly LayerEditorDefinition Definition = new(
+            new LayerEditorColumn(
+                LayerEditorField.For("Gradient", (GradientFillLayerHandlerProperties properties) => properties.GradientConfig.Brush)
+                    with { GradientPresets = true },
+                LayerEditorField.For("Effect Speed", (GradientFillLayerHandlerProperties properties) => properties.GradientConfig.Speed)
+                    with { Number = new(1, 10, 0.25) { Slider = true, Format = "x {0:0.##}" } },
+                LayerEditorField.For("Fill entire keyboard canvas", (GradientFillLayerHandlerProperties properties) => properties._FillEntireKeyboard)),
+            new LayerEditorColumn(
+                LayerEditorField.For("Affected Keys", (GradientFillLayerHandlerProperties properties) => properties._Sequence)
+                    with { RecordingTag = "SolidColorLayer" }));
+
+        public LayerEditorDefinition GetEditorDefinition() => Definition;
 
         public override EffectLayer Render(IGameState gamestate)
         {

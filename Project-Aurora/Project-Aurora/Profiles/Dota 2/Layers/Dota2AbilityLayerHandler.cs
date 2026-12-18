@@ -1,11 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.Dota_2.GSI;
 using AuroraRgb.Profiles.Dota_2.GSI.Nodes;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Common.Devices;
 using Newtonsoft.Json;
@@ -48,12 +48,17 @@ public partial class Dota2AbilityLayerHandlerProperties : LayerHandlerProperties
     }
 }
 
-public class Dota2AbilityLayerHandler() : LayerHandler<Dota2AbilityLayerHandlerProperties>("Dota 2 - Abilities")
+public class Dota2AbilityLayerHandler() : LayerHandler<Dota2AbilityLayerHandlerProperties>("Dota 2 - Abilities"), ILayerEditorSource
 {
-    protected override UserControl CreateControl()
-    {
-        return new Control_Dota2AbilityLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Can Cast Ability Color", (Dota2AbilityLayerHandlerProperties properties) => properties.CanCastAbilityColor),
+            LayerEditorField.For("Cannot Cast Ability Color", (Dota2AbilityLayerHandlerProperties properties) => properties.CanNotCastAbilityColor)),
+        new LayerEditorColumn(
+            new LayerEditorPanel("Ability Keys",
+                new LayerEditorKeySlots(nameof(Dota2AbilityLayerHandlerProperties.AbilityKeys), "1st", "2nd", "3rd", "4th", "5th", "Ultimate"))));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     private readonly HashSet<string> _ignoredAbilities = ["seasonal", "high_five"];
 

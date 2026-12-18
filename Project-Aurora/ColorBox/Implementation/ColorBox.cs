@@ -705,7 +705,7 @@ public class ColorBox : Control
         _BrushSetInternally = true;
         try
         {
-            Brush = brush;
+            SetCurrentValue(BrushProperty, brush);
         }
         finally
         {

@@ -1,9 +1,8 @@
 ﻿using System;
-using System.Windows.Controls;
 using AuroraRgb.Bitmaps.GdiPlus;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Common.Utils;
@@ -37,7 +36,7 @@ public partial class GradientLayerHandlerProperties : LayerHandlerProperties2Col
 
 [LogicOverrideIgnoreProperty("_PrimaryColor")]
 [LogicOverrideIgnoreProperty("SecondaryColor")]
-public class GradientLayerHandler : LayerHandler<GradientLayerHandlerProperties, BitmapEffectLayer>
+public class GradientLayerHandler : LayerHandler<GradientLayerHandlerProperties, BitmapEffectLayer>, ILayerEditorSource
 {
     private readonly BitmapEffectLayer _tempLayerWrapped = new("GradientLayer - Colors", true);
     private readonly Action<GdiBitmap> _gradientRenderFunc;
@@ -51,10 +50,23 @@ public class GradientLayerHandler : LayerHandler<GradientLayerHandlerProperties,
         };
     }
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_GradientLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Gradient", (GradientLayerHandlerProperties properties) => properties.GradientConfig.Brush)
+                with { GradientPresets = true },
+            LayerEditorField.For("Wave Size (%)", (GradientLayerHandlerProperties properties) => properties.GradientConfig.GradientSize)
+                with { Number = new(0, 100, 0.25) { Slider = true, Format = "{0:0.##} %" } },
+            LayerEditorField.For("Effect Speed", (GradientLayerHandlerProperties properties) => properties.GradientConfig.Speed)
+                with { Number = new(1, 10, 0.25) { Slider = true, Format = "x {0:0.##}" } },
+            LayerEditorField.For("Effect Angle (degrees)", (GradientLayerHandlerProperties properties) => properties.GradientConfig.Angle)
+                with { Number = new(-360, 360, 1) { WholeNumbers = true } },
+            LayerEditorField.For("Animation Type", (GradientLayerHandlerProperties properties) => properties.GradientConfig.AnimationType),
+            LayerEditorField.For("Reverse animation direction", (GradientLayerHandlerProperties properties) => properties.GradientConfig.AnimationReverse)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (GradientLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "SolidColorLayer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
     public override EffectLayer Render(IGameState gameState)
     {
         if (Invalidated)

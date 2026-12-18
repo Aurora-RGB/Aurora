@@ -1,9 +1,9 @@
 ﻿using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.ETS2.GSI;
 using AuroraRgb.Settings;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using Common.Devices;
 using Newtonsoft.Json;
 
@@ -53,10 +53,19 @@ public partial class Ets2BlinkerLayerHandlerProperties : LayerHandlerProperties2
     }
 }
 
-public class ETS2BlinkerLayerHandler() : LayerHandler<Ets2BlinkerLayerHandlerProperties>("Ets2BlinkerLayerHandler") {
-    protected override UserControl CreateControl() {
-        return new Control_ETS2BlinkerLayer(this);
-    }
+public class ETS2BlinkerLayerHandler() : LayerHandler<Ets2BlinkerLayerHandlerProperties>("Ets2BlinkerLayerHandler"), ILayerEditorSource {
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Blinker On Color", (Ets2BlinkerLayerHandlerProperties properties) => properties.BlinkerOnColor),
+            LayerEditorField.For("Blinker Off Color", (Ets2BlinkerLayerHandlerProperties properties) => properties.BlinkerOffColor)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Left Blinker Keys", (Ets2BlinkerLayerHandlerProperties properties) => properties.LeftBlinkerSequence)
+                with { RecordingTag = "ETS2 - Left Blinker" }),
+        new LayerEditorColumn(
+            LayerEditorField.For("Right Blinker Keys", (Ets2BlinkerLayerHandlerProperties properties) => properties.RightBlinkerSequence)
+                with { RecordingTag = "ETS2 - Right Blinker" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gamestate) {
         if (gamestate is not GameState_ETS2 stateEts2) return EmptyLayer.Instance;

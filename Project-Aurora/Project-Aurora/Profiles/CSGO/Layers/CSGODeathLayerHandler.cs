@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.CSGO.GSI;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Common.Utils;
 using Newtonsoft.Json;
@@ -40,16 +40,19 @@ public partial class CSGODeathLayerHandlerProperties : LayerHandlerProperties2Co
 
 }
 
-public class CSGODeathLayerHandler() : LayerHandler<CSGODeathLayerHandlerProperties>("CSGO - Death Effect")
+public class CSGODeathLayerHandler() : LayerHandler<CSGODeathLayerHandlerProperties>("CSGO - Death Effect"), ILayerEditorSource
 {
     private bool _isDead;
     private int _fadeAlpha = 255;
     private long _lastTimeMillis;
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_CSGODeathLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Death Color", (CSGODeathLayerHandlerProperties properties) => properties.DeathColor),
+            LayerEditorField.For("Fade out after (seconds)", (CSGODeathLayerHandlerProperties properties) => properties.FadeOutAfter)
+                with { Number = new(0, 20, 1) }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState state)
     {

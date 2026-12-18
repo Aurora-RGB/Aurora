@@ -4,14 +4,13 @@ using System.Collections.Immutable;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
-using System.Windows.Media;
 using AuroraRgb.Utils;
 using AuroraRgb.Utils.Json;
+using Common.Utils;
 using Newtonsoft.Json;
 using Brush = System.Drawing.Brush;
 using Color = System.Drawing.Color;
 using LinearGradientBrush = System.Drawing.Drawing2D.LinearGradientBrush;
-using Point = System.Windows.Point;
 
 namespace AuroraRgb.EffectsEngine;
 
@@ -52,15 +51,15 @@ public sealed class EffectBrush : IDisposable
     public PointF Center { get; set; }
 
     private Brush? _drawingBrush;
-    private System.Windows.Media.Brush? _mediaBrush;
     private ColorSpectrum? _spectrum;
 
     [JsonConstructor]
-    public EffectBrush(BrushType type, BrushWrap wrap, SortedDictionary<double, Color> colorGradients,
-        PointF start, PointF end, PointF center, Brush drawingBrush, System.Windows.Media.Brush mediaBrush)
+    public EffectBrush(BrushType type, BrushWrap wrap, SortedDictionary<double, Color>? colorGradients,
+        PointF start, PointF end, PointF center)
     {
         Type = type;
         Wrap = wrap;
+        colorGradients ??= new SortedDictionary<double, Color>();
         if (colorGradients.Any(kv => kv.Key > 1))
         {
             colorGradients.Clear();
@@ -77,8 +76,6 @@ public sealed class EffectBrush : IDisposable
         Start = start;
         End = end;
         Center = center;
-        _drawingBrush = drawingBrush;
-        _mediaBrush = mediaBrush;
     }
 
     public EffectBrush()
@@ -242,89 +239,15 @@ public sealed class EffectBrush : IDisposable
         }
     }
 
-    public EffectBrush(System.Windows.Media.Brush? brush)
+    internal static IReadOnlyDictionary<double, Color> PadGradientStops(IEnumerable<KeyValuePair<double, Color>> stops)
     {
-        switch (brush)
-        {
-            case SolidColorBrush colorBrush:
-                Type = BrushType.Solid;
+        var colors = stops.ToImmutableSortedDictionary();
+        if (!colors.ContainsKey(0.0))
+            colors = colors.Add(0.0, colors.IsEmpty ? Color.Transparent : colors.First().Value);
+        if (!colors.ContainsKey(1.0))
+            colors = colors.Add(1.0, colors.Last().Value);
 
-                Wrap = BrushWrap.Repeat;
-
-                ColorGradients = new SortedDictionary<double, Color>
-                {
-                    {0, ColorUtils.MediaColorToDrawingColor(colorBrush.Color)},
-                    {1, ColorUtils.MediaColorToDrawingColor(colorBrush.Color)},
-                };
-                break;
-            case System.Windows.Media.LinearGradientBrush lgb:
-                Type = BrushType.Linear;
-
-                Start = new PointF((float)lgb.StartPoint.X, (float)lgb.StartPoint.Y);
-                End = new PointF((float)lgb.EndPoint.X, (float)lgb.EndPoint.Y);
-                Center = new PointF(0.0f, 0.0f);
-
-                Wrap = lgb.SpreadMethod switch
-                {
-                    GradientSpreadMethod.Pad => BrushWrap.None,
-                    GradientSpreadMethod.Repeat => BrushWrap.Repeat,
-                    GradientSpreadMethod.Reflect => BrushWrap.Reflect,
-                    _ => Wrap
-                };
-
-                ColorGradients = lgb.GradientStops
-                    .Where(stop => (float)stop.Offset >= 0.0f && (float)stop.Offset <= 1.0f)
-                    .DistinctBy(e => e.Offset)
-                    .OrderBy(e => e.Offset)
-                    .ToImmutableSortedDictionary(stop => stop.Offset, stop => ColorUtils.MediaColorToDrawingColor(stop.Color));
-                break;
-            case RadialGradientBrush rgb:
-                Type = BrushType.Radial;
-
-                Start = new PointF(0, 0);
-                End = new PointF((float)rgb.RadiusX * 2.0f, (float)rgb.RadiusY * 2.0f);
-                Center = new PointF(
-                    (float)rgb.Center.X,
-                    (float)rgb.Center.Y
-                );
-
-                Wrap = rgb.SpreadMethod switch
-                {
-                    GradientSpreadMethod.Pad => BrushWrap.None,
-                    GradientSpreadMethod.Repeat => BrushWrap.Repeat,
-                    GradientSpreadMethod.Reflect => BrushWrap.Reflect,
-                    _ => Wrap
-                };
-
-                ColorGradients = rgb.GradientStops
-                    .Where(stop => (float)stop.Offset >= 0.0f && (float)stop.Offset <= 1.0f)
-                    .OrderBy(e => e.Offset)
-                    .ToImmutableSortedDictionary(stop => stop.Offset, stop => ColorUtils.MediaColorToDrawingColor(stop.Color));
-                break;
-        }
-
-        if (ColorGradients.Count == 0)
-        {
-            ColorGradients = new SortedDictionary<double, Color>
-            {
-                { 0, Color.Transparent },
-                { 1, Color.Transparent },
-            };
-            return;
-        }
-        
-        var addFirstColor = !ColorGradients.ContainsKey(0.0f);
-        var addLastColor = !ColorGradients.ContainsKey(1.0f);
-        
-        if (addFirstColor || addLastColor)
-        {
-            var dict = new Dictionary<double, Color>(ColorGradients);
-            if (addFirstColor)
-                dict[0.0] = ColorGradients.FirstOrDefault().Value;
-            if (addLastColor)
-                dict[1.0] = ColorGradients.LastOrDefault().Value;
-            ColorGradients = dict.ToImmutableSortedDictionary();
-        }
+        return colors;
     }
 
     public Brush GetDrawingBrush()
@@ -391,97 +314,6 @@ public sealed class EffectBrush : IDisposable
         return brush;
     }
 
-    public System.Windows.Media.Brush GetMediaBrush()
-    {
-        if (_mediaBrush != null) return _mediaBrush;
-        switch (Type)
-        {
-            case BrushType.Solid:
-            {
-                var brush = new SolidColorBrush(
-                    ColorUtils.DrawingColorToMediaColor(ColorGradients[0.0f])
-                );
-                brush.Freeze();
-
-                _mediaBrush = brush;
-                break;
-            }
-            case BrushType.Linear:
-            {
-                var collection = new GradientStopCollection();
-
-                foreach (var kvp in ColorGradients)
-                {
-                    collection.Add(
-                        new GradientStop(
-                            ColorUtils.DrawingColorToMediaColor(kvp.Value),
-                            kvp.Key)
-                    );
-                }
-
-                var brush = new System.Windows.Media.LinearGradientBrush(collection)
-                {
-                    StartPoint = new Point(Start.X, Start.Y),
-                    EndPoint = new Point(End.X, End.Y)
-                };
-
-                brush.SpreadMethod = Wrap switch
-                {
-                    BrushWrap.None => GradientSpreadMethod.Pad,
-                    BrushWrap.Repeat => GradientSpreadMethod.Repeat,
-                    BrushWrap.Reflect => GradientSpreadMethod.Reflect,
-                    _ => brush.SpreadMethod
-                };
-
-                _mediaBrush = brush;
-                break;
-            }
-            case BrushType.Radial:
-            {
-                var collection = new GradientStopCollection();
-
-                foreach (var kvp in ColorGradients)
-                {
-                    collection.Add(
-                        new GradientStop(
-                            ColorUtils.DrawingColorToMediaColor(kvp.Value),
-                            kvp.Key)
-                    );
-                }
-
-                var brush = new RadialGradientBrush(collection)
-                {
-                    Center = new Point(Center.X, Center.Y),
-                    RadiusX = End.X / 2.0,
-                    RadiusY = End.Y / 2.0
-                };
-
-                brush.SpreadMethod = Wrap switch
-                {
-                    BrushWrap.None => GradientSpreadMethod.Pad,
-                    BrushWrap.Repeat => GradientSpreadMethod.Repeat,
-                    BrushWrap.Reflect => GradientSpreadMethod.Reflect,
-                    _ => brush.SpreadMethod
-                };
-
-                _mediaBrush = brush;
-                break;
-            }
-            default:
-            {
-                var brush = new SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(255, 255, 0, 0)
-                );
-                brush.Freeze();
-
-                _mediaBrush = brush;
-                break;
-            }
-        }
-
-        return _mediaBrush;
-    }
-
     public ColorSpectrum GetColorSpectrum()
     {
         if (_spectrum != null)
@@ -524,7 +356,7 @@ public sealed class EffectBrush : IDisposable
         {
             var bgColor = currentSpectrum.GetColorAt(key);
 
-            newSpectrum.SetColorAt(key, ColorUtils.BlendColors(bgColor, value, percent));
+            newSpectrum.SetColorAt(key, CommonColorUtils.BlendColors(bgColor, value, percent));
         }
 
         var returnBrush = new EffectBrush(newSpectrum, Type, Wrap)

@@ -72,7 +72,7 @@ namespace AuroraRgb.Controls
         private static void SequencePropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e) {
             var source = (KeySequence)sender;
             if (e.NewValue is not Settings.KeySequence @new) {
-                source.Sequence = new Settings.KeySequence();
+                source.SetCurrentValue(SequenceProperty, new Settings.KeySequence());
                 return;
             }
 
@@ -275,8 +275,6 @@ namespace AuroraRgb.Controls
             if (seq != null && sender is CheckBox { IsChecked: { } isChecked })
             {
                 seq.Type = isChecked ? KeySequenceType.FreeForm : KeySequenceType.Sequence;
-                Sequence = seq;
-
                 sequence_updateToLayerEditor();
             }
         }
@@ -287,6 +285,7 @@ namespace AuroraRgb.Controls
             {
                 if (Sequence.Type == KeySequenceType.FreeForm && ShowOnCanvas)
                 {
+                    Sequence.Freeform.ValuesChanged -= freeform_updated;
                     Sequence.Freeform.ValuesChanged += freeform_updated;
                     LayerEditor.AddKeySequenceElement(Sequence.Freeform, Color.FromRgb(255, 255, 255), Title);
                 }

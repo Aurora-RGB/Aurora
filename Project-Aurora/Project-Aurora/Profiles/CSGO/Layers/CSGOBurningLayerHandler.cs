@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.CSGO.GSI;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Newtonsoft.Json;
 
@@ -38,15 +38,17 @@ public partial class CSGOBurningLayerHandlerProperties : LayerHandlerProperties2
     }
 }
 
-public class CSGOBurningLayerHandler() : LayerHandler<CSGOBurningLayerHandlerProperties>("CSGO - Burning")
+public class CSGOBurningLayerHandler() : LayerHandler<CSGOBurningLayerHandlerProperties>("CSGO - Burning"), ILayerEditorSource
 {
     private readonly Random _randomizer = new();
     private Color _currentColor = Color.Transparent;
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_CSGOBurningLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Burning Color", (CSGOBurningLayerHandlerProperties properties) => properties.BurningColor),
+            LayerEditorField.For("Animate the burning effect", (CSGOBurningLayerHandlerProperties properties) => properties.Animated)));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

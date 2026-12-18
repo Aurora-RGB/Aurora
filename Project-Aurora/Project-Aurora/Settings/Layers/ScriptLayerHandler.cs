@@ -1,9 +1,8 @@
 ﻿using System;
 using System.ComponentModel;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using Common.Devices;
 using Newtonsoft.Json;
@@ -46,7 +45,7 @@ public partial class ScriptLayerHandlerProperties : LayerHandlerProperties
 
 [LogicOverrideIgnoreProperty("_PrimaryColor")]
 [LogicOverrideIgnoreProperty("_Sequence")]
-public class ScriptLayerHandler : LayerHandler<ScriptLayerHandlerProperties, BitmapEffectLayer>, INotifyPropertyChanged
+public class ScriptLayerHandler : LayerHandler<ScriptLayerHandlerProperties, BitmapEffectLayer>, INotifyPropertyChanged, ILayerEditorSource
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -130,8 +129,9 @@ public class ScriptLayerHandler : LayerHandler<ScriptLayerHandlerProperties, Bit
         base.SetApplication(profile);
     }
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_ScriptLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            new LayerEditorCustomSection("ScriptSettings")));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 }

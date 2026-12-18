@@ -9,12 +9,11 @@ using AuroraRgb.EffectsEngine;
 using AuroraRgb.Modules;
 using AuroraRgb.Modules.Inputs;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Common.Devices;
 using Newtonsoft.Json;
-using UserControl = System.Windows.Controls.UserControl;
 
 namespace AuroraRgb.Settings.Layers;
 
@@ -137,15 +136,23 @@ public partial class ShortcutAssistantLayerHandlerProperties : LayerHandlerPrope
     }
 }
 
-public class ShortcutAssistantLayerHandler() : LayerHandler<ShortcutAssistantLayerHandlerProperties>("Shortcut Assistant")
+public class ShortcutAssistantLayerHandler() : LayerHandler<ShortcutAssistantLayerHandlerProperties>("Shortcut Assistant"), ILayerEditorSource
 {
     private bool _init;
     private IReadOnlyCollection<Keys>? _heldKeys;
 
-    protected override UserControl CreateControl()
-    {
-        return new ControlShortcutAssistantLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Color", (ShortcutAssistantLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Dim the background keys to emphasize the shortcut keys", (ShortcutAssistantLayerHandlerProperties properties) => properties.DimBackground),
+            LayerEditorField.For("Dimming Color", (ShortcutAssistantLayerHandlerProperties properties) => properties.DimColor),
+            LayerEditorField.For("Trigger when any of the same modifier keys are pressed", (ShortcutAssistantLayerHandlerProperties properties) => properties.MergeModifierKey),
+            LayerEditorField.For("Last shortcuts are always highlighted", (ShortcutAssistantLayerHandlerProperties properties) => properties.LeafShortcutAlwaysOn),
+            LayerEditorField.For("Presentation Type", (ShortcutAssistantLayerHandlerProperties properties) => properties.PresentationType)),
+        new LayerEditorColumn(
+            new LayerEditorCustomSection("ShortcutList")));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     /// <summary>
     /// Check if layer effect is active based on what keys are pressed. 

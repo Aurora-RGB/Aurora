@@ -1,9 +1,9 @@
 ﻿using System.Collections.Generic;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.Dota_2.GSI;
 using AuroraRgb.Profiles.Dota_2.GSI.Nodes;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Common.Devices;
 using Newtonsoft.Json;
@@ -82,7 +82,7 @@ public partial class Dota2ItemLayerHandlerProperties : LayerHandlerProperties2Co
 
 }
 
-public class Dota2ItemLayerHandler() : LayerHandler<Dota2ItemLayerHandlerProperties>("Dota 2 - Items")
+public class Dota2ItemLayerHandler() : LayerHandler<Dota2ItemLayerHandlerProperties>("Dota 2 - Items"), ILayerEditorSource
 {
     private static readonly Dictionary<string, Color> ItemColors = new()
     {
@@ -355,10 +355,18 @@ public class Dota2ItemLayerHandler() : LayerHandler<Dota2ItemLayerHandlerPropert
         { "regen", Color.FromArgb(146, 85, 183) }
     };
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_Dota2ItemLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Empty Slot Color", (Dota2ItemLayerHandlerProperties properties) => properties.EmptyItemColor),
+            LayerEditorField.For("Cooldown Color", (Dota2ItemLayerHandlerProperties properties) => properties.ItemCooldownColor),
+            LayerEditorField.For("No Charges Color", (Dota2ItemLayerHandlerProperties properties) => properties.ItemNoChargersColor),
+            LayerEditorField.For("Item Color", (Dota2ItemLayerHandlerProperties properties) => properties.ItemsColor),
+            LayerEditorField.For("Color keys based on item icon color", (Dota2ItemLayerHandlerProperties properties) => properties.UseItemColors)),
+        new LayerEditorColumn(
+            new LayerEditorPanel("Inventory, Backpack and Stash",
+                new LayerEditorKeySlots(nameof(Dota2ItemLayerHandlerProperties.ItemKeys), "Inventory 1", "Inventory 2", "Inventory 3", "Inventory 4", "Inventory 5", "Inventory 6", "Backpack 1", "Backpack 2", "Backpack 3", "Stash 1", "Stash 2", "Stash 3", "Stash 4", "Stash 5", "Stash 6"))));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState state)
     {

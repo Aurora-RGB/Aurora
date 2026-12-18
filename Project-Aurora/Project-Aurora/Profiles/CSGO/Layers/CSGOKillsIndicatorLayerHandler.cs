@@ -1,11 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.CSGO.GSI;
 using AuroraRgb.Profiles.CSGO.GSI.Nodes;
 using AuroraRgb.Settings;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using Common.Devices;
 using Newtonsoft.Json;
 
@@ -42,7 +42,7 @@ public partial class CSGOKillIndicatorLayerHandlerProperties : LayerHandlerPrope
 
 }
 
-public class CSGOKillIndicatorLayerHandler() : LayerHandler<CSGOKillIndicatorLayerHandlerProperties>("CSGO - Kills Indicator")
+public class CSGOKillIndicatorLayerHandler() : LayerHandler<CSGOKillIndicatorLayerHandlerProperties>("CSGO - Kills Indicator"), ILayerEditorSource
 {
     private enum RoundKillType
     {
@@ -66,10 +66,15 @@ public class CSGOKillIndicatorLayerHandler() : LayerHandler<CSGOKillIndicatorLay
     ];
     private int _lastCountedKill;
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_CSGOKillIndicatorLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Regular Kill Color", (CSGOKillIndicatorLayerHandlerProperties properties) => properties.RegularKillColor),
+            LayerEditorField.For("Headshot Kill Color", (CSGOKillIndicatorLayerHandlerProperties properties) => properties.HeadshotKillColor)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (CSGOKillIndicatorLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "CSGO - Kills Indicator" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

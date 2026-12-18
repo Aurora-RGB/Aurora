@@ -1,9 +1,9 @@
 ﻿using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.EffectsEngine.Animations;
 using AuroraRgb.Profiles.RocketLeague.GSI;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Newtonsoft.Json;
 
@@ -48,7 +48,7 @@ public partial class RocketLeagueGoalExplosionProperties : LayerHandlerPropertie
     } 
 }
 
-public class RocketLeagueGoalExplosionLayerHandler() : LayerHandler<RocketLeagueGoalExplosionProperties, BitmapEffectLayer>("Goal Explosion")
+public class RocketLeagueGoalExplosionLayerHandler() : LayerHandler<RocketLeagueGoalExplosionProperties, BitmapEffectLayer>("Goal Explosion"), ILayerEditorSource
 {
     private int _previousOwnTeamGoals;
     private int _previousOpponentGoals;
@@ -133,10 +133,15 @@ public class RocketLeagueGoalExplosionLayerHandler() : LayerHandler<RocketLeague
         return EffectLayer;
     }
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_RocketLeagueGoalExplosionLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Show friendly goal explosions", (RocketLeagueGoalExplosionProperties properties) => properties.ShowFriendlyGoalExplosion),
+            LayerEditorField.For("Show enemy goal explosions", (RocketLeagueGoalExplosionProperties properties) => properties.ShowEnemyGoalExplosion),
+            LayerEditorField.For("Enable background", (RocketLeagueGoalExplosionProperties properties) => properties.Background),
+            LayerEditorField.For("Background Color", (RocketLeagueGoalExplosionProperties properties) => properties._PrimaryColor)
+                with { EnabledWhen = new(nameof(RocketLeagueGoalExplosionProperties.Background), true) }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     private void SetTracks(Color playerColor)
     {

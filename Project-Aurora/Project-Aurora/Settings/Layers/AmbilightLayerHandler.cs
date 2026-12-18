@@ -15,14 +15,13 @@ using AuroraRgb.Modules;
 using AuroraRgb.Modules.ProcessMonitor;
 using AuroraRgb.Profiles;
 using AuroraRgb.Settings.Layers.Ambilight;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Common.Utils;
 using Newtonsoft.Json;
 using PropertyChanged;
 using Point = System.Drawing.Point;
-using UserControl = System.Windows.Controls.UserControl;
 
 namespace AuroraRgb.Settings.Layers;
 
@@ -211,7 +210,7 @@ public partial class AmbilightLayerHandlerProperties : LayerHandlerProperties2Co
 [LogicOverrideIgnoreProperty("SecondaryColor")]
 [LogicOverrideIgnoreProperty("_Sequence")]
 [DoNotNotify]
-public sealed class AmbilightLayerHandler : LayerHandler<AmbilightLayerHandlerProperties, BitmapEffectLayer>
+public sealed class AmbilightLayerHandler : LayerHandler<AmbilightLayerHandlerProperties, BitmapEffectLayer>, ILayerEditorSource
 {
     private readonly Temporary<IScreenCapture> _screenCapture;
 
@@ -328,10 +327,31 @@ public sealed class AmbilightLayerHandler : LayerHandler<AmbilightLayerHandlerPr
         return effectLayer;
     }
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_AmbilightLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            new LayerEditorPanel("Capture",
+                LayerEditorField.For("Capture Type", (AmbilightLayerHandlerProperties properties) => properties.AmbilightCaptureType),
+                LayerEditorField.For("Effect Type", (AmbilightLayerHandlerProperties properties) => properties.AmbilightType),
+                LayerEditorField.For("Updates Rate", (AmbilightLayerHandlerProperties properties) => properties.AmbiLightUpdatesPerSecond),
+                LayerEditorField.For("Flip Image", (AmbilightLayerHandlerProperties properties) => properties.FlipVertically)
+                    with { EnabledWhen = new(nameof(AmbilightLayerHandlerProperties.AmbilightType), AmbilightType.Default) },
+                LayerEditorField.For("Hardware Acceleration", (AmbilightLayerHandlerProperties properties) => properties.ExperimentalMode),
+                new LayerEditorCustomSection("AmbilightCaptureTarget"))),
+        new LayerEditorColumn(
+            new LayerEditorPanel("Color Adjustment",
+                LayerEditorField.For("Adjust Brightness", (AmbilightLayerHandlerProperties properties) => properties.BrightenImage),
+                LayerEditorField.For("Brightness", (AmbilightLayerHandlerProperties properties) => properties.BrightnessChange)
+                    with { Number = new(0, 3, 0.1) { Slider = true }, EnabledWhen = new(nameof(AmbilightLayerHandlerProperties.BrightenImage), true) },
+                LayerEditorField.For("Adjust Saturation", (AmbilightLayerHandlerProperties properties) => properties.SaturateImage),
+                LayerEditorField.For("Saturation", (AmbilightLayerHandlerProperties properties) => properties.SaturationChange)
+                    with { Number = new(0, 3, 0.1) { Slider = true }, EnabledWhen = new(nameof(AmbilightLayerHandlerProperties.SaturateImage), true) },
+                LayerEditorField.For("Shift Hue", (AmbilightLayerHandlerProperties properties) => properties.HueShiftImage),
+                LayerEditorField.For("Hue", (AmbilightLayerHandlerProperties properties) => properties.HueShiftAngle)
+                    with { Number = new(0, 360, 1) { Slider = true }, EnabledWhen = new(nameof(AmbilightLayerHandlerProperties.HueShiftImage), true) }),
+            LayerEditorField.For("Affected Rectangle", (AmbilightLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "AmbilightAffectedRect" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override bool HighResource()
     {

@@ -3,13 +3,12 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
-using System.Windows.Controls;
 using AuroraRgb.BrushAdapters;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Modules.AudioCapture;
 using AuroraRgb.Profiles;
 using AuroraRgb.Settings.Layers.AudioVisualizer;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Common;
@@ -208,7 +207,7 @@ public partial class EqualizerLayerHandlerProperties : LayerHandlerProperties
 }
 
 [LayerHandlerMeta(Name = "Audio Visualizer", IsDefault = true)]
-public sealed class EqualizerLayerHandler : LayerHandler<EqualizerLayerHandlerProperties, BitmapEffectLayer>
+public sealed class EqualizerLayerHandler : LayerHandler<EqualizerLayerHandlerProperties, BitmapEffectLayer>, ILayerEditorSource
 {
     public event NewLayerRendered? NewLayerRender = delegate { };
 
@@ -265,10 +264,27 @@ public sealed class EqualizerLayerHandler : LayerHandler<EqualizerLayerHandlerPr
         };
     }
 
-    protected override UserControl CreateControl()
-    {
-        return new ControlEqualizerLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Equalizer Effect Type", (EqualizerLayerHandlerProperties properties) => properties.EqType),
+            LayerEditorField.For("View Type", (EqualizerLayerHandlerProperties properties) => properties.ViewType),
+            LayerEditorField.For("Background Mode", (EqualizerLayerHandlerProperties properties) => properties.BackgroundMode),
+            LayerEditorField.For("Background Color", (EqualizerLayerHandlerProperties properties) => properties.DimColor),
+            LayerEditorField.For("Primary Color", (EqualizerLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Secondary Color", (EqualizerLayerHandlerProperties properties) => properties.SecondaryColor),
+            LayerEditorField.For("Gradient", (EqualizerLayerHandlerProperties properties) => properties.Gradient)
+                with { GradientPresets = true },
+            LayerEditorField.For("Max Amplitude", (EqualizerLayerHandlerProperties properties) => properties.MaxAmplitude)
+                with { Number = new(1, 120, 0.01) },
+            LayerEditorField.For("Scale with Volume", (EqualizerLayerHandlerProperties properties) => properties.ScaleWithSystemVolume),
+            LayerEditorField.For("Decay", (EqualizerLayerHandlerProperties properties) => properties.Decay)
+                with { Number = new(0, 1, 0.01) }),
+        new LayerEditorColumn(
+            new LayerEditorCustomSection("EqualizerAudio"),
+            LayerEditorField.For("Affected Rectangle", (EqualizerLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "EqAffectedRect" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
     public override EffectLayer Render(IGameState gameState)
     {
         if (_disposed) return EmptyLayer.Instance;

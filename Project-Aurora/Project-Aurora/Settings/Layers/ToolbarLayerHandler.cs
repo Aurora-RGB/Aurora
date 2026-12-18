@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Threading.Tasks;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Modules;
 using AuroraRgb.Modules.Inputs;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using Common.Devices;
 using Newtonsoft.Json;
 
@@ -42,7 +41,7 @@ public sealed partial class ToolbarLayerHandlerProperties : LayerHandlerProperti
 /// Sort of like a radio button but for keys on the keyboard :)
 /// The mouse scroll wheel can also be used to scroll up and down the active key (if EnableScroll is true).
 /// </summary>
-public sealed class ToolbarLayerHandler() : LayerHandler<ToolbarLayerHandlerProperties>("Toolbar Layer")
+public sealed class ToolbarLayerHandler() : LayerHandler<ToolbarLayerHandlerProperties>("Toolbar Layer"), ILayerEditorSource
 {
     private DeviceKeys _activeKey = DeviceKeys.NONE;
 
@@ -62,10 +61,17 @@ public sealed class ToolbarLayerHandler() : LayerHandler<ToolbarLayerHandlerProp
         base.Dispose();
     }
 
-    protected override UserControl CreateControl() {
-            
-        return new Control_ToolbarLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Default Color", (ToolbarLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Active Color", (ToolbarLayerHandlerProperties properties) => properties.SecondaryColor),
+            LayerEditorField.For("Enable Scroll", (ToolbarLayerHandlerProperties properties) => properties.EnableScroll),
+            LayerEditorField.For("Scroll Loop", (ToolbarLayerHandlerProperties properties) => properties.ScrollLoop)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (ToolbarLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "ToggleKeyLayer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
         
     public override EffectLayer Render(IGameState gameState) {
         EffectLayer.Clear();

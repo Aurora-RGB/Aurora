@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using AuroraRgb.Devices;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Modules.GameStateListen;
@@ -16,7 +17,9 @@ public sealed class LightingStateManagerModule(
     Task<DeviceManager> deviceManager,
     Task<ActiveProcessMonitor> activeProcessMonitor,
     Task<RunningProcessMonitor> runningProcessMonitor,
-    DevicesModule devicesModule) : AuroraModule
+    DevicesModule devicesModule,
+    Func<bool> isRecordingKeybind,
+    Action<Exception> reportUpdateError) : AuroraModule
 {
     private static readonly TaskCompletionSource<LightingStateManager> TaskSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -27,7 +30,8 @@ public sealed class LightingStateManagerModule(
     protected override async Task Initialize()
     {
         Global.logger.Information("Loading Applications");
-        var lightingStateManager = new LightingStateManager(pluginManager, deviceManager, activeProcessMonitor, runningProcessMonitor);
+        var lightingStateManager = new LightingStateManager(pluginManager, deviceManager, activeProcessMonitor,
+            runningProcessMonitor, isRecordingKeybind, reportUpdateError);
         _manager = lightingStateManager;
 
         Global.LightingStateManager = lightingStateManager;

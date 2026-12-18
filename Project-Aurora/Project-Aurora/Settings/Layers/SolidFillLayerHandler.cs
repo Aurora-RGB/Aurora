@@ -1,8 +1,7 @@
-﻿using System.Windows.Controls;
-using AuroraRgb.BrushAdapters;
+﻿using AuroraRgb.BrushAdapters;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using Common;
 using Common.Utils;
@@ -20,12 +19,13 @@ public partial class SolidFillLayerHandlerProperties : LayerHandlerProperties
 }
 
 [LogicOverrideIgnoreProperty("_Sequence")]
-public sealed class SolidFillLayerHandler() : LayerHandler<SolidFillLayerHandlerProperties>("SolidFillLayerHandler")
+public sealed class SolidFillLayerHandler() : LayerHandler<SolidFillLayerHandlerProperties>("SolidFillLayerHandler"), ILayerEditorSource
 {
-    protected override UserControl CreateControl()
-    {
-        return new Control_SolidFillLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Color", (SolidFillLayerHandlerProperties properties) => properties._PrimaryColor)));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

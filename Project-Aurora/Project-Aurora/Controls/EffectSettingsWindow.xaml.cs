@@ -2,7 +2,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using AuroraRgb.EffectsEngine;
 using AuroraRgb.Settings;
 using AuroraRgb.Utils;
 using ColorBox.Implementation;
@@ -30,7 +29,7 @@ namespace AuroraRgb.Controls
             effect_speed_slider.Value = EffectConfig.Speed;
             effect_speed_label.Text = "x " + EffectConfig.Speed;
             effect_angle.Text = EffectConfig.Angle.ToString();
-            Brush brush = EffectConfig.Brush.GetMediaBrush();
+            Brush brush = EffectConfig.Brush.ToMediaBrush();
             gradient_editor.Brush = brush;
 
             gradient_editor.BrushChanged += Gradient_editor_BrushChanged;
@@ -48,7 +47,7 @@ namespace AuroraRgb.Controls
             effect_angle.Text = EffectConfig.Angle.ToString();
             effect_animation_type.SelectedValue = EffectConfig.AnimationType;
             effect_animation_reversed.IsChecked = EffectConfig.AnimationReverse;
-            Brush brush = EffectConfig.Brush.GetMediaBrush();
+            Brush brush = EffectConfig.Brush.ToMediaBrush();
             try
             {
                 gradient_editor.Brush = brush;
@@ -63,7 +62,7 @@ namespace AuroraRgb.Controls
 
         private void Gradient_editor_BrushChanged(object? sender, BrushChangedEventArgs e)
         {
-            EffectConfig.Brush = new EffectBrush(gradient_editor.Brush);
+            EffectConfig.Brush = gradient_editor.Brush.ToEffectBrush();
         }
 
         private void FireEffectConfigUpdated()
@@ -106,7 +105,7 @@ namespace AuroraRgb.Controls
 
         private void accept_button_Click(object? sender, RoutedEventArgs e)
         {
-            EffectConfig.Brush = new EffectBrush(gradient_editor.Brush);
+            EffectConfig.Brush = gradient_editor.Brush.ToEffectBrush();
             FireEffectConfigUpdated();
             Close();
         }

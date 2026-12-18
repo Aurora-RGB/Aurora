@@ -1,9 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.Minecraft.GSI;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using Common.Devices;
 using Newtonsoft.Json;
 
@@ -31,13 +31,17 @@ public partial class MinecraftKeyConflictLayerProperties : LayerHandlerPropertie
 }
 
 
-public sealed class MinecraftKeyConflictLayerHandler() : LayerHandler<MinecraftKeyConflictLayerProperties>("Minecraft Key Conflict Layer")
+public sealed class MinecraftKeyConflictLayerHandler() : LayerHandler<MinecraftKeyConflictLayerProperties>("Minecraft Key Conflict Layer"), ILayerEditorSource
 {
     private readonly Color _backgroundColor = Color.Black;
 
-    protected override UserControl CreateControl() {
-        return new Control_MinecraftKeyConflictLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("No Conflict", (MinecraftKeyConflictLayerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Hard Conflict", (MinecraftKeyConflictLayerProperties properties) => properties.SecondaryColor),
+            LayerEditorField.For("Soft Conflict", (MinecraftKeyConflictLayerProperties properties) => properties.TertiaryColor)));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState) {
         if (gameState is not GameStateMinecraft minecraftState || !minecraftState.Game.ControlsGuiOpen)

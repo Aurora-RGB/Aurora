@@ -53,11 +53,6 @@ namespace AuroraRgb.Settings.Layers.Controls
 
         public void SetSettings() {
             if (DataContext is AnimationLayerHandler && !settingsset) {
-                chkboxForceKeySequence.IsChecked = Context.Properties._forceKeySequence;
-                chkboxScaleToKeySequence.IsChecked = Context.Properties._scaleToKeySequenceBounds;
-                KeySequence_keys.Sequence = Context.Properties._Sequence;
-                updownAnimationDuration.Value = (double)Context.Properties._AnimationDuration;
-                updownAnimationRepeat.Value = Context.Properties._AnimationRepeat;
                 triggerModeCb.SelectedValue = Context.Properties.TriggerMode;
                 triggerAnyKey.IsChecked = Context.Properties._TriggerAnyKey;
                 triggerPath.Text = Context.Properties.TriggerPath.GsiPath;
@@ -132,33 +127,6 @@ namespace AuroraRgb.Settings.Layers.Controls
         private void AnimEditor_AnimationMixUpdated(object? sender, EffectsEngine.Animations.AnimationMix mix) {
             if (CanSet && sender is Control_AnimationEditor)
                 (this.DataContext as AnimationLayerHandler).Properties._AnimationMix = mix;
-        }
-
-        private void chkboxForceKeySequence_Checked(object? sender, RoutedEventArgs e) {
-            if (CanSet && sender is CheckBox checkBox)
-                Context.Properties._forceKeySequence = checkBox.IsChecked ?? false;
-        }
-
-        private void chkboxScaleToKeySequence_Checked(object? sender, RoutedEventArgs e) {
-            if (CanSet && sender is CheckBox checkBox)
-                Context.Properties._scaleToKeySequenceBounds = checkBox.IsChecked ?? false;
-        }
-
-        private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e) {
-            if (e.NewValue is not { } sequence) return;
-
-            if (CanSet && sender is KeySequence)
-                Context.Properties._Sequence = sequence;
-        }
-
-        private void updownAnimationDuration_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e) {
-            if (CanSet && sender is Xceed.Wpf.Toolkit.DoubleUpDown input)
-                Context.Properties._AnimationDuration = (float)(input.Value ?? 0.0);
-        }
-
-        private void updownAnimationRepeat_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e) {
-            if (CanSet && sender is Xceed.Wpf.Toolkit.IntegerUpDown input)
-                Context.Properties._AnimationRepeat = input.Value ?? 0;
         }
 
         private void triggerMode_SelectionChanged(object? sender, SelectionChangedEventArgs e) {

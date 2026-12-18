@@ -10,14 +10,13 @@ using AuroraRgb.Modules;
 using AuroraRgb.Modules.Inputs;
 using AuroraRgb.Profiles;
 using AuroraRgb.Profiles.Desktop;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Common;
 using Common.Devices;
 using Common.Utils;
 using Newtonsoft.Json;
-using UserControl = System.Windows.Controls.UserControl;
 
 namespace AuroraRgb.Settings.Layers;
 
@@ -138,7 +137,7 @@ public sealed partial class InteractiveLayerHandlerProperties : LayerHandlerProp
     }
 }
 
-public sealed class InteractiveLayerHandler : LayerHandler<InteractiveLayerHandlerProperties, BitmapEffectLayer>
+public sealed class InteractiveLayerHandler : LayerHandler<InteractiveLayerHandlerProperties, BitmapEffectLayer>, ILayerEditorSource
 {
     private readonly Func<KeyValuePair<DeviceKeys, long>, bool> _keysToRemove;
     private readonly ConcurrentDictionary<DeviceKeys, InputItem> _inputDictionary = new(new Dictionary<DeviceKeys, InputItem>(Constants.MaxKeyId));
@@ -166,10 +165,25 @@ public sealed class InteractiveLayerHandler : LayerHandler<InteractiveLayerHandl
         return (_currentTime - _previousTime) / 1000.0f;
     }
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_InteractiveLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Interactive Effect Type", (InteractiveLayerHandlerProperties properties) => properties.InteractiveEffect),
+            LayerEditorField.For("Primary Color", (InteractiveLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Use a random primary color", (InteractiveLayerHandlerProperties properties) => properties.RandomPrimaryColor),
+            LayerEditorField.For("Secondary Color", (InteractiveLayerHandlerProperties properties) => properties.SecondaryColor),
+            LayerEditorField.For("Use a random secondary color", (InteractiveLayerHandlerProperties properties) => properties.RandomSecondaryColor),
+            LayerEditorField.For("Effect Speed", (InteractiveLayerHandlerProperties properties) => properties.EffectSpeed)
+                with { Number = new(1, null, 0.5) },
+            LayerEditorField.For("Effect Width", (InteractiveLayerHandlerProperties properties) => properties.EffectWidth)
+                with { Number = new(1, null, 1) },
+            LayerEditorField.For("Start progress when key released", (InteractiveLayerHandlerProperties properties) => properties.WaitOnKeyUp),
+            LayerEditorField.For("Mitigate rapid key presses", (InteractiveLayerHandlerProperties properties) => properties.UsePressBuffer),
+            LayerEditorField.For("Mouse Effect Key", (InteractiveLayerHandlerProperties properties) => properties.MouseEffectKey)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Excluded Keys", (InteractiveLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "Interactive Layer (Excluded Keys)" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     private void MouseKeyUp(object? sender, EventArgs mouseInputEventArgs)
     {

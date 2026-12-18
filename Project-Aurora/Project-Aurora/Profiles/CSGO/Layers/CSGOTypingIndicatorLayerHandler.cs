@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.CSGO.GSI;
 using AuroraRgb.Profiles.CSGO.GSI.Nodes;
 using AuroraRgb.Settings;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using Common.Devices;
 using Newtonsoft.Json;
 
@@ -38,12 +38,16 @@ public partial class CSGOTypingIndicatorLayerHandlerProperties : LayerHandlerPro
 }
 
 [Obsolete("This layer is obselete and has been replaced by the Overrides system.")]
-public class CSGOTypingIndicatorLayerHandler() : LayerHandler<CSGOTypingIndicatorLayerHandlerProperties>("CSGO - Typing Keys")
+public class CSGOTypingIndicatorLayerHandler() : LayerHandler<CSGOTypingIndicatorLayerHandlerProperties>("CSGO - Typing Keys"), ILayerEditorSource
 {
-    protected override UserControl CreateControl()
-    {
-        return new Control_CSGOTypingIndicatorLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Typing Keys Color", (CSGOTypingIndicatorLayerHandlerProperties properties) => properties.TypingKeysColor)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (CSGOTypingIndicatorLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "CSGO - Typing Indicator" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

@@ -1,10 +1,10 @@
 ﻿using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.Dota_2.GSI;
 using AuroraRgb.Profiles.Dota_2.GSI.Nodes;
 using AuroraRgb.Settings;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Common.Devices;
 using Newtonsoft.Json;
@@ -57,14 +57,20 @@ public partial class Dota2RespawnLayerHandlerProperties : LayerHandlerProperties
 
 }
 
-public class Dota2RespawnLayerHandler() : LayerHandler<Dota2RespawnLayerHandlerProperties, BitmapEffectLayer>("Dota 2 - Respawn")
+public class Dota2RespawnLayerHandler() : LayerHandler<Dota2RespawnLayerHandlerProperties, BitmapEffectLayer>("Dota 2 - Respawn"), ILayerEditorSource
 {
     private readonly SolidBrush _solidBrush = new(Color.Empty);
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_Dota2RespawnLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Respawn Background Color", (Dota2RespawnLayerHandlerProperties properties) => properties.BackgroundColor),
+            LayerEditorField.For("Respawn Color", (Dota2RespawnLayerHandlerProperties properties) => properties.RespawnColor),
+            LayerEditorField.For("Respawning Color (5 seconds or less)", (Dota2RespawnLayerHandlerProperties properties) => properties.RespawningColor)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Respawn Keys", (Dota2RespawnLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "Dota 2 - Respawn" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

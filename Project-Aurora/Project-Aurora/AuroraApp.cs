@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using AuroraRgb.Controls;
 using AuroraRgb.Modules;
 using AuroraRgb.Modules.Gamebar;
 using AuroraRgb.Modules.ProcessMonitor;
@@ -42,7 +43,9 @@ public sealed class AuroraApp
         var lightingStateManagerModule = new LightingStateManagerModule(
             PluginsModule.PluginManager, _ipcListenerModule.IpcListener, _httpListenerModule.HttpListener,
             _devicesModule.DeviceManager, ProcessesModule.ActiveProcessMonitor, ProcessesModule.RunningProcessMonitor,
-            _devicesModule
+            _devicesModule,
+            static () => Control_Keybind._ActiveKeybind != null,
+            static error => MessageBox.Show("Error while updating light effects: " + error.Message)
         );
         var onlineSettings = new OnlineConfiguration(ProcessesModule.RunningProcessMonitor);
         _layoutsModule = new LayoutsModule(RazerSdkModule.RzSdkManager, onlineSettings.LayoutsUpdate);

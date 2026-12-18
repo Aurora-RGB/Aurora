@@ -1,9 +1,9 @@
 ﻿using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.EliteDangerous.GSI;
 using AuroraRgb.Profiles.EliteDangerous.GSI.Nodes;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.Profiles.EliteDangerous.Layers;
@@ -35,12 +35,14 @@ public partial class EliteDangerousBackgroundHandlerProperties : LayerHandlerPro
         _discoveryModeColor = Color.FromArgb(0, 38, 61);
     }
 }
-public class EliteDangerousBackgroundLayerHandler() : LayerHandler<EliteDangerousBackgroundHandlerProperties>("Elite: Dangerous - Background")
+public class EliteDangerousBackgroundLayerHandler() : LayerHandler<EliteDangerousBackgroundHandlerProperties>("Elite: Dangerous - Background"), ILayerEditorSource
 {
-    protected override UserControl CreateControl()
-    {
-        return new Control_EliteDangerousBackgroundLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Combat Mode", (EliteDangerousBackgroundHandlerProperties properties) => properties.CombatModeColor),
+            LayerEditorField.For("Discovery Mode", (EliteDangerousBackgroundHandlerProperties properties) => properties.DiscoveryModeColor)));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState state)
     {

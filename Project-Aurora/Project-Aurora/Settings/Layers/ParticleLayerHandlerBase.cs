@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Windows.Controls;
 using AuroraRgb.Bitmaps.GdiPlus;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
@@ -62,8 +61,6 @@ public abstract class ParticleLayerHandlerBase<TParticle, TProperties>() : Layer
             tpropParam
         ).Compile();
     }
-
-    protected abstract override UserControl CreateControl();
 
     public override EffectLayer Render(IGameState gameState)
     {

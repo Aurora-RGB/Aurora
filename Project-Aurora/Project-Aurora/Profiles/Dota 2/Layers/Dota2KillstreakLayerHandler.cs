@@ -1,8 +1,8 @@
 ﻿using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.Dota_2.GSI;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Newtonsoft.Json;
 
@@ -120,7 +120,7 @@ public partial class Dota2KillstreakLayerHandlerProperties : LayerHandlerPropert
 
 }
 
-public class Dota2KillstreakLayerHandler() : LayerHandler<Dota2KillstreakLayerHandlerProperties>("Dota 2 - Killstreak")
+public class Dota2KillstreakLayerHandler() : LayerHandler<Dota2KillstreakLayerHandlerProperties>("Dota 2 - Killstreak"), ILayerEditorSource
 {
     private const long KsDuration = 4000;
 
@@ -129,10 +129,20 @@ public class Dota2KillstreakLayerHandler() : LayerHandler<Dota2KillstreakLayerHa
     private long _ksEndTime;
     private int _currentKillCount;
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_Dota2KillstreakLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Double Kill Color", (Dota2KillstreakLayerHandlerProperties properties) => properties.DoubleKillstreakColor),
+            LayerEditorField.For("Killing Spree Color", (Dota2KillstreakLayerHandlerProperties properties) => properties.TripleKillstreakColor),
+            LayerEditorField.For("Dominating Color", (Dota2KillstreakLayerHandlerProperties properties) => properties.QuadKillstreakColor),
+            LayerEditorField.For("Mega Kill Color", (Dota2KillstreakLayerHandlerProperties properties) => properties.PentaKillstreakColor),
+            LayerEditorField.For("Unstoppable Color", (Dota2KillstreakLayerHandlerProperties properties) => properties.HexaKillstreakColor)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Wicked Sick Color", (Dota2KillstreakLayerHandlerProperties properties) => properties.SeptaKillstreakColor),
+            LayerEditorField.For("Monster Kill Color", (Dota2KillstreakLayerHandlerProperties properties) => properties.OctaKillstreakColor),
+            LayerEditorField.For("Godlike Color", (Dota2KillstreakLayerHandlerProperties properties) => properties.NonaKillstreakColor),
+            LayerEditorField.For("Godlike+ Color", (Dota2KillstreakLayerHandlerProperties properties) => properties.DecaKillstreakColor)));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     private bool _empty = true;
     public override EffectLayer Render(IGameState gameState)

@@ -8,7 +8,6 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using AuroraRgb.Controls;
 using AuroraRgb.Modules;
 using AuroraRgb.Modules.GameStateListen;
 using AuroraRgb.Modules.ProcessMonitor;
@@ -51,6 +50,7 @@ public sealed class ApplicationManager : IAsyncDisposable, IDisposable
     
     private readonly Task<RunningProcessMonitor> _runningProcessMonitor;
     private readonly Task<ActiveProcessMonitor> _activeProcessMonitor;
+    private readonly Func<bool>? _isRecordingKeybind;
 
     private Func<Application, bool> _isOverlayActiveProfile = _ => false; // Initialized after _runningProcessMonitor is ready
     private readonly SingleConcurrentThread _profileInitThread;
@@ -58,9 +58,16 @@ public sealed class ApplicationManager : IAsyncDisposable, IDisposable
     private bool Initialized { get; set; }
 
     public ApplicationManager(Task<RunningProcessMonitor> runningProcessMonitor, Task<ActiveProcessMonitor> activeProcessMonitor)
+        : this(runningProcessMonitor, activeProcessMonitor, null)
+    {
+    }
+
+    internal ApplicationManager(Task<RunningProcessMonitor> runningProcessMonitor,
+        Task<ActiveProcessMonitor> activeProcessMonitor, Func<bool>? isRecordingKeybind)
     {
         _runningProcessMonitor = runningProcessMonitor;
         _activeProcessMonitor = activeProcessMonitor;
+        _isRecordingKeybind = isRecordingKeybind;
 
         _profileInitThread = new SingleConcurrentThread("ProfileInit", ProfileInitAction, ProfileInitExceptionCallback);
     }
@@ -382,8 +389,7 @@ public sealed class ApplicationManager : IAsyncDisposable, IDisposable
     {
         var profile = GetCurrentProfile();
 
-        // Check profile is valid and do not switch profiles if the user is trying to enter a keybind
-        if (Control_Keybind._ActiveKeybind != null) return;
+        if (_isRecordingKeybind?.Invoke() == true) return;
 
         // Find all profiles that have their keybinds pressed
         var currentIndex = -1;

@@ -1,12 +1,11 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
-using System.Windows.Controls;
 using AuroraRgb.BrushAdapters;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Modules;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using Common;
 using Newtonsoft.Json;
 
@@ -28,7 +27,7 @@ public sealed partial class ToggleKeyLayerHandlerProperties : LayerHandlerProper
     }
 }
 
-public sealed class ToggleKeyLayerHandler() : LayerHandler<ToggleKeyLayerHandlerProperties>("ToggleKeyLayer")
+public sealed class ToggleKeyLayerHandler() : LayerHandler<ToggleKeyLayerHandlerProperties>("ToggleKeyLayer"), ILayerEditorSource
 {
     private bool _state = true;
 
@@ -45,10 +44,16 @@ public sealed class ToggleKeyLayerHandler() : LayerHandler<ToggleKeyLayerHandler
         base.Dispose();
     }
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_ToggleKeyLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Default Color", (ToggleKeyLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Toggle Color", (ToggleKeyLayerHandlerProperties properties) => properties.SecondaryColor)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Trigger Keys", (ToggleKeyLayerHandlerProperties properties) => properties.TriggerKeys),
+            LayerEditorField.For("Affected Keys", (ToggleKeyLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "ToggleKeyLayer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

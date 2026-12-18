@@ -1,10 +1,10 @@
 ﻿using System.Collections.Generic;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.LeagueOfLegends.GSI;
 using AuroraRgb.Profiles.LeagueOfLegends.GSI.Nodes;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.Profiles.LeagueOfLegends.Layers;
@@ -29,7 +29,7 @@ public partial class LoLBackgroundLayerHandlerProperties : LayerHandlerPropertie
 }
 
 [LayerHandlerMeta(Name = "League of Legends Background")]
-public class LoLBackgroundLayerHandler() : LayerHandler<LoLBackgroundLayerHandlerProperties>("Lol Background Layer")
+public class LoLBackgroundLayerHandler() : LayerHandler<LoLBackgroundLayerHandlerProperties>("Lol Background Layer"), ILayerEditorSource
 {
     private Champion _lastChampion = Champion.None;
     private Color _lastColor = Color.Transparent;
@@ -61,8 +61,9 @@ public class LoLBackgroundLayerHandler() : LayerHandler<LoLBackgroundLayerHandle
         return EffectLayer;
     }
 
-    protected override UserControl CreateControl()
-    {
-        return new LoLBackgroundLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            new LayerEditorCustomSection("ChampionColors")));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 }

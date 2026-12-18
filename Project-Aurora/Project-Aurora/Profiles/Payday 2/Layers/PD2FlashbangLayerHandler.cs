@@ -1,9 +1,9 @@
 ﻿using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.Payday_2.GSI;
 using AuroraRgb.Profiles.Payday_2.GSI.Nodes;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Newtonsoft.Json;
 
@@ -29,12 +29,13 @@ public partial class PD2FlashbangLayerHandlerProperties : LayerHandlerProperties
 
 }
 
-public class PD2FlashbangLayerHandler() : LayerHandler<PD2FlashbangLayerHandlerProperties>("PD2FlashbangLayerHandler")
+public class PD2FlashbangLayerHandler() : LayerHandler<PD2FlashbangLayerHandlerProperties>("PD2FlashbangLayerHandler"), ILayerEditorSource
 {
-    protected override UserControl CreateControl()
-    {
-        return new Control_PD2FlashbangLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Flashbang Color", (PD2FlashbangLayerHandlerProperties properties) => properties.FlashbangColor)));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

@@ -1,8 +1,7 @@
 ﻿using System.Globalization;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using Common.Utils;
 using Newtonsoft.Json;
@@ -143,10 +142,22 @@ public class PercentLayerHandler<TProperty> : LayerHandler<TProperty>
     }
 }
 
-public class PercentLayerHandler : PercentLayerHandler<PercentLayerHandlerProperties>
+public class PercentLayerHandler : PercentLayerHandler<PercentLayerHandlerProperties>, ILayerEditorSource
 {
-    protected override UserControl CreateControl()
-    {
-        return new Control_PercentLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Current Value", (PercentLayerHandlerProperties properties) => properties.VariablePath),
+            LayerEditorField.For("Maximum Value", (PercentLayerHandlerProperties properties) => properties.MaxVariablePath),
+            LayerEditorField.For("Progress Color", (PercentLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Background Color", (PercentLayerHandlerProperties properties) => properties.SecondaryColor),
+            LayerEditorField.For("Effect Type", (PercentLayerHandlerProperties properties) => properties.PercentType),
+            LayerEditorField.For("Blink threshold (%)", (PercentLayerHandlerProperties properties) => properties.BlinkThreshold)
+                with { Number = new(0, 100, 1) { Scale = 100, WholeNumbers = true } },
+            LayerEditorField.For("Reverse blink threshold", (PercentLayerHandlerProperties properties) => properties.BlinkDirection),
+            LayerEditorField.For("Blink background instead", (PercentLayerHandlerProperties properties) => properties.BlinkBackground)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (PercentLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "PercentLayer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 }

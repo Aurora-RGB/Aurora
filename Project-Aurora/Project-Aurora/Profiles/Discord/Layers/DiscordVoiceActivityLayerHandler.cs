@@ -1,9 +1,9 @@
 ﻿using System.Drawing;
 using System.Linq;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.Discord.GSI;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.Profiles.Discord.Layers;
@@ -41,15 +41,21 @@ public partial class DiscordVoiceActivityLayerHandlerProperties : LayerHandlerPr
     }
 }
 
-public class DiscordVoiceActivityLayerHandler() : LayerHandler<DiscordVoiceActivityLayerHandlerProperties>("Discord Layer Activity")
+public class DiscordVoiceActivityLayerHandler() : LayerHandler<DiscordVoiceActivityLayerHandlerProperties>("Discord Layer Activity"), ILayerEditorSource
 {
     private readonly Color _transparent = Color.Transparent;
     private int _lastParticipantCount;
 
-    protected override UserControl CreateControl()
-    {
-        return new ControlDiscordVoiceActivityLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Muted Color", (DiscordVoiceActivityLayerHandlerProperties properties) => properties.MutedColor),
+            LayerEditorField.For("Speaking Color", (DiscordVoiceActivityLayerHandlerProperties properties) => properties.SpeakingColor),
+            LayerEditorField.For("Default Color", (DiscordVoiceActivityLayerHandlerProperties properties) => properties.DefaultColor)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (DiscordVoiceActivityLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "Discord - Voice Activity" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

@@ -2,12 +2,12 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.EffectsEngine.Animations;
 using AuroraRgb.Profiles.EliteDangerous.GSI;
 using AuroraRgb.Profiles.EliteDangerous.GSI.Nodes;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 
 namespace AuroraRgb.Profiles.EliteDangerous.Layers;
@@ -20,7 +20,7 @@ public enum EliteAnimation
     HyperspaceExit,
 }
 
-public class EliteDangerousAnimationLayerHandler : LayerHandler<LayerHandlerProperties2Color, BitmapEffectLayer>
+public class EliteDangerousAnimationLayerHandler : LayerHandler<LayerHandlerProperties2Color, BitmapEffectLayer>, ILayerEditorSource
 {
     private AnimationMix _fsdCountdownMix;
     private AnimationMix _hyperspaceMix;
@@ -89,10 +89,11 @@ public class EliteDangerousAnimationLayerHandler : LayerHandler<LayerHandlerProp
         RegenerateHyperspaceExitAnimation();
     }
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_EliteDangerousAnimationLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            new LayerEditorText("This layer has no editable settings.")));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
         
     static float findMod(float a, float b) 
     { 

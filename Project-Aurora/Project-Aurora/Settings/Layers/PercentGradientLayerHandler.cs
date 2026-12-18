@@ -1,8 +1,7 @@
 ﻿using System.Globalization;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using Newtonsoft.Json;
 
@@ -30,7 +29,7 @@ public partial class PercentGradientLayerHandlerProperties : PercentLayerHandler
 [LogicOverrideIgnoreProperty("_PrimaryColor")]
 [LogicOverrideIgnoreProperty("SecondaryColor")]
 [LayerHandlerMeta(Name = "Percent (Gradient)", IsDefault = true)]
-public sealed class PercentGradientLayerHandler : LayerHandler<PercentGradientLayerHandlerProperties>
+public sealed class PercentGradientLayerHandler : LayerHandler<PercentGradientLayerHandlerProperties>, ILayerEditorSource
 {
     private ZoneKeyPercentDrawer _percentDrawer;
 
@@ -39,10 +38,20 @@ public sealed class PercentGradientLayerHandler : LayerHandler<PercentGradientLa
         _percentDrawer = new ZoneKeyPercentDrawer(EffectLayer);
     }
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_PercentGradientLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Current Value", (PercentGradientLayerHandlerProperties properties) => properties.VariablePath),
+            LayerEditorField.For("Maximum Value", (PercentGradientLayerHandlerProperties properties) => properties.MaxVariablePath),
+            LayerEditorField.For("Percent Gradient", (PercentGradientLayerHandlerProperties properties) => properties.Gradient),
+            LayerEditorField.For("Effect Type", (PercentGradientLayerHandlerProperties properties) => properties.PercentType),
+            LayerEditorField.For("Blink threshold (%)", (PercentGradientLayerHandlerProperties properties) => properties.BlinkThreshold)
+                with { Number = new(0, 100, 1) { Scale = 100, WholeNumbers = true } },
+            LayerEditorField.For("Reverse blink threshold", (PercentGradientLayerHandlerProperties properties) => properties.BlinkDirection)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (PercentGradientLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "PercentLayer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

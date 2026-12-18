@@ -94,7 +94,7 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
             
         // If the path isn't valid, set it to "".
         if (!picker.ValidatePath((VariablePath)e.NewValue)) {
-            picker.SelectedPath = VariablePath.Empty;
+            picker.SetCurrentValue(SelectedPathProperty, VariablePath.Empty);
             // We need to return out of this method as we don't want to change anything since NewValue is now no longer respective of the new new value.
             return;
         }
@@ -173,7 +173,7 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
         picker.NotifyChanged(nameof(CurrentParameterListItems));
 
         if (!picker.ValidatePath(picker.SelectedPath))
-            picker.SelectedPath = VariablePath.Empty;
+            picker.SetCurrentValue(SelectedPathProperty, VariablePath.Empty);
     }
     #endregion
 
@@ -272,7 +272,7 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
 
                 } else {
                     // Otherwise if the user selected a parameter, update the SelectedPath Dependency Property (which will fire a change event).
-                    SelectedPath = new VariablePath(itemContext.Path);
+                    SetCurrentValue(SelectedPathProperty, new VariablePath(itemContext.Path));
                 }
             }
             el = (UIElement)VisualTreeHelper.GetParent(el);
@@ -286,7 +286,7 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
         if (!v.HasValue) return;
 
         MainListBox.SelectedItem = null; // Clear the selection on the list box (to emphasise to the user it is now irrelevant)
-        SelectedPath = new VariablePath(v.ToString()); // Set the selectedpath to be the value of this numeric stepper
+        SetCurrentValue(SelectedPathProperty, new VariablePath(v.Value.ToString(CultureInfo.InvariantCulture)));
         NotifyChanged(nameof(SelectedPath));
     }
     #endregion

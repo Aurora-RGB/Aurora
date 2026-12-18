@@ -15,6 +15,7 @@ public partial class KeyBindList
     public event ChangeHandler? KeybindsChanged;
 
     private List<Keybind> _keybinds = [];
+    private bool _updatingKeybinds;
 
     public KeyBindList() {
         InitializeComponent();
@@ -23,10 +24,20 @@ public partial class KeyBindList
     /// <summary>Gets or sets the list of keybinds that this control is representing.</summary>
     public Keybind[] Keybinds {
         get => _keybinds.ToArray();
-        set {
-            _keybinds = [..value];
-            PopulateList();
-        }
+        set => SetValue(KeybindsProperty, value);
+    }
+
+    public static readonly DependencyProperty KeybindsProperty = DependencyProperty.Register(
+        nameof(Keybinds), typeof(Keybind[]), typeof(KeyBindList), new PropertyMetadata(null, OnKeybindsChanged));
+
+    private static void OnKeybindsChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
+    {
+        var editor = (KeyBindList)target;
+        if (editor._updatingKeybinds)
+            return;
+
+        editor._keybinds = args.NewValue is Keybind[] keybinds ? [.. keybinds] : [];
+        editor.PopulateList();
     }
 
     /// <summary>Clears and populates the UI list based on the keybinds list.</summary>
@@ -66,6 +77,15 @@ public partial class KeyBindList
 
     /// <summary>Handler for keybind's change event and can be called manually to fire a change event.</summary>
     private void TriggerKeybindChange(ShortcutItem item, Keybind @new) {
+        _updatingKeybinds = true;
+        try
+        {
+            SetCurrentValue(KeybindsProperty, _keybinds.ToArray());
+        }
+        finally
+        {
+            _updatingKeybinds = false;
+        }
         KeybindsChanged?.Invoke(this);
     }
 }

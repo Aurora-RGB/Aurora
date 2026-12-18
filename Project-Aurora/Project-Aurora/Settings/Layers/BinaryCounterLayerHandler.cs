@@ -1,9 +1,8 @@
 ﻿using System;
 using System.ComponentModel;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using Newtonsoft.Json;
 
@@ -33,18 +32,21 @@ public partial class BinaryCounterLayerHandlerProperties : LayerHandlerPropertie
 }
 
 
-public class BinaryCounterLayerHandler : LayerHandler<BinaryCounterLayerHandlerProperties> {
+public class BinaryCounterLayerHandler : LayerHandler<BinaryCounterLayerHandlerProperties>, ILayerEditorSource {
 
-    private Control_BinaryCounterLayer? _control;
-    protected override UserControl CreateControl() => _control ??= new Control_BinaryCounterLayer(this);
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Color", (BinaryCounterLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Value Path", (BinaryCounterLayerHandlerProperties properties) => properties.VariablePath),
+            new LayerEditorText("Enter keys in ascending binary order. The first key represents the rightmost bit.")),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (BinaryCounterLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "BinaryCounterLayer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
     private double _lastValue = -1;
 
     public BinaryCounterLayerHandler() : base("BinaryCounterLayer") { }
-
-    public override void SetApplication(Application profile) {
-        base.SetApplication(profile);
-        _control?.SetApplication(profile);
-    }
 
     public override EffectLayer Render(IGameState gamestate) {
         // Get the current game state value

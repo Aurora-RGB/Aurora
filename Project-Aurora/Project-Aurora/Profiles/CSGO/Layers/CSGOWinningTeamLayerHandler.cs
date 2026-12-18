@@ -1,9 +1,9 @@
 ﻿using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.CSGO.GSI;
 using AuroraRgb.Profiles.CSGO.GSI.Nodes;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.Profiles.CSGO.Layers;
@@ -22,7 +22,11 @@ public partial class CSGOWinningTeamLayerHandlerProperties : LayerHandlerPropert
     private Color? _tColor;
 
     [JsonProperty("_TColor")]
-    public Color TColor => Logic?._TColor ?? _tColor ?? Color.Empty;
+    public Color TColor
+    {
+        get => Logic?._TColor ?? _tColor ?? Color.Empty;
+        set => _tColor = value;
+    }
 
     public override void Default()
     {
@@ -34,12 +38,14 @@ public partial class CSGOWinningTeamLayerHandlerProperties : LayerHandlerPropert
 
 }
 
-public class CSGOWinningTeamLayerHandler() : LayerHandler<CSGOWinningTeamLayerHandlerProperties>("CSGO - Winning Team Effect")
+public class CSGOWinningTeamLayerHandler() : LayerHandler<CSGOWinningTeamLayerHandlerProperties>("CSGO - Winning Team Effect"), ILayerEditorSource
 {
-    protected override UserControl CreateControl()
-    {
-        return new Control_CSGOWinningTeamLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("CT Color", (CSGOWinningTeamLayerHandlerProperties properties) => properties.CtColor),
+            LayerEditorField.For("T Color", (CSGOWinningTeamLayerHandlerProperties properties) => properties.TColor)));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

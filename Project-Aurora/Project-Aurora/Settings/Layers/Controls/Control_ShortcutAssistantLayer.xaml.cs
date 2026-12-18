@@ -6,7 +6,6 @@ using System.Windows.Controls;
 using System.Windows.Forms;
 using AuroraRgb.Controls;
 using Button = System.Windows.Controls.Button;
-using ComboBox = System.Windows.Controls.ComboBox;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using MenuItem = System.Windows.Controls.MenuItem;
 
@@ -43,8 +42,6 @@ public partial class ControlShortcutAssistantLayer
 
     private void SetSettings()
     {
-        comboboxPresentationType.SelectedValue = ((ShortcutAssistantLayerHandler)DataContext).Properties.PresentationType;
-
         stackPanelShortcuts.Children.Clear();
         foreach(var keyb in ((ShortcutAssistantLayerHandler)DataContext).Properties.ShortcutKeys)
         {
@@ -222,12 +219,6 @@ public partial class ControlShortcutAssistantLayer
             from object child in stackPanelShortcuts.Children
             where (child as DockPanel)?.Tag is Control_Keybind
             select ((Control_Keybind) (child as DockPanel).Tag).ContextKeybind).ToArray();
-    }
-
-    private void comboboxPresentationType_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (IsLoaded && DataContext is ShortcutAssistantLayerHandler && sender is ComboBox comboBox)
-            ((ShortcutAssistantLayerHandler)DataContext).Properties.PresentationType = (ShortcutAssistantPresentationType)comboBox.SelectedValue;
     }
 
     private void CreateDefaults()

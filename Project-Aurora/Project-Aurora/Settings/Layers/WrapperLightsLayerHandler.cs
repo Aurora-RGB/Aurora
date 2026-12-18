@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Modules.GameStateListen;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Common.Devices;
@@ -86,13 +85,26 @@ public partial class WrapperLightsLayerHandlerProperties : LayerHandlerPropertie
 [LogicOverrideIgnoreProperty("_PrimaryColor")]
 [LogicOverrideIgnoreProperty("_Sequence")]
 [LayerHandlerMeta(IsDefault = true)]
-public class WrapperLightsLayerHandler() : LayerHandler<WrapperLightsLayerHandlerProperties>("Aurora Wrapper")
+public class WrapperLightsLayerHandler() : LayerHandler<WrapperLightsLayerHandlerProperties>("Aurora Wrapper"), ILayerEditorSource
 {
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_WrapperLightsLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            new LayerEditorText("Displays lighting from games that use an installed Aurora lighting wrapper."),
+            new LayerEditorPanel("Color Enhancement",
+                LayerEditorField.For("Enable", (WrapperLightsLayerHandlerProperties properties) => properties.ColorEnhanceEnabled),
+                LayerEditorField.For("Mode", (WrapperLightsLayerHandlerProperties properties) => properties.ColorEnhanceMode)
+                    with { Choices = [new LayerEditorChoice("Linear", 0), new LayerEditorChoice("HSV", 1)] },
+                LayerEditorField.For("Color Factor", (WrapperLightsLayerHandlerProperties properties) => properties.ColorEnhanceColorFactor)
+                    with { Number = new(1, 255, 1) { Slider = true } },
+                LayerEditorField.For("HSV Sine Factor", (WrapperLightsLayerHandlerProperties properties) => properties.ColorEnhanceColorHsvSine)
+                    with { Number = new(0, 0.16, 0.02) { Slider = true }, ToolTip = "Higher values brighten darker colors more." },
+                LayerEditorField.For("HSV Gamma", (WrapperLightsLayerHandlerProperties properties) => properties.ColorEnhanceColorHsvGamma)
+                    with { Number = new(1, 4, 0.05) { Slider = true }, ToolTip = "Higher values reduce the effect on brighter colors." })),
+        new LayerEditorColumn(
+            new LayerEditorCustomSection("WrapperKeyCloning")));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gamestate)
     {

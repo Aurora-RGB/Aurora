@@ -1,8 +1,8 @@
 ﻿using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.Witcher3.GSI;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using Newtonsoft.Json;
 using Witcher3Gsi;
 
@@ -76,14 +76,22 @@ public partial class Witcher3BackgroundLayerHandlerProperties : LayerHandlerProp
     }
 }
 
-public class Witcher3BackgroundLayerHandler() : LayerHandler<Witcher3BackgroundLayerHandlerProperties>("Witcher3 - Background")
+public class Witcher3BackgroundLayerHandler() : LayerHandler<Witcher3BackgroundLayerHandlerProperties>("Witcher3 - Background"), ILayerEditorSource
 {
     private readonly SolidBrush _currentColor = new(Color.White);
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_Witcher3BackgroundLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Default Color", (Witcher3BackgroundLayerHandlerProperties properties) => properties.DefaultColor)),
+        new LayerEditorColumn(
+            new LayerEditorPanel("Signs",
+                LayerEditorField.For("Aard Color", (Witcher3BackgroundLayerHandlerProperties properties) => properties.AardColor),
+                LayerEditorField.For("Igni Color", (Witcher3BackgroundLayerHandlerProperties properties) => properties.IgniColor),
+                LayerEditorField.For("Quen Color", (Witcher3BackgroundLayerHandlerProperties properties) => properties.QuenColor),
+                LayerEditorField.For("Yrden Color", (Witcher3BackgroundLayerHandlerProperties properties) => properties.YrdenColor),
+                LayerEditorField.For("Axii Color", (Witcher3BackgroundLayerHandlerProperties properties) => properties.AxiiColor))));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

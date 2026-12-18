@@ -7,9 +7,9 @@ using AuroraRgb.Modules;
 using AuroraRgb.Profiles.EliteDangerous.GSI;
 using AuroraRgb.Profiles.EliteDangerous.GSI.Nodes;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Common.Devices;
-using UserControl = System.Windows.Controls.UserControl;
 
 namespace AuroraRgb.Profiles.EliteDangerous.Layers;
 
@@ -204,7 +204,7 @@ public partial class EliteDangerousKeyBindsHandlerProperties : LayerHandlerPrope
     }
 }
 
-public class EliteDangerousKeyBindsLayerHandler : LayerHandler<EliteDangerousKeyBindsHandlerProperties>
+public class EliteDangerousKeyBindsLayerHandler : LayerHandler<EliteDangerousKeyBindsHandlerProperties>, ILayerEditorSource
 {
     private class KeyBlendState
     {
@@ -258,10 +258,27 @@ public class EliteDangerousKeyBindsLayerHandler : LayerHandler<EliteDangerousKey
     {
     }
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_EliteDangerousKeyBindsLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            new LayerEditorPanel("Interface",
+                LayerEditorField.For("HUD Combat", (EliteDangerousKeyBindsHandlerProperties properties) => properties.HudModeCombatColor),
+                LayerEditorField.For("HUD Discovery", (EliteDangerousKeyBindsHandlerProperties properties) => properties.HudModeDiscoveryColor),
+                LayerEditorField.For("UI Menu", (EliteDangerousKeyBindsHandlerProperties properties) => properties.UiColor),
+                LayerEditorField.For("UI Menu Alt", (EliteDangerousKeyBindsHandlerProperties properties) => properties.UiAltColor),
+                LayerEditorField.For("Enable Mode", (EliteDangerousKeyBindsHandlerProperties properties) => properties.ModeEnableColor),
+                LayerEditorField.For("Disable Mode", (EliteDangerousKeyBindsHandlerProperties properties) => properties.ModeDisableColor))),
+        new LayerEditorColumn(
+            new LayerEditorPanel("Ship",
+                LayerEditorField.For("Ship Functions", (EliteDangerousKeyBindsHandlerProperties properties) => properties.ShipStuffColor),
+                LayerEditorField.For("Camera Controls", (EliteDangerousKeyBindsHandlerProperties properties) => properties.CameraColor),
+                LayerEditorField.For("Defence (SYS)", (EliteDangerousKeyBindsHandlerProperties properties) => properties.DefenceColor),
+                LayerEditorField.For("Offence (WEP)", (EliteDangerousKeyBindsHandlerProperties properties) => properties.OffenceColor),
+                LayerEditorField.For("Movement (ENG)", (EliteDangerousKeyBindsHandlerProperties properties) => properties.MovementSpeedColor),
+                LayerEditorField.For("Movement Other", (EliteDangerousKeyBindsHandlerProperties properties) => properties.MovementSecondaryColor),
+                LayerEditorField.For("Wing Functions", (EliteDangerousKeyBindsHandlerProperties properties) => properties.WingColor),
+                LayerEditorField.For("Navigation", (EliteDangerousKeyBindsHandlerProperties properties) => properties.NavigationColor))));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     private Dictionary<DeviceKeys, Color> currentKeyColors = new Dictionary<DeviceKeys, Color>();
     private Dictionary<DeviceKeys, KeyBlendState> keyBlendStates = new Dictionary<DeviceKeys, KeyBlendState>();

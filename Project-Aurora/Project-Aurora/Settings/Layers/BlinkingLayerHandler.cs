@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Common.Utils;
@@ -20,7 +19,7 @@ public partial class BlinkingLayerHandlerProperties : LayerHandlerProperties2Col
     public bool RandomPrimaryColor
     {
         get => Logic?._randomPrimaryColor ?? _randomPrimaryColor ?? false;
-        set => _randomPrimaryColor = value;
+        set => SetFieldAndRaisePropertyChanged(out _randomPrimaryColor, value);
     }
 
     [JsonIgnore]
@@ -30,7 +29,7 @@ public partial class BlinkingLayerHandlerProperties : LayerHandlerProperties2Col
     public bool RandomSecondaryColor
     {
         get => Logic?._randomSecondaryColor ?? _randomSecondaryColor ?? false;
-        set => _randomSecondaryColor = value;
+        set => SetFieldAndRaisePropertyChanged(out _randomSecondaryColor, value);
     }
 
     [JsonIgnore]
@@ -53,16 +52,28 @@ public partial class BlinkingLayerHandlerProperties : LayerHandlerProperties2Col
     }
 }
 
-public class BlinkingLayerHandler() : LayerHandler<BlinkingLayerHandlerProperties>("Blinking Layer")
+public class BlinkingLayerHandler() : LayerHandler<BlinkingLayerHandlerProperties>("Blinking Layer"), ILayerEditorSource
 {
 
     private Color _currentPrimaryColor = Color.Transparent;
     private Color _currentSecondaryColor = Color.Transparent;
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_BlinkingLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            new LayerEditorPanel("Colors",
+                LayerEditorField.For("Primary Color", (BlinkingLayerHandlerProperties properties) => properties._PrimaryColor)
+                    with { EnabledWhen = new(nameof(BlinkingLayerHandlerProperties.RandomPrimaryColor), false) },
+                LayerEditorField.For("Use a random primary color", (BlinkingLayerHandlerProperties properties) => properties.RandomPrimaryColor),
+                LayerEditorField.For("Secondary Color", (BlinkingLayerHandlerProperties properties) => properties.SecondaryColor)
+                    with { EnabledWhen = new(nameof(BlinkingLayerHandlerProperties.RandomSecondaryColor), false) },
+                LayerEditorField.For("Use a random secondary color", (BlinkingLayerHandlerProperties properties) => properties.RandomSecondaryColor)),
+            LayerEditorField.For("Effect Speed", (BlinkingLayerHandlerProperties properties) => properties.EffectSpeed)
+                with { Number = new(Minimum: 1, Step: 0.1) }),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (BlinkingLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "Blinking Layer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gamestate)
     {

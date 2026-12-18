@@ -28,7 +28,6 @@ public partial class Control_AmbilightLayer
     private void SetSettings()
     {
         if (DataContext is not AmbilightLayerHandler || _settingsSet) return;
-        affectedKeys.Sequence = ((AmbilightLayerHandler)DataContext).Properties._Sequence;
         var properties = ((AmbilightLayerHandler)DataContext).Properties;
         XCoordinate.Value = properties.Coordinates.Left;
         YCoordinate.Value = properties.Coordinates.Top;
@@ -49,7 +48,7 @@ public partial class Control_AmbilightLayer
             return;
 
         ((AmbilightLayerHandler)DataContext).Properties.Coordinates = new Rectangle(
-            XCoordinate.Value ?? 0, 
+            XCoordinate.Value ?? 0,
             YCoordinate.Value ?? 0,
             WidthCoordinate.Value ?? 0,
             HeightCoordinate.Value ?? 0
@@ -60,25 +59,9 @@ public partial class Control_AmbilightLayer
     {
         (DataContext as AmbilightLayerHandler)?.UpdateSpecificProcessHandle(((TextBox)e.Source).Text);
     }
-
-    private void KeySequence_keys_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e)
-    {
-        if (e.NewValue is not { } sequence) return;
-
-        if (IsLoaded && _settingsSet && DataContext is AmbilightLayerHandler)
-        {
-            ((AmbilightLayerHandler)DataContext).Properties._Sequence = sequence;
-        }
-    }
 }
 
 public class AmbilightCaptureTypeValueConverter : IValueConverter {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is AmbilightCaptureType v && Enum.TryParse(parameter?.ToString(), out AmbilightCaptureType r) && v == r;
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
-}
-
-public class AmbilightTypeValueConverter : IValueConverter
-{
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is AmbilightType v && Enum.TryParse(parameter?.ToString(), out AmbilightType r) && v == r;
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
 }

@@ -43,12 +43,10 @@ public partial class Control_AnimationFrameItem
                 switch (value)
                 {
                     case AnimationGradientCircle gradientCircle:
-                        bgBrush = gradientCircle.GradientBrush.GetMediaBrush();
-                        splitterBrush = gradientCircle.GradientBrush.GetMediaBrush();
+                        bgBrush = splitterBrush = gradientCircle.GradientBrush.ToMediaBrush();
                         break;
                     case AnimationFilledGradientRectangle filledGradientRectangle:
-                        bgBrush = filledGradientRectangle.GradientBrush.GetMediaBrush();
-                        splitterBrush = filledGradientRectangle.GradientBrush.GetMediaBrush();
+                        bgBrush = splitterBrush = filledGradientRectangle.GradientBrush.ToMediaBrush();
                         break;
                     case AnimationManualColorFrame:
                         bgBrush = new LinearGradientBrush(Color.FromArgb(255, 100, 100, 100), Color.FromArgb(0, 0, 0, 0), new Point(0.5, 0), new Point(0.5, 1));

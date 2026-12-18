@@ -1,10 +1,9 @@
 ﻿using System.ComponentModel;
 using System.Drawing;
 using System.IO;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using Newtonsoft.Json;
 using Image = System.Drawing.Image;
@@ -35,16 +34,21 @@ public partial class ImageLayerHandlerProperties : LayerHandlerProperties2Color
 
 [LogicOverrideIgnoreProperty("_PrimaryColor")]
 [LogicOverrideIgnoreProperty("SecondaryColor")]
-public class ImageLayerHandler() : LayerHandler<ImageLayerHandlerProperties, BitmapEffectLayer>("ImageLayer")
+public class ImageLayerHandler() : LayerHandler<ImageLayerHandlerProperties, BitmapEffectLayer>("ImageLayer"), ILayerEditorSource
 {
     private Image _loadedImage = new Bitmap(8, 8);
     private string? _loadedImagePath = "";
     private bool _secondInvalidation = true;
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_ImageLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Image", (ImageLayerHandlerProperties properties) => properties.ImagePath)
+                with { ImageFile = true }),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (ImageLayerHandlerProperties properties) => properties._Sequence)
+                with { RecordingTag = "SolidColorLayer" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     public override EffectLayer Render(IGameState gameState)
     {

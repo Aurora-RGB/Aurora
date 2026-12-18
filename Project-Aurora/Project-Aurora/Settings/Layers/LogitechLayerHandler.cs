@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Modules;
 using AuroraRgb.Modules.Logitech;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Controls;
+using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using Common.Devices;
 using Common.Utils;
@@ -67,17 +66,27 @@ public partial class LogitechLayerHandlerProperties : LayerHandlerProperties
 [LogicOverrideIgnoreProperty("_PrimaryColor")]
 [LogicOverrideIgnoreProperty("_Sequence")]
 [LayerHandlerMeta(Name = "Logitech Lightsync", IsDefault = true)]
-public sealed class LogitechLayerHandler : LayerHandler<LogitechLayerHandlerProperties>
+public sealed class LogitechLayerHandler : LayerHandler<LogitechLayerHandlerProperties>, ILayerEditorSource
 {
     public LogitechLayerHandler() : base("Logitech Layer")
     {
         LogitechSdkModule.LogitechSdkListener.ColorsUpdated += LogitechSdkListenerOnColorsUpdated;
     }
 
-    protected override UserControl CreateControl()
-    {
-        return new Control_LightsyncLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            new LayerEditorPanel("Color Adjustment",
+                LayerEditorField.For("Enable Color Post Process", (LogitechLayerHandlerProperties properties) => properties.ColorPostProcessEnabled),
+                LayerEditorField.For("Brightness Change", (LogitechLayerHandlerProperties properties) => properties.BrightnessChange)
+                    with { Number = new(-1, 1, 0.001) { Slider = true }, EnabledWhen = new(nameof(LogitechLayerHandlerProperties.ColorPostProcessEnabled), true) },
+                LayerEditorField.For("Saturation Change", (LogitechLayerHandlerProperties properties) => properties.SaturationChange)
+                    with { Number = new(-1, 1, 0.001) { Slider = true }, EnabledWhen = new(nameof(LogitechLayerHandlerProperties.ColorPostProcessEnabled), true) },
+                LayerEditorField.For("Hue Shift", (LogitechLayerHandlerProperties properties) => properties.HueShift)
+                    with { Number = new(-180, 180, 1) { Slider = true }, EnabledWhen = new(nameof(LogitechLayerHandlerProperties.ColorPostProcessEnabled), true) }),
+            new LayerEditorPanel("Key Color Cloning",
+                LayerEditorField.For("Key Clones", (LogitechLayerHandlerProperties properties) => properties.KeyCloneMap))));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     private void LogitechSdkListenerOnColorsUpdated(object? sender, EventArgs e)
     {

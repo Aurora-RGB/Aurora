@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using System.Windows.Controls;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles.ETS2.GSI;
 using AuroraRgb.Settings;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Editor;
 using Common.Devices;
 using Common.Utils;
 using Newtonsoft.Json;
@@ -52,13 +52,21 @@ public partial class ETS2BeaconLayerProperties : LayerHandlerProperties
     }
 }
 
-public class ETS2BeaconLayerHandler() : LayerHandler<ETS2BeaconLayerProperties>("ETS2BeaconLayerHandler") {
+public class ETS2BeaconLayerHandler() : LayerHandler<ETS2BeaconLayerProperties>("ETS2BeaconLayerHandler"), ILayerEditorSource {
 
     private int _frame;
 
-    protected override UserControl CreateControl() {
-        return new Control_ETS2BeaconLayer(this);
-    }
+    private static readonly LayerEditorDefinition Definition = new(
+        new LayerEditorColumn(
+            LayerEditorField.For("Light Mode", (ETS2BeaconLayerProperties properties) => properties.BeaconStyle),
+            LayerEditorField.For("Speed", (ETS2BeaconLayerProperties properties) => properties.Speed)
+                with { Number = new(0.1, 5, null) { Slider = true }, EnabledWhen = new(nameof(ETS2BeaconLayerProperties.BeaconStyle), ETS2_BeaconStyle.Simple_Flash) },
+            LayerEditorField.For("Color", (ETS2BeaconLayerProperties properties) => properties._PrimaryColor)),
+        new LayerEditorColumn(
+            LayerEditorField.For("Affected Keys", (ETS2BeaconLayerProperties properties) => properties._Sequence)
+                with { RecordingTag = "ETS2 - Beacon" }));
+
+    public LayerEditorDefinition GetEditorDefinition() => Definition;
 
     /// <summary>Multiplies the Primary Color's alpha by this value and returns it.</summary>
     private Color PrimaryColorAlpha(double a) {
