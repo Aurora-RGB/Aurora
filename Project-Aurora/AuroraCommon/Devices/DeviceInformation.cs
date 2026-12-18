@@ -3,7 +3,7 @@
 namespace Common.Devices;
 
 [StructLayout(LayoutKind.Sequential)]
-public readonly record struct DeviceInformation(string DeviceName, string DeviceDetails, string DeviceUpdatePerformance, bool IsDoingWork, bool IsInitialized, string? Devices, bool IsRemappable)
+public readonly record struct DeviceInformation(string DeviceName, string DeviceDetails, string DeviceUpdatePerformance, bool IsDoingWork, bool IsInitialized, string Devices, bool IsRemappable)
 {
     [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
     public readonly string DeviceName = DeviceName;
@@ -18,7 +18,7 @@ public readonly record struct DeviceInformation(string DeviceName, string Device
     public readonly bool IsInitialized = IsInitialized;
     
     [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 1024)]
-    public readonly string? Devices = Devices;
+    public readonly string Devices = Devices;
 
     public readonly bool IsRemappable = IsRemappable;
 }

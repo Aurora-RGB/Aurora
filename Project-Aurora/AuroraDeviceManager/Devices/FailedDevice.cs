@@ -37,8 +37,8 @@ public class FailedDevice : IDevice
         return Task.FromResult(false);
     }
 
-    public string? GetDevices()
+    public string GetDevices()
     {
-        return null;
+        return string.Empty;
     }
 }

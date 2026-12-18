@@ -131,7 +131,10 @@ public class YeeLightDevice : DefaultDevice
     {
         base.Dispose(disposing);
 
-        _connectionListener.StopListeningConnections();
-        _connectionListener.DeviceDetected -= DeviceDetected;
+        if (_connectionListener != null)
+        {
+            _connectionListener.StopListeningConnections();
+            _connectionListener.DeviceDetected -= DeviceDetected;
+        }
     }
 }

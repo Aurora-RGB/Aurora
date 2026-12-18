@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Text;
 using System.Text.Json;
 using AuroraDeviceManager.AuroraMigration;
@@ -15,11 +15,6 @@ public sealed class ConfigManager: IDisposable
     private static readonly string ConfigFile = Path.Combine(Global.AppDataDirectory, DeviceConfig.FileName);
 
     private FileSystemWatcher? _configFileWatcher;
-
-    private static readonly JsonSerializerOptions JsonSerializerOptions = new()
-    {
-        WriteIndented = true,
-    };
 
     public async Task Load(DeviceManager deviceManager)
     {
@@ -121,9 +116,9 @@ public sealed class ConfigManager: IDisposable
         return Save(Global.DeviceConfig, DeviceConfig.ConfigFile);
     }
 
-    private static Task Save(object configuration, string path)
+    private static Task Save(DeviceConfig configuration, string path)
     {
-        var content = JsonSerializer.Serialize(configuration, JsonSerializerOptions);
+        var content = JsonSerializer.Serialize(configuration, CommonSourceGenerationContext.Default.DeviceConfig);
 
         return File.WriteAllTextAsync(path, content, Encoding.UTF8);
     }

@@ -165,7 +165,7 @@ public partial class DeviceMapping
             var deviceRemap = GetDeviceRemap(remappableDevice);
 
             var keyControls = remappableDevice.RgbNetLeds
-                .Select(CreateKeyControl(deviceRemap, remappableDevice.RemapEnabled))
+                .Select(CreateKeyControl(deviceRemap, remappableDevice))
                 .Select(kc => kc.ContinueWith(AssociateKeyControl(remappableDevice, deviceRemap)));
             foreach (var keyControlTask in keyControls)
             {
@@ -179,13 +179,17 @@ public partial class DeviceMapping
         });
     }
 
-    private Func<LedId, Task<RgbNetKeyToDeviceKeyControl>> CreateKeyControl(DeviceRemap deviceRemap, bool remappable)
+    private Func<LedId, Task<RgbNetKeyToDeviceKeyControl>> CreateKeyControl(DeviceRemap deviceRemap, RemappableDevice device)
     {
         return led =>
         {
             var tcs = new TaskCompletionSource<RgbNetKeyToDeviceKeyControl>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-            Dispatcher.BeginInvoke(() => { tcs.SetResult(new RgbNetKeyToDeviceKeyControl(deviceRemap, led, !remappable)); }, DispatcherPriority.Loaded);
+            var defaultKey = device.DefaultKeys?.GetValueOrDefault(led) ??
+                             RgbNetKeyMappings.KeyNames.GetValueOrDefault(led, DeviceKeys.NONE);
+            Dispatcher.BeginInvoke(() =>
+                tcs.SetResult(new RgbNetKeyToDeviceKeyControl(deviceRemap, led, !device.RemapEnabled, defaultKey)),
+                DispatcherPriority.Loaded);
 
             return tcs.Task;
         };
@@ -232,16 +236,7 @@ public partial class DeviceMapping
 
     private DeviceRemap GetDeviceRemap(RemappableDevice device)
     {
-        var netConfigDevice = DeviceMappingConfig.Config.Devices
-            .Find(netConfigDevice => netConfigDevice.Name.Equals(device.DeviceId));
-        if (netConfigDevice != null)
-        {
-            return netConfigDevice;
-        }
-
-        var rgbNetConfigDevice = new DeviceRemap(device);
-        DeviceMappingConfig.Config.Devices.Add(rgbNetConfigDevice);
-        return rgbNetConfigDevice;
+        return _config.Value.GetOrMigrate(device.DeviceId, device.LegacyId, device.LegacyLedIds);
     }
 
     #region UI

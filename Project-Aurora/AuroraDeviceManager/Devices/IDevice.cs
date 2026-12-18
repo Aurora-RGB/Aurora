@@ -79,5 +79,5 @@ public interface IDevice
     /// <returns></returns>
     Task<bool> UpdateDevice(DeviceColorComposition colorComposition, DoWorkEventArgs e, bool forced = false);
 
-    string? GetDevices();
+    string GetDevices();
 }

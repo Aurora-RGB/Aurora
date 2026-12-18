@@ -1,7 +1,5 @@
-using System.Collections.Concurrent;
+using System.Collections.Immutable;
 using System.ComponentModel;
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using Common;
 using Common.Devices;
 using Common.Devices.RGBNet;
@@ -12,327 +10,258 @@ namespace AuroraDeviceManager.Devices.RGBNet;
 
 public abstract class RgbNetDevice : DefaultDevice
 {
-    private readonly bool _needsLayout;
-    public bool Disabled { get; set; }
-    public ConcurrentDictionary<IRGBDevice, Dictionary<LedId, DeviceKeys>> DeviceKeyRemap { get; } = new();
-    public readonly IList<IRGBDevice> DeviceList = [];
+    private readonly Lock _frameLock = new();
+    private RGBSurface? _surface;
+    private IRGBDeviceProvider? _provider;
+    private ImmutableArray<IRGBDevice> _lastDevices;
+    private RgbNetDeviceIdentity[] _identities = [];
+    private bool _preview;
+    private string? _startProblem;
 
-    protected override string DeviceInfo => ErrorMessage ?? GetDeviceStatus();
-    protected abstract IRGBDeviceProvider Provider { get; }
-
-    private readonly Dictionary<string, int> _deviceCountMap = new();
-    private string? ErrorMessage { get; set; }
-    private readonly RgbNetDeviceUpdater _updater;
-    private string? _devicesString;
-
-    protected RgbNetDevice()
-    {
-        _updater = new RgbNetDeviceUpdater(DeviceKeyRemap, false);
-        SystemEvents.SessionSwitch += SystemEventsOnSessionSwitch;
-    }
-
-    protected RgbNetDevice(bool needsLayout)
-    {
-        _needsLayout = needsLayout;
-        _updater = new RgbNetDeviceUpdater(DeviceKeyRemap, needsLayout);
-    }
-
-    private void SystemEventsOnSessionSwitch(object? sender, SessionSwitchEventArgs e)
-    {
-        _updater.Flush();
-        Thread.Sleep(3000);
-        _updater.Flush();
-    }
-
-    private string GetDeviceStatus()
-    {
-        if (!IsInitialized)
-            return "";
-
-        if (!Provider.Devices.Any())
-            return "Initialized: No devices connected";
-
-        return "Initialized: " + string.Join(", ", _deviceCountMap.Select(pair => pair.Value > 1 ? pair.Key + " x" + pair.Value : pair.Key));
-    }
-
-    public override string? GetDevices()
-    {
-        return _devicesString;
-    }
-
-    // RGB.NET controllers calibrate each sub-device individually in RgbNetDeviceUpdater.
     protected override bool AppliesOwnCalibration => true;
+    protected abstract IRGBDeviceProvider CreateProvider();
+    protected virtual Task PrepareProvider(CancellationToken cancellationToken) => Task.CompletedTask;
+    protected virtual Dictionary<LedId, LedId>? GetLegacyLedIds(IRGBDevice device) => null;
+
+    protected TimeSpan StartTimeout =>
+        TimeSpan.FromSeconds(Math.Max(1, Global.DeviceConfig.VarRegistry.GetVariable<int>($"{DeviceName}_connect_timeout")));
+
+    protected static string NativeLibraryPath(string fileName) =>
+        Path.Combine(Global.ExecutingDirectory, "x64", fileName);
+
+    protected virtual DeviceKeys GetDefaultKey(LedId led) =>
+        RgbNetKeyMappings.KeyNames.GetValueOrDefault(led, DeviceKeys.NONE);
+
+    internal Dictionary<LedId, DeviceKeys> GetDefaultKeys(LedCollection leds) =>
+        leds.ToDictionary(led => led.Id, led => GetDefaultKey(led.Id));
+
+    protected override string DeviceInfo
+    {
+        get
+        {
+            var provider = _provider;
+            if (provider == null)
+                return _startProblem ?? "";
+
+            var devices = GetConnectedDevices();
+            if (devices.Length == 0)
+                return provider.Problem?.Message ?? _startProblem ?? "Initialized: No devices connected";
+
+            return "Initialized: " + string.Join(", ", devices.Select(entry => entry.Device.DeviceInfo.DeviceName));
+        }
+    }
+
+    public override string GetDevices() =>
+        string.Join(Constants.StringSplit, GetConnectedDevices().Select(entry => entry.Device.DeviceInfo.DeviceName));
 
     protected override async Task<bool> DoInitialize(CancellationToken cancellationToken)
     {
-        Global.Logger.Information("Initializing {DeviceName}", DeviceName);
+        _startProblem = null;
+        await PrepareProvider(cancellationToken);
+        var provider = CreateProvider();
+        var surface = new RGBSurface(new SurfaceOptions
+        {
+            ClearAfterCommit = false,
+            CompositeOverBlack = false
+        });
 
-        var connectSleepTimeSeconds = Global.DeviceConfig.VarRegistry.GetVariable<int>($"{DeviceName}_connect_timeout");
-        var remainingMillis = TimeSpan.FromSeconds(connectSleepTimeSeconds);
-
-        var provider = Provider;
-        var initialized = false;
-        provider.DevicesChanged += ProviderOnDevicesChanged;
+        provider.DeviceConnectionChanged += OnDeviceConnectionChanged;
+        var started = false;
         try
         {
-            var timeWatch = Stopwatch.StartNew();
-            do
+            var result = await surface.AddProviderAsync(provider, cancellationToken: cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            foreach (var problem in result.Problems)
             {
-                try
-                {
-                    timeWatch.Stop();
-                    await ConfigureProvider(cancellationToken);
-                    timeWatch.Start();
+                Global.Logger.Warning("{DeviceName}: {ProblemKind}: {Problem}", DeviceName, problem.Kind, problem.Message);
+            }
 
-                    provider.Initialize(RGBDeviceType.All, true);
+            _startProblem = result.Problems.IsEmpty ? null : result.Problems[0].Message;
+            started = result.State is not (ProviderState.Stopped or ProviderState.Stopping);
+            if (!started) return started;
+            lock (_frameLock)
+            {
+                _provider = provider;
+                _surface = surface;
+            }
 
-                    if (!HotplugEnabled() && DeviceList.Count == 0)
-                    {
-                        await Task.Delay(1500, cancellationToken);
-                        const string message = "No device detected yet!";
-                        ErrorMessage = message;
-                        throw new DeviceProviderException(new ApplicationException(message), false);
-                    }
+            SystemEvents.SessionSwitch += OnSessionSwitch;
 
-                    IsInitialized = true;
-                    ErrorMessage = null;
-                    OnInitialized();
-                    provider.Exception += ProviderOnException;
-                    initialized = true;
-                    return true;
-                }
-                catch (DeviceProviderException e)
-                {
-                    Global.Logger.Error(e, "Device {DeviceProvider} init threw exception", DeviceName);
-                    remainingMillis -= timeWatch.Elapsed;
-                    timeWatch.Restart();
-
-                    if (e.IsCritical || remainingMillis <= TimeSpan.Zero)
-                    {
-                        if (remainingMillis <= TimeSpan.Zero)
-                        {
-                            Global.Logger.Error("{DeviceProvider} initialization timed out after {Timeout} seconds",
-                                DeviceName, connectSleepTimeSeconds);
-                        }
-
-                        ErrorMessage = $"{e.Message}";
-                        return false;
-                    }
-
-                    ErrorMessage = $"{e.Message} ({remainingMillis.Seconds.ToString()})";
-
-                    try
-                    {
-                        await Task.Delay(3800, cancellationToken);
-                    }
-                    catch (TaskCanceledException)
-                    {
-                        ErrorMessage = null;
-                        return false;
-                    }
-                }
-                catch (TaskCanceledException)
-                {
-                    return false;
-                }
-            } while (!cancellationToken.IsCancellationRequested);
-
+            return started;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
             return false;
         }
         finally
         {
-            // Cancellation and unexpected exceptions must release partial initialization too.
-            if (!initialized)
+            if (!started)
             {
-                IsInitialized = false;
-                provider.DevicesChanged -= ProviderOnDevicesChanged;
-                provider.Exception -= ProviderOnException;
-                try
-                {
-                    provider.Dispose();
-                }
-                finally
-                {
-                    ClearDevices();
-                }
+                provider.DeviceConnectionChanged -= OnDeviceConnectionChanged;
+                await surface.DisposeAsync();
+                await provider.DisposeAsync();
             }
         }
     }
 
-    private async void ProviderOnException(object? sender, ExceptionEventArgs e)
+    private void OnDeviceConnectionChanged(object? sender, DeviceConnectionChangedEventArgs args)
     {
-        Global.Logger.Error(e.Exception, "Device provider {DeviceProvider} threw exception", DeviceName);
-        await Reset();
+        Global.Logger.Information("[{Controller}] {DeviceName}: {State}", DeviceName,
+            args.Device.DeviceInfo.DeviceName, args.NewState);
     }
 
-    private void ProviderOnDevicesChanged(object? sender, DevicesChangedEventArgs e)
+    protected override async Task Shutdown()
     {
-        lock (DeviceList)
+        RGBSurface? surface;
+        lock (_frameLock)
         {
-            switch (e.Action)
-            {
-                case DevicesChangedEventArgs.DevicesChangedAction.Added:
-                    ProviderOnDeviceAdded(e.Device);
-                    break;
-                case DevicesChangedEventArgs.DevicesChangedAction.Removed:
-                    ProviderOnDeviceRemoved(e.Device);
-                    break;
-            }
+            surface = _surface;
+            _surface = null;
+            if (_provider != null)
+                _provider.DeviceConnectionChanged -= OnDeviceConnectionChanged;
 
-            _devicesString = string.Join(Constants.StringSplit, DeviceList.Select(device => device.DeviceInfo.DeviceName));
-        }
-    }
-
-    private void ProviderOnDeviceRemoved(IRGBDevice device)
-    {
-        DeviceList.Remove(device);
-        DeviceKeyRemap.TryRemove(device, out _);
-
-        var deviceName = device.DeviceInfo.Manufacturer + " " + device.DeviceInfo.Model;
-        _deviceCountMap.TryGetValue(deviceName, out var count);
-        if (--count == 0)
-        {
-            _deviceCountMap.Remove(deviceName);
-        }
-        else
-        {
-            _deviceCountMap[deviceName] = count;
-        }
-        Global.Logger.Information("[{DeviceType}] Device removed: {DeviceName}", DeviceName, deviceName);
-    }
-
-    private void ProviderOnDeviceAdded(IRGBDevice device)
-    {
-        DeviceList.Add(device);
-
-        var deviceName = device.DeviceInfo.Manufacturer + " " + device.DeviceInfo.Model;
-        if (_deviceCountMap.TryGetValue(deviceName, out var count))
-        {
-            _deviceCountMap[deviceName] = count + 1;
-        }
-        else
-        {
-            _deviceCountMap.Add(deviceName, 1);
-        }
-        Global.Logger.Information("[{DeviceType}] Device added: {DeviceName}", DeviceName, deviceName);
-
-        // Keep mapping inside the device-list lock so removal cannot leave a queued mapping behind.
-        var rgbNetConfigDevices =
-            DeviceMappingConfig.Config.Devices.ToDictionary(device1 => device1.Name, device2 => device2);
-        RemapDeviceKeys(rgbNetConfigDevices, device);
-    }
-
-    private void RemapDeviceKeys(Dictionary<string, DeviceRemap> rgbNetConfigDevices, IRGBDevice rgbDevice)
-    {
-        if (rgbNetConfigDevices.TryGetValue(rgbDevice.DeviceInfo.DeviceName, out var configDevice))
-        {
-            DeviceKeyRemap[rgbDevice] = configDevice.KeyMapper;
-        }
-    }
-
-    [MethodImpl(MethodImplOptions.Synchronized)]
-    protected override Task Shutdown()
-    {
-        if (!IsInitialized)
-        {
-            return Task.CompletedTask;
-        }
-        if (!OnShutdown())
-        {
-            return Task.CompletedTask;
-        }
-
-        var provider = Provider;
-        provider.DevicesChanged -= ProviderOnDevicesChanged;
-        provider.Exception -= ProviderOnException;
-        try
-        {
-            provider.Dispose();
-        }
-        finally
-        {
-            ClearDevices();
+            _provider = null;
+            _lastDevices = default;
+            _identities = [];
+            _preview = false;
             IsInitialized = false;
-            ErrorMessage = null;
         }
-        return Task.CompletedTask;
+
+        SystemEvents.SessionSwitch -= OnSessionSwitch;
+        if (surface != null)
+            await surface.DisposeAsync();
     }
 
-    private void ClearDevices()
+    private void OnSessionSwitch(object? sender, SessionSwitchEventArgs args)
     {
-        lock (DeviceList)
+        lock (_frameLock)
         {
-            DeviceList.Clear();
-            DeviceKeyRemap.Clear();
-            _deviceCountMap.Clear();
-            _devicesString = null;
+            foreach (var entry in GetIdentities())
+                entry.Device.RequestFlush();
         }
     }
 
-    public bool NeedsLayout()
+    private RgbNetDeviceIdentity[] GetIdentities()
     {
-        return _needsLayout;
+        var devices = _surface?.Devices ?? ImmutableArray<IRGBDevice>.Empty;
+        if (devices == _lastDevices)
+            return _identities;
+
+        _lastDevices = devices;
+        _identities = devices.Select(device => new RgbNetDeviceIdentity(device)).ToArray();
+        foreach (var group in _identities.GroupBy(entry => entry.LegacyCandidate, StringComparer.Ordinal))
+        {
+            // Enumeration-order names can't identify two identical units reliably.
+            if (group.Skip(1).Any())
+                continue;
+
+            var entry = group.First();
+            entry.LegacyId = group.Key;
+            entry.LegacyLedIds = GetLegacyLedIds(entry.Device);
+        }
+
+        return _identities;
     }
 
-    public virtual bool HotplugEnabled()
+    internal RgbNetDeviceIdentity[] GetConnectedDevices()
     {
-        return false;
+        lock (_frameLock)
+        {
+            return GetIdentities().Where(entry => entry.Device.ConnectionState == DeviceConnectionState.Connected).ToArray();
+        }
     }
 
-    protected virtual Task ConfigureProvider(CancellationToken cancellationToken)
+    internal bool WithDevice(string deviceId, Action<RgbNetDeviceIdentity> action, bool render = false)
     {
-        return Task.CompletedTask;
+        lock (_frameLock)
+        {
+            var entry = GetIdentities().FirstOrDefault(candidate => candidate.Id == deviceId &&
+                candidate.Device.ConnectionState == DeviceConnectionState.Connected);
+            if (entry == null)
+                return false;
+
+            action(entry);
+            if (render)
+            {
+                _preview = true;
+                entry.Device.RequestFlush();
+                _surface!.Update();
+            }
+
+            return true;
+        }
     }
 
-    protected virtual void OnInitialized()
+    internal void EndPreview()
     {
-    }
-
-    /// <summary>
-    /// Do shutdown tasks
-    /// </summary>
-    /// <returns>Whether shutdown should continue</returns>
-    protected virtual bool OnShutdown()
-    {
-        return true;
+        lock (_frameLock)
+            _preview = false;
     }
 
     protected override Task<bool> UpdateDevice(Dictionary<DeviceKeys, SimpleColor> keyColors, DoWorkEventArgs e,
         bool forced = false)
     {
-        if (Disabled) return Task.FromResult(false);
-        lock (DeviceList)
+        lock (_frameLock)
         {
-            foreach (var device in DeviceList)
-            {
-                if (Global.DeviceConfig.DisabledControllerDevices.Contains(device.DeviceInfo.DeviceName))
-                {
-                    continue;
-                }
-                _updater.UpdateDevice(keyColors, device);
-            }
-        }
+            if (_surface == null || _preview)
+                return Task.FromResult(false);
 
-        return Task.FromResult(true);
+            var config = Global.DeviceConfig;
+            foreach (var entry in GetIdentities())
+            {
+                if (entry.Device.ConnectionState != DeviceConnectionState.Connected || !IsEnabled(config, entry))
+                    continue;
+
+                var mappings = DeviceMappingConfig.Config;
+                var remap = mappings.Find(entry.Id);
+                if (remap == null && entry.LegacyId is { } legacyId && entry.LegacyLedIds is not { Count: 0 } &&
+                    mappings.Find(legacyId) != null)
+                {
+                    remap = mappings.GetOrMigrate(entry.Id, legacyId, entry.LegacyLedIds);
+                }
+                var calibration = GetCalibration(config, entry);
+                var lookup = calibration.IsIdentity ? null : calibration.GetLookup();
+                foreach (var led in entry.Device.Leds)
+                {
+                    var key = remap?.KeyMapper.TryGetValue(led.Id, out var mapped) == true
+                        ? mapped
+                        : GetDefaultKey(led.Id);
+                    if (key == DeviceKeys.NONE || !keyColors.TryGetValue(key, out var color))
+                        continue;
+
+                    var corrected = lookup?.Apply(color) ?? color;
+                    led.Color = Color.FromArgb(corrected.A, corrected.R, corrected.G, corrected.B);
+                }
+
+                if (forced)
+                    entry.Device.RequestFlush();
+            }
+
+            _surface.Update();
+            return Task.FromResult(true);
+        }
     }
+
+    internal static bool IsEnabled(DeviceConfig config, RgbNetDeviceIdentity entry) =>
+        !config.DisabledControllerDevices.Contains(entry.Id) &&
+        (entry.LegacyId == null || !config.DisabledControllerDevices.Contains(entry.LegacyId));
+
+    internal static DeviceCalibration GetCalibration(DeviceConfig config, RgbNetDeviceIdentity entry) =>
+        config.DeviceColorCalibrations.GetValueOrDefault(entry.Id) ??
+        (entry.LegacyId == null ? null : config.DeviceColorCalibrations.GetValueOrDefault(entry.LegacyId)) ??
+        DeviceCalibration.Identity;
 
     protected override void RegisterVariables(VariableRegistry variableRegistry)
     {
         base.RegisterVariables(variableRegistry);
-
         variableRegistry.Register($"{DeviceName}_connect_timeout", 200, "Connection timeout seconds");
     }
 
     protected override void Dispose(bool disposing)
     {
         if (disposing)
-            SystemEvents.SessionSwitch -= SystemEventsOnSessionSwitch;
+            Shutdown().GetAwaiter().GetResult();
 
         base.Dispose(disposing);
-
-        if (IsInitialized)
-        {
-            ShutdownDevice().Wait();
-        }
     }
 }

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
@@ -21,13 +20,15 @@ public partial class RgbNetKeyToDeviceKeyControl
     public void SetDeviceKey(DeviceKeys? value) => LedCapturer.DeviceKey = value;
 
     private readonly DeviceRemap _configDeviceRemap;
+    private readonly DeviceKeys _defaultKey;
     public LedId Led { get; }
 
     public event EventHandler<DeviceKeys?>? DeviceKeyChanged;
 
-    public RgbNetKeyToDeviceKeyControl(DeviceRemap configDeviceRemap, LedId led, bool disabled)
+    public RgbNetKeyToDeviceKeyControl(DeviceRemap configDeviceRemap, LedId led, bool disabled, DeviceKeys defaultKey)
     {
         _configDeviceRemap = configDeviceRemap;
+        _defaultKey = defaultKey;
         Led = led;
         Disabled = disabled;
         
@@ -49,8 +50,8 @@ public partial class RgbNetKeyToDeviceKeyControl
         }
         else
         {
-            LedCapturer.DeviceKey = RgbNetKeyMappings.KeyNames.GetValueOrDefault(Led, DeviceKeys.NONE);
-            ButtonBorder.BorderBrush = RgbNetKeyMappings.KeyNames.TryGetValue(Led, out _) ? Brushes.Black : Brushes.Red;
+            LedCapturer.DeviceKey = _defaultKey;
+            ButtonBorder.BorderBrush = _defaultKey != DeviceKeys.NONE ? Brushes.Black : Brushes.Red;
         }
         LedCapturer.DeviceKeyChanged += DeviceKeyButton_OnClick;
     }

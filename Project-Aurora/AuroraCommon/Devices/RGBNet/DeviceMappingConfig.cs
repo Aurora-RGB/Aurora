@@ -2,6 +2,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Common.Utils;
+using RGB.NET.Core;
 
 namespace Common.Devices.RGBNet;
 
@@ -15,6 +16,8 @@ public class DeviceMappingConfig
 
     [JsonPropertyName("d")]
     public List<DeviceRemap> Devices { get; } = [];
+
+    private readonly Lock _sync = new();
 
     private DeviceMappingConfig()
     {
@@ -41,9 +44,41 @@ public class DeviceMappingConfig
 
     public void SaveConfig()
     {
-        var content = JsonSerializer.Serialize(this, new JsonSerializerOptions{ WriteIndented = true});
+        var content = JsonSerializer.Serialize(this, CommonSourceGenerationContext.Default.DeviceMappingConfig);
 
         Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath) ?? throw new InvalidOperationException());
         File.WriteAllText(ConfigPath, content, Encoding.UTF8);
+    }
+
+    public DeviceRemap? Find(string deviceId)
+    {
+        lock (_sync)
+            return Devices.Find(device => device.Name == deviceId);
+    }
+
+    public DeviceRemap GetOrMigrate(string deviceId, string? legacyId, Dictionary<LedId, LedId>? legacyLedIds)
+    {
+        lock (_sync)
+        {
+            var mapping = Find(deviceId);
+            if (mapping != null)
+                return mapping;
+
+            var legacy = legacyId == null ? null : Find(legacyId);
+            var migrated = new DeviceRemap(deviceId);
+            if (legacy != null)
+            {
+                foreach (var (led, key) in legacy.KeyMapper)
+                {
+                    if (legacyLedIds == null)
+                        migrated.KeyMapper[led] = key;
+                    else if (legacyLedIds.TryGetValue(led, out var newLed))
+                        migrated.KeyMapper[newLed] = key;
+                }
+            }
+
+            Devices.Add(migrated);
+            return migrated;
+        }
     }
 }

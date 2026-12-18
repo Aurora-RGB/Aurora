@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFramework">
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFramework">
 
     <PropertyGroup>
         <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
@@ -97,8 +97,7 @@
             <IncludeAssets>build; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="RawInput.Sharp" />
-        <PackageReference Include="RGB.NET.Devices.CorsairLegacy" VersionOverride="3.2.0" />
-        <PackageReference Include="RGB.NET.Devices.Logitech" VersionOverride="3.2.0" />
+        <PackageReference Include="RGB.NET.Devices.Logitech" />
         <PackageReference Include="SemanticVersioning" />
         <PackageReference Include="Serilog.Aggregating.Filter" />
         <PackageReference Include="Serilog.Exceptions" />
@@ -115,10 +114,6 @@
         <PackageReference Include="WPFToolkits" />
         <PackageReference Include="CoordinateSharp" />
 
-        <Reference Include="RGB.NET.Core, Version=3.0.1.2">
-            <HintPath>.\RGB.NET.Core.dll</HintPath>
-            <Private>true</Private>
-        </Reference>
         <!-- temporary, waiting for manual event reset fix
         <PackageReference Include="RazerSdkReader" Version="1.5.0" />
          -->

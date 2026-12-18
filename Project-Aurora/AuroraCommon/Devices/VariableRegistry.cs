@@ -66,7 +66,7 @@ public class VariableRegistryItem : ICloneable
     [Pure]
     private static object GetColor(JsonElement jsonElement)
     {
-        return jsonElement.Deserialize<SimpleColor>();
+        return jsonElement.Deserialize(CommonSourceGenerationContext.Default.SimpleColor);
     }
 
     [Pure]
@@ -80,6 +80,9 @@ public class VariableRegistryItem : ICloneable
             return null;
         }
         
+        if (args.Length is not (3 or 4) || args.Any(part => !byte.TryParse(part, out _)))
+            return str;
+
         var colors = args.Select(byte.Parse);
         return args.Length switch
         {

@@ -1,4 +1,3 @@
-﻿using System.ServiceProcess;
 using Common.Devices;
 using RGB.NET.Core;
 using RGB.NET.Devices.Razer;
@@ -7,27 +6,10 @@ namespace AuroraDeviceManager.Devices.RGBNet.Implementations;
 
 public class RazerRgbNetDevice : RgbNetDevice
 {
-    protected override RazerDeviceProvider Provider => RazerDeviceProvider.Instance;
-
     public override string DeviceName => "Razer (RGB.NET)";
 
-    protected override async Task ConfigureProvider(CancellationToken cancellationToken)
+    protected override IRGBDeviceProvider CreateProvider()
     {
-        await base.ConfigureProvider(cancellationToken);
-        
-        try
-        {
-            using var service = new ServiceController("Razer Chroma SDK Service");
-            if (service.Status != ServiceControllerStatus.Running)
-            {
-                throw new DeviceProviderException(new ApplicationException("Razer Chroma SDK Service is not running!"), false);
-            }
-        }
-        catch (InvalidOperationException e)
-        {
-            throw new DeviceProviderException(e, false);
-        }
-
         var loadDevices = RazerEndpointType.None;
         if (Global.DeviceConfig.VarRegistry.GetVariable<bool>($"{DeviceName}_force_all"))
         {
@@ -62,8 +44,11 @@ public class RazerRgbNetDevice : RgbNetDevice
             loadDevices |= RazerEndpointType.ChromaLink;
         }
 
-        
-        Provider.LoadEmulatorDevices = loadDevices;
+        return new RazerDeviceProvider(new RazerDeviceProviderOptions
+        {
+            StartTimeout = StartTimeout,
+            LoadEmulatorDevices = loadDevices
+        });
     }
 
     protected override void RegisterVariables(VariableRegistry variableRegistry)

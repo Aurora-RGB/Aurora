@@ -1,4 +1,4 @@
-﻿using System.IO.Pipes;
+using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text.Json;
@@ -19,15 +19,16 @@ public sealed class AuroraPipe : IDisposable
 
     private readonly List<NamedPipeServerStream> _pipes = [];
     private readonly SemaphoreSlim _restartLock = new(1, 1);
+    private readonly CancellationTokenSource _stopping = new();
 
     public AuroraPipe(DeviceManager deviceManager)
     {
         _deviceManager = deviceManager;
 
-        CreatePipe();
+        _ = AcceptConnections(_stopping.Token);
     }
 
-    private void CreatePipe()
+    private async Task AcceptConnections(CancellationToken cancellationToken)
     {
         var securityIdentifier = new SecurityIdentifier(WellKnownSidType.WorldSid, null);
 
@@ -36,38 +37,62 @@ public sealed class AuroraPipe : IDisposable
             PipeAccessRights.ReadWrite | PipeAccessRights.CreateNewInstance | PipeAccessRights.FullControl,
             AccessControlType.Allow));
 
-        var pipe = NamedPipeServerStreamAcl.Create(
-            Constants.DeviceManagerPipe, PipeDirection.In,
-            NamedPipeServerStream.MaxAllowedServerInstances,
-            PipeTransmissionMode.Message, PipeOptions.Asynchronous, 5 * 1024, 5 * 1024, pipeSecurity);
-        lock (_pipes)
+        while (!cancellationToken.IsCancellationRequested)
         {
-            _pipes.Add(pipe);
+            NamedPipeServerStream? pipe = null;
+            try
+            {
+                lock (_pipes)
+                {
+                    if (cancellationToken.IsCancellationRequested)
+                        return;
+
+                    pipe = NamedPipeServerStreamAcl.Create(Constants.DeviceManagerPipe, PipeDirection.In,
+                        NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Message,
+                        PipeOptions.Asynchronous, 5 * 1024, 5 * 1024, pipeSecurity);
+                    _pipes.Add(pipe);
+                }
+
+                await pipe.WaitForConnectionAsync(cancellationToken);
+                _ = ReceiveConnection(pipe);
+            }
+            catch (Exception e)
+            {
+                if (pipe != null)
+                    ClosePipe(pipe);
+
+                if (!cancellationToken.IsCancellationRequested)
+                {
+                    Global.Logger.Warning(e, "Device Manager pipe accept failed");
+                    await Task.Delay(50, CancellationToken.None);
+                }
+            }
         }
-        
-        Task.Run(() => { pipe.BeginWaitForConnection(ReceiveCommand, pipe); });
     }
 
-    async void ReceiveCommand(IAsyncResult ar)
+    private async Task ReceiveConnection(NamedPipeServerStream pipe)
     {
-        var pipe = (NamedPipeServerStream)ar.AsyncState!;
         try
         {
-            pipe.EndWaitForConnection(ar);
-            CreatePipe();
             await ReceiveCommands(pipe);
         }
         catch (Exception e)
         {
-            Global.Logger.Warning(e, "Device Manager pipe connection failed");
+            if (!_stopping.IsCancellationRequested)
+                Global.Logger.Warning(e, "Device Manager pipe connection failed");
         }
         finally
         {
-            await pipe.DisposeAsync();
-            lock (_pipes)
-            {
-                _pipes.Remove(pipe);
-            }
+            ClosePipe(pipe);
+        }
+    }
+
+    private void ClosePipe(NamedPipeServerStream pipe)
+    {
+        lock (_pipes)
+        {
+            if (_pipes.Remove(pipe))
+                pipe.Dispose();
         }
     }
 
@@ -131,7 +156,7 @@ public sealed class AuroraPipe : IDisposable
                 {
                     var deviceId = splits.Next();
                     var deviceLed = (LedId)int.Parse(splits.Next());
-                    _deviceManager.BlinkDevice(deviceId, deviceLed);
+                    await _deviceManager.BlinkDevice(deviceId, deviceLed);
                     break;
                 }
                 case DeviceCommands.Remap:
@@ -186,6 +211,7 @@ public sealed class AuroraPipe : IDisposable
 
     public void Dispose()
     {
+        _stopping.Cancel();
         lock (_pipes)
         {
             foreach (var namedPipe in _pipes)
@@ -194,5 +220,6 @@ public sealed class AuroraPipe : IDisposable
             }
             _pipes.Clear();
         }
+        _stopping.Dispose();
     }
 }
