@@ -10,7 +10,7 @@
 ***********************************************************************************/
 
 using System;
-using System.Windows.Media;
+using System.Drawing;
 
 namespace ColorBox.Utils;
 
@@ -50,10 +50,10 @@ internal static class ColorHelper
         }
 
         byte iRed = (byte)(red * 255.0), iGreen = (byte)(green * 255.0), iBlue = (byte)(blue * 255.0);
-        return Color.FromRgb(iRed, iGreen, iBlue);
+        return Color.FromArgb(iRed, iGreen, iBlue);
     }
 
-    public static void HsbFromColor(Color c, ref double h, ref double s, ref double b)
+    public static (double Hue, double Saturation, double Brightness) HsbFromColor(Color c)
     {     
         var red = c.R;
         var green = c.G;
@@ -78,15 +78,12 @@ internal static class ColorHelper
                 hue += 360.0;
         }
 
-        h = hue / 360;
-        s = saturation;
-        b = value;
+        return (hue / 360, saturation, value);
     }
 
     public static Color ColorFromAhsb(double a, double h, double s, double b)
     {
         var r = ColorFromHsb(h, s, b);
-        r.A = (byte)Math.Round(a * 255);
-        return r;
+        return Color.FromArgb((int)Math.Round(a * 255), r);
     }        
 }

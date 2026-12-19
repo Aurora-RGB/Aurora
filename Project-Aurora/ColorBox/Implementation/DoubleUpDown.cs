@@ -1,4 +1,4 @@
-﻿/*****************   NCore Softwares Pvt. Ltd., India   **************************
+/*****************   NCore Softwares Pvt. Ltd., India   **************************
 
    ColorBox
 
@@ -9,149 +9,138 @@
 
 ***********************************************************************************/
 
-using System;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 
-namespace ColorBox.Implementation
+namespace ColorBox.Implementation;
+
+[TemplatePart(Name = PartTextBox, Type = typeof(TextBox))]
+internal sealed class DoubleUpDown : ContentControl
 {
-    class DoubleUpDown : UpDownBase
+    private const string PartTextBox = "PART_TextBox";
+    private const double Increment = 0.1;
+    private TextBox? _textBox;
+    private bool _updatingText;
+
+    static DoubleUpDown()
     {
-        protected delegate double FromText(string s, NumberStyles style, IFormatProvider? provider);
-        protected delegate double FromDecimal(decimal d);
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(DoubleUpDown), new FrameworkPropertyMetadata(typeof(DoubleUpDown)));
+    }
 
-        private readonly FromText _fromText;
-        private readonly FromDecimal _fromDecimal;
-        private readonly Func<double, double, bool> _fromLowerThan;
-        private readonly Func<double, double, bool> _fromGreaterThan;
+    private double? Value => Content as double?;
 
-        protected DoubleUpDown(FromText fromText, FromDecimal fromDecimal, Func<double, double, bool> fromLowerThan, Func<double, double, bool> fromGreaterThan)
+    protected override void OnContentChanged(object oldContent, object newContent)
+    {
+        base.OnContentChanged(oldContent, newContent);
+        UpdateText();
+    }
+
+    public override void OnApplyTemplate()
+    {
+        if (_textBox != null)
         {
-            _fromText = fromText;
-            _fromDecimal = fromDecimal;
-            _fromLowerThan = fromLowerThan;
-            _fromGreaterThan = fromGreaterThan;
+            _textBox.TextChanged -= TextChanged;
+            _textBox.LostFocus -= TextBoxLostFocus;
         }
 
-        protected static void UpdateMetadata(Type type, double? increment, double? minValue, double? maxValue)
+        base.OnApplyTemplate();
+        _textBox = GetTemplateChild(PartTextBox) as TextBox;
+        if (_textBox != null)
         {
-            DefaultStyleKeyProperty.OverrideMetadata(type, new FrameworkPropertyMetadata(type));
-            IncrementProperty.OverrideMetadata(type, new FrameworkPropertyMetadata(increment));
-            MaximumProperty.OverrideMetadata(type, new FrameworkPropertyMetadata(maxValue));
-            MinimumProperty.OverrideMetadata(type, new FrameworkPropertyMetadata(minValue));
+            UpdateText();
+            _textBox.TextChanged += TextChanged;
+            _textBox.LostFocus += TextBoxLostFocus;
         }
+    }
 
-        private bool IsLowerThan(double? value1, double? value2)
+    protected override void OnGotFocus(RoutedEventArgs e)
+    {
+        base.OnGotFocus(e);
+        _textBox?.Focus();
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        switch (e.Key)
         {
-            if (value1 == null || value2 == null)
-                return false;
-
-            return _fromLowerThan(value1.Value, value2.Value);
+            case Key.Up:
+                Spin(Increment);
+                e.Handled = true;
+                break;
+            case Key.Down:
+                Spin(-Increment);
+                e.Handled = true;
+                break;
+            case Key.Enter:
+                UpdateText();
+                break;
         }
+    }
 
-        private bool IsGreaterThan(double? value1, double? value2)
+    protected override void OnMouseWheel(MouseWheelEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        if (!e.Handled && e.Delta != 0 && _textBox is { IsFocused: true })
         {
-            if (value1 == null || value2 == null)
-                return false;
-
-            return _fromGreaterThan(value1.Value, value2.Value);
+            Spin(e.Delta > 0 ? Increment : -Increment);
+            e.Handled = true;
         }
+    }
 
-        private void Spin(bool increase)
+    private void Spin(double delta)
+    {
+        SetCurrentValue(ContentProperty, Value is { } value ? value + delta : 0d);
+        UpdateText();
+    }
+
+    private void TextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_updatingText || sender is not TextBox textBox || textBox.Text == FormatValue())
+            return;
+
+        if (string.IsNullOrEmpty(textBox.Text))
         {
-            if (Value is not { } value)
-            {
-                Value = CoerceValueMinMax(DefaultValue.GetValueOrDefault());
-            }
-            else if (Increment is { } increment)
-            {
-                Value = CoerceValueMinMax(increase ? value + increment : value - increment);
-            }
+            SetValueFromText(0d);
         }
-
-        private double CoerceValueMinMax(double value)
+        else if (double.TryParse(textBox.Text, NumberStyles.Any, CultureInfo.CurrentCulture, out var value) && double.IsFinite(value))
         {
-            if (IsLowerThan(value, Minimum))
-                return Minimum;
-            if (IsGreaterThan(value, Maximum))
-                return Maximum;
-            return value;
+            SetValueFromText(value);
         }
+    }
 
-        private void ValidateDefaultMinMax(double? value)
-        {           
-            if (Equals(value, DefaultValue))
-                return;
-
-            if (IsLowerThan(value, Minimum))
-                throw new ArgumentOutOfRangeException(nameof(value), string.Format(CultureInfo.CurrentCulture, "Value must be greater than MinValue of {0}", Minimum));
-            if (IsGreaterThan(value, Maximum))
-                throw new ArgumentOutOfRangeException(nameof(value), string.Format(CultureInfo.CurrentCulture, "Value must be less than MaxValue of {0}", Maximum));
-        }
-
-        #region Base Class Overrides
-
-        protected override void OnIncrement() => Spin(increase: true);
-
-        protected override void OnDecrement() => Spin(increase: false);
-
-        protected override string ConvertValueToText()
+    private void SetValueFromText(double value)
+    {
+        _updatingText = true;
+        try
         {
-            return Value?.ToString(FormatString, CultureInfo) ?? string.Empty;
+            SetCurrentValue(ContentProperty, value);
         }
-
-        protected override double? ConvertTextToValue(string text)
+        finally
         {
-            double? result = 0;
-
-            if (string.IsNullOrEmpty(text))
-                return result;
-
-            var currentValueText = ConvertValueToText();
-            if (Equals(currentValueText, text))
-                return Value;
-    
-            result = FormatString?.Contains('P') == true
-              ? _fromDecimal(ParsePercent(text, CultureInfo))
-              : _fromText(text, ParsingNumberStyle, CultureInfo);
-
-            ValidateDefaultMinMax(result);
-
-            return result;
+            _updatingText = false;
         }
+    }
 
-        protected override void SetValidSpinDirection()
+    private void TextBoxLostFocus(object? sender, RoutedEventArgs e) => UpdateText();
+
+    private string FormatValue() => (Value ?? 0).ToString("F1", CultureInfo.CurrentCulture);
+
+    private void UpdateText()
+    {
+        if (_updatingText || _textBox == null)
+            return;
+
+        _updatingText = true;
+        try
         {
-            var validDirections = ValidSpinDirections.None;
-            
-            if ((Increment != null) && !IsReadOnly)
-            {
-                if (IsLowerThan(Value, Maximum) || !Value.HasValue)
-                    validDirections |= ValidSpinDirections.Increase;
-
-                if (IsGreaterThan(Value, Minimum) || !Value.HasValue)
-                    validDirections |= ValidSpinDirections.Decrease;
-            }
-
-            if (Spinner != null)
-                Spinner.ValidSpinDirection = validDirections;
+            _textBox.Text = FormatValue();
         }
-
-        #endregion
-
-        #region Constructors
-
-        static DoubleUpDown()
+        finally
         {
-            UpdateMetadata(typeof(DoubleUpDown), 1d, double.NegativeInfinity, double.PositiveInfinity);
+            _updatingText = false;
         }
-
-        public DoubleUpDown()
-            : this(double.Parse, decimal.ToDouble, (v1, v2) => v1 < v2, (v1, v2) => v1 > v2)
-        {
-
-        }
-
-        #endregion       
     }
 }

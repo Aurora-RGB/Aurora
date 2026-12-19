@@ -88,7 +88,7 @@ namespace AuroraRgb.Controls {
 
             // Gradient colour
             { typeof(LayerEffectConfig), bind => new Control_GradientEditor((LayerEffectConfig)((Control_FieldPresenter)bind.Source).Value) },
-            { typeof(EffectsEngine.EffectBrush), bind => new ColorBox.Implementation.ColorBox().SetBindingChain(ColorBox.Implementation.ColorBox.BrushProperty, bind, new EffectMediaBrushConverter(), BindingMode.TwoWay) },
+            { typeof(EffectsEngine.EffectBrush), bind => new ColorBox.Implementation.ColorBox().SetBindingChain(ContentControl.ContentProperty, bind, new EffectMediaBrushConverter(), BindingMode.TwoWay) },
 
             // KeySequences
             { typeof(Settings.KeySequence), bind => new KeySequence {

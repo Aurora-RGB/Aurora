@@ -270,7 +270,7 @@ internal sealed class DefinedLayerEditor : UserControl, IProfileContainingContro
     {
         binding.Converter = type == typeof(EffectBrush) ? new EffectMediaBrushConverter() : new ColorStopsConverter();
         binding.NotifyOnSourceUpdated = true;
-        var editor = new GradientEditor { MinWidth = 235, Height = 80 }.WithBinding(GradientEditor.BrushProperty, binding);
+        var editor = new GradientEditor { MinWidth = 235, Height = 80 }.WithBinding(ContentControl.ContentProperty, binding);
         if (!presets)
             return editor;
 
@@ -285,7 +285,7 @@ internal sealed class DefinedLayerEditor : UserControl, IProfileContainingContro
         void AddPreset(string label, ColorSpectrum spectrum)
         {
             var button = new Button { Content = label, Margin = new Thickness(0, 0, FieldSpacing, 0) };
-            button.Click += (_, _) => editor.SetCurrentValue(GradientEditor.BrushProperty, new EffectBrush(spectrum).ToMediaBrush());
+            button.Click += (_, _) => editor.Brush = new EffectBrush(spectrum).ToMediaBrush();
             buttons.Children.Add(button);
         }
     }

@@ -22,6 +22,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Raiqub.Generators.EnumUtilities" />
     <Content Include="LICENSE.txt" />
   </ItemGroup>
 </Project>

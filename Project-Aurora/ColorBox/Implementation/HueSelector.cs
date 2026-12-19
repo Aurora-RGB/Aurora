@@ -1,4 +1,4 @@
-﻿/*****************   NCore Softwares Pvt. Ltd., India   **************************
+/*****************   NCore Softwares Pvt. Ltd., India   **************************
 
    ColorBox
 
@@ -10,132 +10,50 @@
 ***********************************************************************************/
 
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
-using ColorBox.Utils;
+using ColorBox.Editing;
 
 namespace ColorBox.Implementation;
 
-internal class HueSelector : BaseSelector
-{       
-    public double Hue
+internal sealed class HueSelector : ColorSelector
+{
+    private static readonly Brush Ramp = CreateRamp();
+
+    public double HueOffset => ActualHeight * (1 - (Editor?.Hue ?? 0));
+
+    protected override void OnRender(DrawingContext dc) =>
+        dc.DrawRectangle(Ramp, null, new Rect(0, 0, ActualWidth, ActualHeight));
+
+    protected override void Edit(BrushEditor editor, Point position)
     {
-        get => (double)GetValue(HueProperty);
-        set => SetValue(HueProperty, value);
-    }
-    public static readonly DependencyProperty HueProperty =
-        DependencyProperty.Register(nameof(Hue), typeof(double), typeof(HueSelector),
-            new FrameworkPropertyMetadata(0.0, HueChanged, HueCoerce));
-    public static void HueChanged(object o, DependencyPropertyChangedEventArgs e)
-    {
-        var h = (HueSelector)o;
-        h.SetHueOffset();
-        h.SetColor();
-    }
-    public static object HueCoerce(DependencyObject d, object brightness)
-    {
-        var v = (double)brightness;
-        if (v < 0) return 0.0;
-        if (v > 1) return 1.0;
-        return v;
+        if (ActualHeight > 0)
+            editor.Hue = 1 - position.Y / ActualHeight;
     }
 
-
-    public double HueOffset
+    protected override void Refresh(string? propertyName)
     {
-        get => (double)GetValue(HueOffsetProperty);
-        private set => SetValue(HueOffsetProperty, value);
+        if (propertyName is null or nameof(BrushEditor.Hue))
+            OnPropertyChanged(nameof(HueOffset));
     }
-    public static readonly DependencyProperty HueOffsetProperty =
-        DependencyProperty.Register(nameof(HueOffset), typeof(double), typeof(HueSelector), new UIPropertyMetadata(0.0));
 
-
-    protected override void OnMouseMove(MouseEventArgs e)
+    private static Brush CreateRamp()
     {
-        if (e.LeftButton == MouseButtonState.Pressed)
+        var brush = new LinearGradientBrush
         {
-            var p = e.GetPosition(this);
-
-            if (Orientation == Orientation.Vertical)
-            {
-                Hue = 1 - p.Y / ActualHeight;
-            }
-            else
-            {
-                Hue = 1 - p.X / ActualWidth;
-            }
-        }
-        base.OnMouseMove(e);
-    }
-
-    protected override void OnMouseDown(MouseButtonEventArgs e)
-    {
-        if (e.LeftButton == MouseButtonState.Pressed)
-        {
-            var p = e.GetPosition(this);
-
-            if (Orientation == Orientation.Vertical)
-            {
-                Hue = 1 - p.Y / ActualHeight;
-            }
-            else
-            {
-                Hue = 1 - p.X / ActualWidth;
-            }
-        }
-        Mouse.Capture(this);
-        base.OnMouseMove(e);
-    }
-
-    protected override void OnMouseUp(MouseButtonEventArgs e)
-    {
-        ReleaseMouseCapture();
-        base.OnMouseUp(e);
-    }
-       
-    protected override void OnRender(DrawingContext dc)
-    {
-        var lb = new LinearGradientBrush();
-
-        lb.StartPoint = new Point(0, 0);
-
-        if (Orientation == Orientation.Vertical)
-            lb.EndPoint = new Point(0, 1);
-        else
-            lb.EndPoint = new Point(1, 0);
-
-        lb.GradientStops.Add(new GradientStop(Color.FromRgb(0xFF, 0x00, 0x00), 1.00));
-        lb.GradientStops.Add(new GradientStop(Color.FromRgb(0xFF, 0xFF, 0x00), 0.85));
-        lb.GradientStops.Add(new GradientStop(Color.FromRgb(0x00, 0xFF, 0x00), 0.76));
-        lb.GradientStops.Add(new GradientStop(Color.FromRgb(0x00, 0xFF, 0xFF), 0.50));
-        lb.GradientStops.Add(new GradientStop(Color.FromRgb(0x00, 0x00, 0xFF), 0.33));
-        lb.GradientStops.Add(new GradientStop(Color.FromRgb(0xFF, 0x00, 0xFF), 0.16));
-        lb.GradientStops.Add(new GradientStop(Color.FromRgb(0xFF, 0x00, 0x00), 0.00));
-
-        dc.DrawRectangle(lb, null, new Rect(0, 0, ActualWidth, ActualHeight));
-
-        SetHueOffset();
-    }
-
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        SetHueOffset();
-        return base.ArrangeOverride(finalSize);
-    }
-
-
-    private void SetHueOffset()
-    {
-        var length = ActualHeight;
-        if (Orientation == Orientation.Horizontal)
-            length = ActualWidth;
-
-        HueOffset = length - length * Hue;
-    }
-
-    private void SetColor()
-    {
-        Color = ColorHelper.ColorFromHsb(Hue, 1, 1);
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(0, 1),
+            GradientStops =
+            [
+                new GradientStop(Colors.Red, 1),
+                new GradientStop(Colors.Yellow, 0.85),
+                new GradientStop(Colors.Lime, 0.76),
+                new GradientStop(Colors.Cyan, 0.50),
+                new GradientStop(Colors.Blue, 0.33),
+                new GradientStop(Colors.Magenta, 0.16),
+                new GradientStop(Colors.Red, 0)
+            ]
+        };
+        brush.Freeze();
+        return brush;
     }
 }

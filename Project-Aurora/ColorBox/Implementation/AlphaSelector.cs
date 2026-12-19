@@ -1,4 +1,4 @@
-﻿/*****************   NCore Softwares Pvt. Ltd., India   **************************
+/*****************   NCore Softwares Pvt. Ltd., India   **************************
 
    ColorBox
 
@@ -9,130 +9,37 @@
 
 ***********************************************************************************/
 
-using System;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
+using ColorBox.Editing;
 
 namespace ColorBox.Implementation;
 
-class AlphaSelector : BaseSelector
+internal sealed class AlphaSelector : ColorSelector
 {
-    public double Alpha
+    private static readonly Brush Ramp = CreateRamp();
+
+    public double AlphaOffset => ActualHeight * (1 - (Editor?.Alpha ?? 1));
+
+    protected override void OnRender(DrawingContext dc) =>
+        dc.DrawRectangle(Ramp, null, new Rect(0, 0, ActualWidth, ActualHeight));
+
+    protected override void Edit(BrushEditor editor, Point position)
     {
-        get => (double)GetValue(AlphaProperty);
-        set => SetValue(AlphaProperty, value);
+        if (ActualHeight > 0)
+            editor.Alpha = 1 - position.Y / ActualHeight;
     }
 
-    public static readonly DependencyProperty AlphaProperty =
-        DependencyProperty.Register(nameof(Alpha), typeof(double), typeof(AlphaSelector),
-            new FrameworkPropertyMetadata(1.0, AlphaChanged, AlphaCoerce));
-
-    public static void AlphaChanged(object o, DependencyPropertyChangedEventArgs e)
+    protected override void Refresh(string? propertyName)
     {
-        var h = (AlphaSelector)o;
-        h.SetAlphaOffset();
-        h.SetColor();
+        if (propertyName is null or nameof(BrushEditor.Alpha))
+            OnPropertyChanged(nameof(AlphaOffset));
     }
 
-    public static object AlphaCoerce(DependencyObject d, object brightness)
+    private static Brush CreateRamp()
     {
-        var v = (double)brightness;
-        if (v < 0) return 0.0;
-        if (v > 1) return 1.0;
-        return v;
-    }
-
-    public double AlphaOffset
-    {
-        get => (double)GetValue(AlphaOffsetProperty);
-        private set => SetValue(AlphaOffsetProperty, value);
-    }
-    public static readonly DependencyProperty AlphaOffsetProperty =
-        DependencyProperty.Register(nameof(AlphaOffset), typeof(double), typeof(AlphaSelector), new UIPropertyMetadata(0.0));        
-
-
-    protected override void OnMouseMove(MouseEventArgs e)
-    {
-        if (e.LeftButton == MouseButtonState.Pressed)
-        {
-            var p = e.GetPosition(this);
-
-            if (Orientation == Orientation.Vertical)
-            {
-                Alpha = 1 - (p.Y / ActualHeight);
-            }
-            else
-            {
-                Alpha = 1 - (p.X / ActualWidth);
-            }
-        }
-        base.OnMouseMove(e);
-    }
-
-    protected override void OnMouseDown(MouseButtonEventArgs e)
-    {
-        if (e.LeftButton == MouseButtonState.Pressed)
-        {
-            var p = e.GetPosition(this);
-
-            if (Orientation == Orientation.Vertical)
-            {
-                Alpha = 1 - (p.Y / ActualHeight);
-            }
-            else
-            {
-                Alpha = 1 - (p.X / ActualWidth);
-            }
-        }
-        Mouse.Capture(this);
-        base.OnMouseMove(e);
-    }
-
-    protected override void OnMouseUp(MouseButtonEventArgs e)
-    {
-        ReleaseMouseCapture();
-        base.OnMouseUp(e);
-    }
-
-    protected override void OnRender(DrawingContext dc)
-    {
-        var lb = new LinearGradientBrush();
-
-        lb.StartPoint = new Point(0, 0);
-
-        if (Orientation == Orientation.Vertical)
-            lb.EndPoint = new Point(0, 1);
-        else
-            lb.EndPoint = new Point(1, 0);
-
-        lb.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0x00, 0x00, 0x00), 0.00));
-        lb.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0x00, 0x00, 0x00), 1.00));
-
-        dc.DrawRectangle(lb, null, new Rect(0, 0, ActualWidth, ActualHeight));
-
-        SetAlphaOffset();
-
-    }
-
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        SetAlphaOffset();
-        return base.ArrangeOverride(finalSize);
-    }
-
-
-    private void SetAlphaOffset()
-    {
-        var length = ActualHeight;
-        if (Orientation == Orientation.Horizontal)
-            length = ActualWidth;
-        AlphaOffset = length - (length * Alpha);
-    }
-
-    private void SetColor()
-    {
-        Color = Color.FromArgb((byte)Math.Round(Alpha * 255), 0, 0, 0);        
+        var brush = new LinearGradientBrush(Colors.Black, Color.FromArgb(0, 0, 0, 0), new Point(0, 0), new Point(0, 1));
+        brush.Freeze();
+        return brush;
     }
 }
