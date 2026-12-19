@@ -140,12 +140,11 @@ public class Effects(Task<DeviceManager> deviceManager)
         get => _canvas;
         set
         {
-            if (Equals(_canvas, value))
-            {
-                return;
-            }
             lock (CanvasChangedLock)
             {
+                if (ReferenceEquals(_canvas, value))
+                    return;
+
                 _canvas = value;
                 CanvasChanged?.Invoke(null, EventArgs.Empty);
             }

@@ -22,6 +22,7 @@ using AuroraRgb.Modules.GameStateListen;
 using AuroraRgb.Modules.Layouts;
 using AuroraRgb.Settings;
 using AuroraRgb.Settings.Controls;
+using AuroraRgb.Settings.Controls.Keycaps;
 using AuroraRgb.Settings.Layers;
 using AuroraRgb.Utils;
 using Common;
@@ -66,12 +67,13 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
         "These are activated when the program is enabled even when program runs in the background");
 
     private readonly Task<KeyboardLayoutManager> _layoutManager;
+    private KeyboardLayoutManager? _keyboardLayoutManager;
+    private Dictionary<DeviceKeys, Keycap> _virtualKeyboardKeys = new();
     private readonly Task<LightingStateManager> _lightingStateManager;
 
     private readonly TransparencyComponent _transparencyComponent;
 
     private bool _keyboardUpdating;
-    private readonly Func<Task> _updateKeyboardLayouts;
 
     private static bool IsDragging { get; set; }
 
@@ -120,30 +122,6 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
         _updateModule = updateModule;
 
         _settingsControl = new Control_Settings(pluginManager, httpListener, deviceManager, ipcListener, layoutManager);
-        
-        _updateKeyboardLayouts = async () =>
-        {
-            if (_keyboardUpdating)
-            {
-                return;
-            }
-            _keyboardUpdating = true;
-
-            if (Global.key_recorder?.IsRecording() ?? false)
-            {
-                KeyboardRecordMessage.Visibility = Visibility.Visible;
-                KeyboardViewBorder.BorderBrush = Brushes.Red;
-            }
-            else
-            {
-                KeyboardRecordMessage.Visibility = Visibility.Hidden;
-                KeyboardViewBorder.BorderBrush = Brushes.Transparent;
-            }
-
-            (await _layoutManager).SetKeyboardColors(_uiKeyColors, _keyboardUpdateCancel.Token);
-
-            _keyboardUpdating = false;
-        };
         
         InitializeComponent();
         
@@ -241,7 +219,32 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
         var dispatcherPriority = IsDragging ? DispatcherPriority.Background : DispatcherPriority.Render;
         var keyLights = Global.effengine.GetKeyboardLights();
         ConvertToMediaColors(keyLights);
-        await Dispatcher.InvokeAsync(_updateKeyboardLayouts, dispatcherPriority, _keyboardUpdateCancel.Token);
+        await Dispatcher.InvokeAsync(UpdateKeyboardColors, dispatcherPriority, _keyboardUpdateCancel.Token);
+    }
+
+    private void UpdateKeyboardColors()
+    {
+        _keyboardUpdating = true;
+        try
+        {
+            var recording = Global.key_recorder?.IsRecording() ?? false;
+            KeyboardRecordMessage.Visibility = recording ? Visibility.Visible : Visibility.Hidden;
+            KeyboardViewBorder.BorderBrush = recording ? Brushes.Red : Brushes.Transparent;
+
+            var cancellationToken = _keyboardUpdateCancel.Token;
+            foreach (var (key, keycap) in _virtualKeyboardKeys)
+            {
+                if (cancellationToken.IsCancellationRequested)
+                    return;
+
+                if (_uiKeyColors.TryGetValue(key, out var color))
+                    keycap.SetColor(color);
+            }
+        }
+        finally
+        {
+            _keyboardUpdating = false;
+        }
     }
 
     private void ConvertToMediaColors(IDictionary<DeviceKeys, SimpleColor> keyColors)
@@ -299,24 +302,42 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
             SelectedControl = _profilePresenter;   
     }
 
-    private async void KbLayout_KeyboardLayoutUpdated(object? sender)
+    private void KbLayout_KeyboardLayoutUpdated(object? sender)
     {
-        var keyboardLayoutManager = await _layoutManager;
-        var virtualKb = await keyboardLayoutManager.VirtualKeyboard;
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (_keyboardLayoutManager is { } layoutManager)
+                UpdateVirtualKeyboard(layoutManager, 50);
+        }, DispatcherPriority.Loaded);
+    }
 
-        KeyboardGrid.Children.Clear();
-        KeyboardGrid.Children.Add(virtualKb);
-        KeyboardGrid.Children.Add(new LayerEditor());
+    private void UpdateVirtualKeyboard(KeyboardLayoutManager layoutManager, double viewPadding)
+    {
+        try
+        {
+            var keys = new Dictionary<DeviceKeys, Keycap>();
+            var virtualKb = KeyboardControlGenerator.Generate(layoutManager.CurrentLayout, layoutManager.ImagesPath,
+                abstractKeycaps: false, keycaps: keys);
+            _virtualKeyboardKeys = keys;
 
-        KeyboardGrid.Width = virtualKb.Width;
-        KeyboardGrid.Height = virtualKb.Height;
-        KeyboardGrid.UpdateLayout();
+            KeyboardGrid.Children.Clear();
+            KeyboardGrid.Children.Add(virtualKb);
+            KeyboardGrid.Children.Add(new LayerEditor());
 
-        KeyboardViewbox.MaxWidth = virtualKb.Width + 50;
-        KeyboardViewbox.MaxHeight = virtualKb.Height + 50;
-        KeyboardViewbox.UpdateLayout();
+            KeyboardGrid.Width = virtualKb.Width;
+            KeyboardGrid.Height = virtualKb.Height;
+            KeyboardGrid.UpdateLayout();
 
-        UpdateLayout();
+            KeyboardViewbox.MaxWidth = virtualKb.Width + viewPadding;
+            KeyboardViewbox.MaxHeight = virtualKb.Height + viewPadding;
+            KeyboardViewbox.UpdateLayout();
+
+            UpdateLayout();
+        }
+        catch (Exception e)
+        {
+            Global.logger.Error(e, "Keyboard preview generation failed");
+        }
     }
 
     private async void Window_Loaded(object? sender, RoutedEventArgs e)
@@ -326,7 +347,14 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
             return;
         }
         
-        (await _layoutManager).KeyboardLayoutUpdated += KbLayout_KeyboardLayoutUpdated;
+        var layoutManager = await _layoutManager;
+        if (!IsLoaded)
+            return;
+
+        StopWatchingKeyboardLayout();
+        _keyboardLayoutManager = layoutManager;
+        layoutManager.KeyboardLayoutUpdated += KbLayout_KeyboardLayoutUpdated;
+        UpdateVirtualKeyboard(layoutManager, 30);
 
         if (_windowHwndSource != null)
         {
@@ -345,21 +373,6 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
         KeyboardRecordMessage.Visibility = Visibility.Hidden;
 
         _currentColor = SimpleColor.Black;
-
-        var keyboardLayoutManager = await _layoutManager;
-        var virtualKb = await keyboardLayoutManager.VirtualKeyboard;
-
-        KeyboardGrid.Children.Clear();
-        KeyboardGrid.Children.Add(virtualKb);
-        KeyboardGrid.Children.Add(new LayerEditor());
-
-        KeyboardGrid.Width = virtualKb.Width;
-        KeyboardGrid.Height = virtualKb.Height;
-        KeyboardGrid.UpdateLayout();
-
-        KeyboardViewbox.MaxWidth = virtualKb.Width + 30;
-        KeyboardViewbox.MaxHeight = virtualKb.Height + 30;
-        KeyboardViewbox.UpdateLayout();
 
         await GenerateProfileStack();
         UpdateManagerStackFocus(ctrlLayerManager, true);
@@ -405,16 +418,25 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
 
     private void Window_Unloaded(object? sender, RoutedEventArgs e)
     {
+        StopWatchingKeyboardLayout();
         KeyboardGrid.Children.Clear();
+        _virtualKeyboardKeys.Clear();
         Task.Run(Window_UnloadedAsync).Wait();
+    }
+
+    private void StopWatchingKeyboardLayout()
+    {
+        if (_keyboardLayoutManager == null)
+            return;
+
+        _keyboardLayoutManager.KeyboardLayoutUpdated -= KbLayout_KeyboardLayoutUpdated;
+        _keyboardLayoutManager = null;
     }
 
     private async Task Window_UnloadedAsync()
     {
         _runKeyboardUpdate = false;
         await CancelKeyboardUpdate();
-
-        (await _layoutManager).KeyboardLayoutUpdated -= KbLayout_KeyboardLayoutUpdated;
 
         _windowHwndSource?.RemoveHook(WndProcDrag);
         _windowHwndSource?.Dispose();
@@ -643,6 +665,7 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
     public void Dispose()
     {
         _runKeyboardUpdate = false;
+        StopWatchingKeyboardLayout();
         if (_focusedApplication != null)
             _focusedApplication.ProfileChanged -= FocusedProfileChanged;
         if (_focusedProfile != null)

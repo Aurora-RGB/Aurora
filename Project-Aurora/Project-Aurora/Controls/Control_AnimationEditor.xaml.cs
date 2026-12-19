@@ -6,8 +6,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.EffectsEngine.Animations;
+using AuroraRgb.Modules.Layouts;
 using AuroraRgb.Settings.Controls.Keycaps;
 using Common.Devices;
 using static AuroraRgb.Controls.Control_AnimationMixPresenter;
@@ -36,6 +38,7 @@ public partial class Control_AnimationEditor
     public event AnimationMixArgs? AnimationMixUpdated;
 
     private UIElement? _selectedFrameItem;
+    private KeyboardLayoutManager? _layoutManager;
 
     private Color _primaryManualColor = Color.Blue;
     private Color _secondaryManualColor = Color.Transparent;
@@ -44,20 +47,42 @@ public partial class Control_AnimationEditor
     {
         InitializeComponent();
 
-        UpdateVirtualKeyboard();
         UpdateScale(KeyboardOverlayPreview.Width);
 
-        Global.kbLayout.KeyboardLayoutUpdated += KbLayout_KeyboardLayoutUpdated;
+        Loaded += AnimationEditor_Loaded;
+        Unloaded += AnimationEditor_Unloaded;
+    }
+
+    private void AnimationEditor_Loaded(object? sender, RoutedEventArgs e)
+    {
+        if (Global.kbLayout is not { } layoutManager)
+            return;
+
+        _layoutManager = layoutManager;
+        layoutManager.KeyboardLayoutUpdated += KbLayout_KeyboardLayoutUpdated;
+        UpdateVirtualKeyboard();
+    }
+
+    private void AnimationEditor_Unloaded(object? sender, RoutedEventArgs e)
+    {
+        if (_layoutManager == null)
+            return;
+
+        _layoutManager.KeyboardLayoutUpdated -= KbLayout_KeyboardLayoutUpdated;
+        _layoutManager = null;
     }
 
     private void KbLayout_KeyboardLayoutUpdated(object? sender)
     {
-        UpdateVirtualKeyboard();
+        Dispatcher.InvokeAsync(UpdateVirtualKeyboard, DispatcherPriority.Loaded);
     }
 
-    private async void UpdateVirtualKeyboard()
+    private void UpdateVirtualKeyboard()
     {
-        var virtualKb = await Global.kbLayout.AbstractVirtualKeyboard;
+        if (_layoutManager is not { } layoutManager)
+            return;
+
+        var virtualKb = KeyboardControlGenerator.Generate(layoutManager.CurrentLayout, layoutManager.ImagesPath, abstractKeycaps: true);
 
         KeyboardGrid.Children.Clear();
         KeyboardGrid.Children.Add(virtualKb);

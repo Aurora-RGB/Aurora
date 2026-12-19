@@ -6,9 +6,9 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows;
 using AuroraRgb.Settings;
 using AuroraRgb.Settings.Layouts;
+using AuroraRgb.Utils;
 using Common.Devices;
 
 namespace AuroraRgb.Modules.Layouts;
@@ -22,6 +22,8 @@ public class LayoutLoad(string layoutsPath, bool loadLinkLeds)
 
     internal async Task LoadBrand(
         CancellationToken cancellationToken,
+        string culture,
+        int bitmapAccuracy,
         PreferredKeyboard keyboardPreference = PreferredKeyboard.None,
         PreferredMouse mousePreference = PreferredMouse.None,
         PreferredMousepad mousepadPreference = PreferredMousepad.None,
@@ -29,97 +31,53 @@ public class LayoutLoad(string layoutsPath, bool loadLinkLeds)
         PreferredHeadset headsetPreference = PreferredHeadset.None,
         PreferredChromaLeds chromaLeds = PreferredChromaLeds.Automatic)
     {
-#if !DEBUG
-        try
+        await LoadCulture(GetCulture(culture), cancellationToken).ConfigureAwait(false);
+
+        if (PeripheralLayoutMap.KeyboardLayoutMap.TryGetValue(keyboardPreference, out var keyboardLayoutFile))
         {
-#endif
-            var layout = Global.Configuration.KeyboardLocalization;
-
-            var culture = layout switch
-            {
-                PreferredKeyboardLocalization.None => Thread.CurrentThread.CurrentCulture.Name,
-                PreferredKeyboardLocalization.intl => "intl",
-                PreferredKeyboardLocalization.us => "en-US",
-                PreferredKeyboardLocalization.uk => "en-GB",
-                PreferredKeyboardLocalization.ru => "ru-RU",
-                PreferredKeyboardLocalization.fr => "fr-FR",
-                PreferredKeyboardLocalization.de => "de-DE",
-                PreferredKeyboardLocalization.jpn => "ja-JP",
-                PreferredKeyboardLocalization.nordic => "nordic",
-                PreferredKeyboardLocalization.tr => "tr-TR",
-                PreferredKeyboardLocalization.swiss => "de-CH",
-                PreferredKeyboardLocalization.abnt2 => "pt-BR",
-                PreferredKeyboardLocalization.dvorak => "dvorak",
-                PreferredKeyboardLocalization.dvorak_int => "dvorak_int",
-                PreferredKeyboardLocalization.hu => "hu-HU",
-                PreferredKeyboardLocalization.it => "it-IT",
-                PreferredKeyboardLocalization.la => "es-AR",
-                PreferredKeyboardLocalization.es => "es-ES",
-                PreferredKeyboardLocalization.iso => "iso",
-                PreferredKeyboardLocalization.ansi => "ansi",
-                _ => Thread.CurrentThread.CurrentCulture.Name
-            };
-
-            await LoadCulture(GetCulture(culture), cancellationToken);
-
-            if (PeripheralLayoutMap.KeyboardLayoutMap.TryGetValue(keyboardPreference, out var keyboardLayoutFile))
-            {
-                var layoutConfigPath = Path.Combine(layoutsPath, keyboardLayoutFile);
-                await LoadKeyboard(layoutConfigPath, cancellationToken);
-                KeyboardWidth = VirtualKeyboardGroup.Region.Width / (int)Global.Configuration.BitmapAccuracy;
-                KeyboardHeight = VirtualKeyboardGroup.Region.Height / (int)Global.Configuration.BitmapAccuracy;
-            }
-
-            if (PeripheralLayoutMap.MouseLayoutMap.TryGetValue(mousePreference, out var mouseLayoutJsonFile))
-            {
-                var mouseFeaturePath = Path.Combine(layoutsPath, "Extra Features", mouseLayoutJsonFile);
-
-                await LoadMouse(mouseOrientation, mouseFeaturePath, cancellationToken);
-            }
-
-            if (PeripheralLayoutMap.MousepadLayoutMap.TryGetValue(mousepadPreference, out var mousepadLayoutJsonFile))
-            {
-                var mousepadFeaturePath = Path.Combine(layoutsPath, "Extra Features", mousepadLayoutJsonFile);
-
-                await LoadGenericLayout(mousepadFeaturePath, cancellationToken);
-            }
-
-            if (PeripheralLayoutMap.HeadsetLayoutMap.TryGetValue(headsetPreference, out var headsetLayoutJsonFile))
-            {
-                var headsetFeaturePath = Path.Combine(layoutsPath, "Extra Features", headsetLayoutJsonFile);
-
-                await LoadGenericLayout(headsetFeaturePath, cancellationToken);
-            }
-
-            if (chromaLeds == PreferredChromaLeds.Automatic && loadLinkLeds)
-            {
-                chromaLeds = PreferredChromaLeds.Suggested;
-            }
-
-            if (PeripheralLayoutMap.ChromaLayoutMap.TryGetValue(chromaLeds, out var chromaLayoutJsonFile))
-            {
-                var headsetFeaturePath = Path.Combine(layoutsPath, "Extra Features", chromaLayoutJsonFile);
-
-                await LoadGenericLayout(headsetFeaturePath, cancellationToken);
-            }
-#if !DEBUG
+            var layoutConfigPath = Path.Combine(layoutsPath, keyboardLayoutFile);
+            await LoadKeyboard(layoutConfigPath, cancellationToken).ConfigureAwait(false);
+            KeyboardWidth = VirtualKeyboardGroup.Region.Width / bitmapAccuracy;
+            KeyboardHeight = VirtualKeyboardGroup.Region.Height / bitmapAccuracy;
         }
-        catch (Exception e)
+
+        if (PeripheralLayoutMap.MouseLayoutMap.TryGetValue(mousePreference, out var mouseLayoutJsonFile))
         {
-            Global.logger.Error(e, "Error loading layouts");
+            var mouseFeaturePath = Path.Combine(layoutsPath, "Extra Features", mouseLayoutJsonFile);
+            await LoadMouse(mouseOrientation, mouseFeaturePath, cancellationToken).ConfigureAwait(false);
         }
-#endif
+
+        if (PeripheralLayoutMap.MousepadLayoutMap.TryGetValue(mousepadPreference, out var mousepadLayoutJsonFile))
+        {
+            var mousepadFeaturePath = Path.Combine(layoutsPath, "Extra Features", mousepadLayoutJsonFile);
+            await LoadGenericLayout(mousepadFeaturePath, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (PeripheralLayoutMap.HeadsetLayoutMap.TryGetValue(headsetPreference, out var headsetLayoutJsonFile))
+        {
+            var headsetFeaturePath = Path.Combine(layoutsPath, "Extra Features", headsetLayoutJsonFile);
+            await LoadGenericLayout(headsetFeaturePath, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (chromaLeds == PreferredChromaLeds.Automatic && loadLinkLeds)
+            chromaLeds = PreferredChromaLeds.Suggested;
+
+        if (PeripheralLayoutMap.ChromaLayoutMap.TryGetValue(chromaLeds, out var chromaLayoutJsonFile))
+        {
+            var chromaFeaturePath = Path.Combine(layoutsPath, "Extra Features", chromaLayoutJsonFile);
+            await LoadGenericLayout(chromaFeaturePath, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private async Task<VirtualGroup?> LoadLayout(string path, CancellationToken cancellationToken)
     {
         if (!File.Exists(path))
         {
-            MessageBox.Show(path + " could not be found", "Layout not found", MessageBoxButton.OK);
+            ReportMissingLayout(path);
             return null;
         }
 
-        var featureContent = await File.ReadAllTextAsync(path, Encoding.UTF8, cancellationToken);
+        var featureContent = await File.ReadAllTextAsync(path, Encoding.UTF8, cancellationToken).ConfigureAwait(false);
         return JsonSerializer.Deserialize(featureContent, LayoutsSourceGenerationContext.Default.VirtualGroup);
     }
 
@@ -127,11 +85,11 @@ public class LayoutLoad(string layoutsPath, bool loadLinkLeds)
     {
         if (!File.Exists(layoutConfigPath))
         {
-            MessageBox.Show(layoutConfigPath + " could not be found", "Layout not found", MessageBoxButton.OK);
+            ReportMissingLayout(layoutConfigPath);
             return;
         }
 
-        var content = await File.ReadAllTextAsync(layoutConfigPath, Encoding.UTF8, cancellationToken);
+        var content = await File.ReadAllTextAsync(layoutConfigPath, Encoding.UTF8, cancellationToken).ConfigureAwait(false);
         var layoutConfig = JsonSerializer.Deserialize(content, LayoutsSourceGenerationContext.Default.VirtualGroupConfiguration)!;
 
         VirtualKeyboardGroup.AdjustKeys(layoutConfig.KeyModifications);
@@ -147,7 +105,7 @@ public class LayoutLoad(string layoutsPath, bool loadLinkLeds)
             var featurePath = Path.Combine(layoutsPath, "Extra Features", feature);
 
             if (!File.Exists(featurePath)) continue;
-            var featureContent = await File.ReadAllTextAsync(featurePath, Encoding.UTF8, cancellationToken);
+            var featureContent = await File.ReadAllTextAsync(featurePath, Encoding.UTF8, cancellationToken).ConfigureAwait(false);
             var featureConfig = JsonSerializer.Deserialize(featureContent, LayoutsSourceGenerationContext.Default.VirtualGroup)!;
 
             VirtualKeyboardGroup.AddFeature(featureConfig.GroupedKeys.ToArray(), featureConfig.OriginRegion);
@@ -159,9 +117,15 @@ public class LayoutLoad(string layoutsPath, bool loadLinkLeds)
         }
     }
 
+    private static void ReportMissingLayout(string path)
+    {
+        Global.logger.Warning("Layout file {LayoutPath} could not be found", path);
+        _ = TrayNotifications.ShowErrorAsync($"Layout not found: {path}");
+    }
+
     private async Task LoadMouse(MouseOrientationType mouseOrientation, string mouseFeaturePath, CancellationToken cancellationToken)
     {
-        var featureConfig = await LoadLayout(mouseFeaturePath, cancellationToken);
+        var featureConfig = await LoadLayout(mouseFeaturePath, cancellationToken).ConfigureAwait(false);
         if (featureConfig == null)
         {
             return;
@@ -193,7 +157,7 @@ public class LayoutLoad(string layoutsPath, bool loadLinkLeds)
 
     private async Task LoadGenericLayout(string headsetFeaturePath, CancellationToken cancellationToken)
     {
-        var featureConfig = await LoadLayout(headsetFeaturePath, cancellationToken);
+        var featureConfig = await LoadLayout(headsetFeaturePath, cancellationToken).ConfigureAwait(false);
         if (featureConfig == null)
         {
             return;
@@ -285,7 +249,7 @@ public class LayoutLoad(string layoutsPath, bool loadLinkLeds)
             return;
         }
 
-        var content = await File.ReadAllTextAsync(layoutPath, Encoding.UTF8, cancellationToken);
+        var content = await File.ReadAllTextAsync(layoutPath, Encoding.UTF8, cancellationToken).ConfigureAwait(false);
         var keyboard = JsonSerializer.Deserialize(content, LayoutsSourceGenerationContext.Default.KeyboardLayout)!;
 
         VirtualKeyboardGroup.Clear(keyboard.Keys);
