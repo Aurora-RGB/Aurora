@@ -113,11 +113,8 @@ public class YeeLightDevice : DefaultDevice
 
     protected override void RegisterVariables(VariableRegistry variableRegistry)
     {
-        var devKeysEnumAsEnumerable = Enum.GetValues(typeof(DeviceKeys)).Cast<DeviceKeys>();
-
-        var keysEnumAsEnumerable = devKeysEnumAsEnumerable as DeviceKeys[] ?? devKeysEnumAsEnumerable.ToArray();
         variableRegistry.Register($"{DeviceName}_devicekey", DeviceKeys.Peripheral_Logo, "Key to Use",
-            keysEnumAsEnumerable.Max(), keysEnumAsEnumerable.Min());
+            (DeviceKeys)DeviceKeysMetadata.MaximumValue, (DeviceKeys)DeviceKeysMetadata.MinimumValue);
         variableRegistry.Register($"{DeviceName}_send_delay", 35, "Send delay (ms)");
         variableRegistry.Register($"{DeviceName}_IP", "", "YeeLight IP(s)",
             null, null, "Comma separated IPv4 or IPv6 addresses.");

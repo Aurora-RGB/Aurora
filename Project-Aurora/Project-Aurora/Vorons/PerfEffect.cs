@@ -14,12 +14,14 @@ using AuroraRgb.Settings;
 using AuroraRgb.Utils;
 using AuroraRgb.Vorons.Mathos.Parser;
 using Common.Devices;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Vorons;
 
 public class PerformanceEffect : IEffectScript
 {
-    private enum EffectType
+    [EnumGenerator]
+    internal enum EffectType
     {
         AllAtOnce = 0,
         Progressive = 1,
@@ -52,7 +54,7 @@ public class PerformanceEffect : IEffectScript
     private static readonly ConcurrentDictionary<CircleGradientKey, CircleGradientState> CircleShiftStates = new();
 
     private static readonly string EffectTypeDescription = string.Join(Environment.NewLine,
-        Enum.GetValues<EffectType>().Select(type => $"{(int)type} - {type}"));
+        EffectTypeFactory.GetValues().Select(type => $"{(int)type} - {type.ToStringFast()}"));
 
     private static readonly string[] ValueSourceDescriptions =
     [

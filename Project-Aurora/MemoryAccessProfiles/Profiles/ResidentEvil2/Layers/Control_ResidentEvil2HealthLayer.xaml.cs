@@ -27,8 +27,7 @@ public partial class Control_ResidentEvil2HealthLayer
         {
             if (!status_style.HasItems)
             {
-                status_style.Items.Add(ResidentEvil2HealthLayerHandlerProperties.HealthDisplayType.Static);
-                status_style.Items.Add(ResidentEvil2HealthLayerHandlerProperties.HealthDisplayType.Scanning);
+                status_style.ItemsSource = HealthDisplayTypeFactory.GetValues();
             }
 
             status_style.SelectedItem = (DataContext as ResidentEvil2HealthLayerHandler).Properties._DisplayType ?? ResidentEvil2HealthLayerHandlerProperties.HealthDisplayType.Static;

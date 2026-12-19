@@ -1,8 +1,10 @@
 ﻿using AuroraRgb.Nodes;
 using Newtonsoft.Json;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Profiles.LeagueOfLegends.GSI.Nodes;
 
+[EnumGenerator]
 public enum Champion
 {
     Unknown = -1,
@@ -172,6 +174,7 @@ public enum Champion
     Wukong,
 }
 
+[EnumGenerator]
 public enum Team
 {
     Unknown = -1,
@@ -180,6 +183,7 @@ public enum Team
     Chaos
 }
 
+[EnumGenerator]
 public enum SummonerSpell
 {
     Unknown = -1,
@@ -200,6 +204,7 @@ public enum SummonerSpell
     ChallengingSmite
 }
 
+[EnumGenerator]
 public enum Position
 {
     Unknown = -1,

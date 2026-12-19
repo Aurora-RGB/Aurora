@@ -3,9 +3,11 @@ using AuroraRgb.Nodes;
 using AuroraRgb.Profiles.EliteDangerous.GSI.Nodes.Journal;
 using AuroraRgb.Profiles.EliteDangerous.GSI.Nodes.Journal.Events;
 using AuroraRgb.Utils;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Profiles.EliteDangerous.GSI.Nodes;
 
+[EnumGenerator]
 public enum StarClass
 {
     None,
@@ -120,9 +122,7 @@ public class JournalFile : Node
                 if(startJump.JumpType == JumpType.Hyperspace)
                 {
                     fsdState = FSDState.CountdownHyperspace;
-                    jumpStarClass = Enum.TryParse<StarClass>(startJump.StarClass, true, out var starClass)
-                        ? starClass
-                        : StarClass.K;
+                    jumpStarClass = EnumUtils.ParseGenerated<StarClass>(startJump.StarClass, StarClassFactory.TryParse, ignoreCase: true) ?? StarClass.K;
                 } else {
                     fsdState = FSDState.CountdownSupercruise;
                     jumpStarClass = StarClass.None;

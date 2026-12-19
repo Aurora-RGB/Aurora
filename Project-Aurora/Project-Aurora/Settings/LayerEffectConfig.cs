@@ -3,9 +3,11 @@ using System.Drawing;
 using AuroraRgb.EffectsEngine;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Settings;
 
+[EnumGenerator]
 public enum AnimationType
 {
     [Description("No Animation")]

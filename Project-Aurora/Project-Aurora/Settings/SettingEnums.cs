@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using JetBrains.Annotations;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Settings;
 
@@ -33,6 +34,7 @@ public enum PercentEffectType
     Highest_Key_Blend = 4
 }
 
+[EnumGenerator]
 public enum IdleEffects
 {
     [Description("None")]
@@ -114,6 +116,7 @@ public enum LayerEffects
     GradientShift_Custom_Angle = 8,
 }
 
+[EnumGenerator]
 public enum AppExitMode
 {
     [Description("Always Ask")]
@@ -126,6 +129,7 @@ public enum AppExitMode
     Exit = 2
 }
 
+[EnumGenerator]
 public enum MouseOrientationType
 {
     [Description("Right Handed")]
@@ -135,6 +139,7 @@ public enum MouseOrientationType
     LeftHanded = 2
 }
 
+[EnumGenerator]
 public enum PreferredKeyboard
 {
     [Description("None")]
@@ -348,6 +353,7 @@ public enum PreferredKeyboard
     Bloody_full = 1600,
 }
 
+[EnumGenerator]
 public enum PreferredKeyboardLocalization
 {
     [Description("Automatic Detection")]
@@ -411,6 +417,7 @@ public enum PreferredKeyboardLocalization
     ansi = 19,
 }
 
+[EnumGenerator]
 public enum PreferredMouse
 {
     [Description("None")]
@@ -493,6 +500,7 @@ public enum PreferredMouse
     OMEN_Vector_Essentials = 1003,
 }
 
+[EnumGenerator]
 public enum PreferredMousepad
 {
     [Description("None")]
@@ -521,6 +529,7 @@ public enum PreferredMousepad
     Razer_19_Led = 103,
 }
 
+[EnumGenerator]
 public enum PreferredHeadset
 {
     [Description("None")]
@@ -542,6 +551,7 @@ public enum PreferredHeadset
     Custom = 10,
 }
 
+[EnumGenerator]
 public enum PreferredChromaLeds
 {
     [Description("Automatic")]
@@ -558,6 +568,7 @@ public enum PreferredChromaLeds
     Custom = 10,
 }
 
+[EnumGenerator]
 public enum KeycapType
 {
     [Description("Default")]
@@ -576,6 +587,7 @@ public enum KeycapType
     Colorized_blank = 4
 }
 
+[EnumGenerator]
 public enum ApplicationDetectionMode
 {
     [Description("Windows Events (Default)")]

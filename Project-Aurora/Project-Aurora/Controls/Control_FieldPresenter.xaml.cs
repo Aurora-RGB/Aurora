@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
-using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -34,11 +31,8 @@ namespace AuroraRgb.Controls {
             } else if (t.IsEnum) {
                 // If there is no predifined type but the type to edit is an enum, create a combobox containing all values of that enum
                 control.SubControl.Content = new ComboBox {
-                    DisplayMemberPath = "Label", SelectedValuePath = "Value",
-                    ItemsSource = t.GetEnumValues().Cast<object>().Select(@enum => new {
-                        Label = t.GetMember(@enum.ToString()).FirstOrDefault()?.GetCustomAttribute<DescriptionAttribute>()?.Description ?? @enum.ToString(),
-                        Value = @enum
-                    })
+                    DisplayMemberPath = "Key", SelectedValuePath = "Value",
+                    ItemsSource = EnumUtils.GetEnumItemsSource(t)
                 }.SetBindingChain(Selector.SelectedValueProperty, new Binding("Value") { Source = control });
 
             } else

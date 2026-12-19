@@ -250,7 +250,7 @@ public sealed class LogitechSdkListener : IDisposable
             pipeListener.Disconnect();
         }
 
-        foreach (var key in Enum.GetValues<DeviceKeys>())
+        foreach (var key in DeviceKeysFactory.GetValuesInUnsignedOrder())
         {
             _colors[key] = Color.Transparent;
         }

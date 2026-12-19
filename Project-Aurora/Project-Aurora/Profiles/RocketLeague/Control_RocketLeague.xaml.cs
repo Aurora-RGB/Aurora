@@ -48,7 +48,7 @@ public partial class Control_RocketLeague
 
         if (!preview_status.HasItems)
         {
-            preview_status.ItemsSource = Enum.GetValues(typeof(RlStatus)).Cast<RlStatus>();
+            preview_status.ItemsSource = RlStatusFactory.GetValues().OrderBy(static status => unchecked((uint)status));
             preview_status.SelectedIndex = (int)RlStatus.InGame;
         }
 

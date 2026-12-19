@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using AuroraRgb.Utils;
 
 namespace AuroraRgb.Settings.Layers.Controls;
 
@@ -62,6 +63,8 @@ public partial class Control_AmbilightLayer
 }
 
 public class AmbilightCaptureTypeValueConverter : IValueConverter {
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is AmbilightCaptureType v && Enum.TryParse(parameter?.ToString(), out AmbilightCaptureType r) && v == r;
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is AmbilightCaptureType captureType &&
+        EnumUtils.ParseGenerated<AmbilightCaptureType>(parameter?.ToString(), AmbilightCaptureTypeFactory.TryParse) == captureType;
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
 }

@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Text.Json.Serialization;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Profiles.Payday_2.GSI.Nodes;
 
@@ -20,6 +21,7 @@ public class GameNodePd2
 /// <summary>
 /// Enum for each game state
 /// </summary>
+[EnumGenerator]
 public enum GameStates
 {
     /// <summary>

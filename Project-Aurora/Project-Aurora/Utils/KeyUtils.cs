@@ -438,7 +438,7 @@ public static partial class KeyUtils
 
     public static DeviceKeys[] GetDeviceAllKeys()
     {
-        return (DeviceKeys[])Enum.GetValues(typeof(DeviceKeys));
+        return DeviceKeysFactory.GetValuesInUnsignedOrder();
     }
 
     public static Keys GetStandardKey(Keys key)

@@ -115,7 +115,7 @@ public class WrapperLightsLayerHandler() : LayerHandler<WrapperLightsLayerHandle
 
         EffectLayer.Fill(GetBoostedColor(LfxState.LastFillColor));
 
-        var allKeys = Enum.GetValues<DeviceKeys>();
+        var allKeys = DeviceKeysFactory.GetValuesInUnsignedOrder();
         foreach (var key in allKeys)
         {
             // This checks if a key is already being cloned over and thus should be prevented from being re-set by the

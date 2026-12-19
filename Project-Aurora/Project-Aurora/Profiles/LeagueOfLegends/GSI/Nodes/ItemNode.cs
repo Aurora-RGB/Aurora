@@ -1,5 +1,5 @@
-﻿using System;
-using AuroraRgb.Nodes;
+﻿using AuroraRgb.Nodes;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Profiles.LeagueOfLegends.GSI.Nodes;
 
@@ -24,13 +24,12 @@ public class SlotNode : Node
         Count = item.count;
         Name = item.displayName ?? string.Empty;
 
-        if (Enum.IsDefined(typeof(ItemID), item.itemID))
-            Item = (ItemID)item.itemID;
-        else
-            Item = ItemID.None;
+        var itemId = (ItemID)item.itemID;
+        Item = ItemIDValidation.IsDefined(itemId) ? itemId : ItemID.None;
     }
 }
 
+[EnumGenerator]
 public enum ItemID
 {
     Unknown = -1,

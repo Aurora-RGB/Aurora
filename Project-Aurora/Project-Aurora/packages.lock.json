@@ -268,6 +268,12 @@
         "resolved": "1.0.10",
         "contentHash": "yqWSwFMT3d6LmhozFBUhxV6V56KYL0Qa/+ttgrbrIwaB8s3LiasbuURVMfATlT2j8PFeoh2gc5WOxi+BXoG67g=="
       },
+      "Raiqub.Generators.EnumUtilities": {
+        "type": "Direct",
+        "requested": "[1.13.4, )",
+        "resolved": "1.13.4",
+        "contentHash": "U70O3uC7DVoL5BG62RtiQgBCvy74+gDizuKajsCgFTOpTAnAzNA46znxH5KgD7g2cgksXmlIpsp+PRAt8z+Yyw=="
+      },
       "RawInput.Sharp": {
         "type": "Direct",
         "requested": "[0.2.0, )",
@@ -875,12 +881,6 @@
         "requested": "[11.0.1, )",
         "resolved": "11.0.1",
         "contentHash": "V0QFnRdBLVD0idD1Fq88jypOfAjkZEeoAlrAiszlexiUddE2yylYZqQaLjZt1J1/AaggKuTY1We6IaLxiK654Q=="
-      },
-      "Raiqub.Generators.EnumUtilities": {
-        "type": "CentralTransitive",
-        "requested": "[1.13.4, )",
-        "resolved": "1.13.4",
-        "contentHash": "U70O3uC7DVoL5BG62RtiQgBCvy74+gDizuKajsCgFTOpTAnAzNA46znxH5KgD7g2cgksXmlIpsp+PRAt8z+Yyw=="
       },
       "RGB.NET.Core": {
         "type": "CentralTransitive",

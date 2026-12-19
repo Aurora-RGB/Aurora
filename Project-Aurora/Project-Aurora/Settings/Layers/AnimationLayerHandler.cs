@@ -14,6 +14,7 @@ using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Settings.Overrides.Logic;
 using Common.Devices;
 using Newtonsoft.Json;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Settings.Layers
 {
@@ -403,6 +404,7 @@ namespace AuroraRgb.Settings.Layers
     /// <summary>
     /// An enum of the possible ways for an animation to trigger.
     /// </summary>
+    [EnumGenerator]
     public enum AnimationTriggerMode {
         [Category("Standard")] [Description("Always on (disable trigger)")] AlwaysOn,
 
@@ -433,6 +435,7 @@ namespace AuroraRgb.Settings.Layers
     /// An enum dictating what should happen if a trigger happens while
     /// an animation is already in progress.
     /// </summary>
+    [EnumGenerator]
     public enum AnimationStackMode {
         [Description("Ignore")] Ignore,
         [Description("Restart")] Reset,

@@ -210,7 +210,7 @@ public partial class Control_VariableItem
             {
                 var cmbbxEnumControl = new ComboBox
                 {
-                    ItemsSource = Enum.GetValues(varType),
+                    ItemsSource = EnumUtils.GetValues(varType),
                     SelectedValue = (Enum)VariableObject
                 };
                 cmbbxEnumControl.SelectionChanged += CmbbxEnum_control_SelectionChanged;

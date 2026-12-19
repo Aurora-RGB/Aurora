@@ -8,11 +8,13 @@ using AuroraRgb.Utils;
 using MemoryAccessProfiles.Profiles.ResidentEvil2.GSI;
 using MemoryAccessProfiles.Profiles.ResidentEvil2.GSI.Nodes;
 using Newtonsoft.Json;
+using Raiqub.Generators.EnumUtilities;
 
 namespace MemoryAccessProfiles.Profiles.ResidentEvil2.Layers;
 
 public partial class ResidentEvil2HealthLayerHandlerProperties : LayerHandlerProperties2Color
 {
+    [EnumGenerator]
     public enum HealthDisplayType
     {
         Static = 0,

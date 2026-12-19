@@ -20,6 +20,7 @@ using Common.Utils;
 using Newtonsoft.Json;
 using PropertyChanged;
 using Point = System.Drawing.Point;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Settings.Layers;
 
@@ -33,6 +34,7 @@ public enum AmbilightType
     AverageColor = 1
 }
 
+[EnumGenerator]
 public enum AmbilightCaptureType
 {
     [Description("Coordinates")]

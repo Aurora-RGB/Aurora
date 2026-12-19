@@ -2,9 +2,11 @@
 using System.Linq;
 using System.Text.Json.Serialization;
 using AuroraRgb.Profiles.RocketLeague.GSI.Nodes;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Profiles.RocketLeague.GSI;
 
+[EnumGenerator]
 public enum RlStatus
 {
     [Description("Menu")]

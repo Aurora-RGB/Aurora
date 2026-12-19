@@ -249,7 +249,7 @@ public partial class Control_VariableRegistryItem
     {
         var ctrl = new ComboBox
         {
-            ItemsSource = Enum.GetValues(typeof(DeviceKeys)).Cast<DeviceKeys>().ToList(),
+            ItemsSource = DeviceKeysFactory.GetValuesInUnsignedOrder(),
             SelectedValue = VarRegistry.GetVariable<DeviceKeys>(VariableName)
         };
         ctrl.SelectionChanged += CmbbxEnum_control_SelectionChanged;
@@ -260,7 +260,7 @@ public partial class Control_VariableRegistryItem
     {
         var cmbbxEnumControl = new ComboBox
         {
-            ItemsSource = Enum.GetValues(varType),
+            ItemsSource = EnumUtils.GetValues(varType),
             SelectedValue = VarRegistry.GetVariable<object>(VariableName)
         };
         cmbbxEnumControl.SelectionChanged += CmbbxEnum_control_SelectionChanged;

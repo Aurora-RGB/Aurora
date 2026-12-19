@@ -16,6 +16,7 @@ using Common.Utils;
 using NAudio.CoreAudioApi;
 using NAudio.Dsp;
 using Newtonsoft.Json;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Settings.Layers;
 
@@ -64,6 +65,7 @@ public enum EqualizerBackgroundMode
     EnabledOnSound
 }
 
+[EnumGenerator]
 public enum DeviceFlow
 {
     [Description("Output")]

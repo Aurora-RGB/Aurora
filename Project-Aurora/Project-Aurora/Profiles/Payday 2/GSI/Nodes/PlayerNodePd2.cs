@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using System.Linq;
 using System.Text.Json.Serialization;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Profiles.Payday_2.GSI.Nodes;
 
@@ -136,6 +137,7 @@ public class ArmorNode
 /// <summary>
 /// Enum for each player state
 /// </summary>
+[EnumGenerator]
 public enum PlayerState
 {
     /// <summary>

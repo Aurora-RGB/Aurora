@@ -1,7 +1,9 @@
 ﻿using AuroraRgb.Nodes;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Profiles.LeagueOfLegends.GSI.Nodes;
 
+[EnumGenerator]
 public enum ResourceType
 {
     Unknown = -1,

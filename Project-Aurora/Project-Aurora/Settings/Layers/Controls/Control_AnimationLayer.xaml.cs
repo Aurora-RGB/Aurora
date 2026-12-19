@@ -31,8 +31,7 @@ namespace AuroraRgb.Settings.Layers.Controls
             DataContext = datacontext;
 
             // Populate comboboxs
-            var triggerModeLCV = new ListCollectionView(Enum.GetValues(typeof(AnimationTriggerMode))
-                .Cast<AnimationTriggerMode>()
+            var triggerModeLCV = new ListCollectionView(EnumUtils.GetValues(typeof(AnimationTriggerMode))
                 .Select(mode => new { Key = mode.GetDescription(), Value = mode, Description = mode.GetCategory() })
                 .ToList()
             );

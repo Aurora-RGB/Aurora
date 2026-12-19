@@ -173,7 +173,7 @@ internal sealed class DefinedLayerEditor : UserControl, IProfileContainingContro
 
         if (type.IsEnum || field.Choices != null)
         {
-            var items = (field.Choices ?? Enum.GetValues(type).Cast<object>())
+            var items = (field.Choices ?? EnumUtils.GetValues(type).Cast<object>())
                 .Select(value => value is LayerEditorChoice choice ? choice : new LayerEditorChoice(((Enum)value).GetDescription(), value));
             return new ComboBox { ItemsSource = items, DisplayMemberPath = "Label", SelectedValuePath = "Value", MinWidth = 140 }
                 .WithBinding(Selector.SelectedValueProperty, binding);

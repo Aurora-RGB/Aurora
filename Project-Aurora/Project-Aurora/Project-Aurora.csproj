@@ -96,6 +96,7 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>build; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
+        <PackageReference Include="Raiqub.Generators.EnumUtilities" />
         <PackageReference Include="RawInput.Sharp" />
         <PackageReference Include="RGB.NET.Devices.Logitech" />
         <PackageReference Include="SemanticVersioning" />

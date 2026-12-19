@@ -12,7 +12,7 @@ public sealed class DeviceKeyStore : IDictionary<DeviceKeys, SimpleColor>
     public readonly SimpleColor[] ColorArray = new SimpleColor[Constants.MaxKeyId];
     private readonly bool[] _keyExists = new bool[Constants.MaxKeyId];
 
-    public ICollection<DeviceKeys> Keys => Enum.GetValues<DeviceKeys>();
+    public ICollection<DeviceKeys> Keys => DeviceKeysFactory.GetValuesInUnsignedOrder();
     public ICollection<SimpleColor> Values => ColorArray;
 
     public int Count => Constants.MaxKeyId;

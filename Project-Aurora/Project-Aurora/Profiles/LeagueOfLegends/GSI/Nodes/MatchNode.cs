@@ -1,4 +1,5 @@
 ﻿using AuroraRgb.Nodes;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Profiles.LeagueOfLegends.GSI.Nodes;
 
@@ -39,6 +40,7 @@ public class MatchNode : Node
     public int HeraldsKilled;
 }
 
+[EnumGenerator]
 public enum MapTerrain
 {
     Unknown,

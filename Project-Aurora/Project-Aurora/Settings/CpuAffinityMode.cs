@@ -1,7 +1,9 @@
 using System.ComponentModel;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Settings;
 
+[EnumGenerator]
 public enum CpuAffinityMode
 {
     [Description("Windows default (all processors)")]

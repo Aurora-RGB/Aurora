@@ -11,10 +11,8 @@ namespace AuroraRgb.Utils
     {
         public static void SetSingleKey(TextBlock key_destination, List<DeviceKeys> keyslist, int position)
         {
-            if (keyslist.Count > position)
-                key_destination.Text = Enum.GetName(typeof(DeviceKeys), keyslist[position]);
-            else
-                key_destination.Text = Enum.GetName(typeof(DeviceKeys), DeviceKeys.NONE);
+            var key = keyslist.Count > position ? keyslist[position] : DeviceKeys.NONE;
+            key_destination.Text = key.IsDefined() ? key.ToStringFast() : null;
         }
 
         public static bool ListBoxMoveSelectedUp(ListBox list)

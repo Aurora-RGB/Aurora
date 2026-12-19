@@ -123,7 +123,7 @@ public sealed class GameEventLoL : LightEvent
             s.Player.ChampionStats.PhysicalLethality = stats.physicalLethality;
             s.Player.ChampionStats.ResourceMax = stats.resourceMax;
             s.Player.ChampionStats.ResourceRegenRate = stats.resourceRegenRate;
-            s.Player.ChampionStats.ResourceType = EnumUtils.TryParseOr(stats.resourceType ?? string.Empty, true, ResourceType.Unknown);
+            s.Player.ChampionStats.ResourceType = EnumUtils.ParseGenerated<ResourceType>(stats.resourceType, ResourceTypeFactory.TryParse, ignoreCase: true) ?? ResourceType.Unknown;
             s.Player.ChampionStats.ResourceCurrent = stats.resourceValue;
             s.Player.ChampionStats.SpellVamp = stats.spellVamp;
             s.Player.ChampionStats.Tenacity = stats.tenacity;
@@ -144,11 +144,14 @@ public sealed class GameEventLoL : LightEvent
                 return;
             //if we can't find it, skip
 
-            s.Player.Champion = EnumUtils.TryParseOr((p.championName ?? string.Empty).Replace(" ", "").Replace("'", "").Replace(".", ""), true, Champion.Unknown);
-            s.Player.SpellD = EnumUtils.TryParseOr((p.summonerSpells?.summonerSpellOne?.displayName ?? string.Empty).Replace(" ", ""), true, SummonerSpell.Unknown);
-            s.Player.SpellF = EnumUtils.TryParseOr((p.summonerSpells?.summonerSpellTwo?.displayName ?? string.Empty).Replace(" ", ""), true, SummonerSpell.Unknown);
-            s.Player.Team = EnumUtils.TryParseOr(p.team ?? string.Empty, true, Team.Unknown);
-            s.Player.Position = EnumUtils.TryParseOr(p.position ?? string.Empty, true, Position.Unknown);
+            s.Player.Champion = EnumUtils.ParseGenerated<Champion>(
+                p.championName?.Replace(" ", "").Replace("'", "").Replace(".", ""), ChampionFactory.TryParse, ignoreCase: true) ?? Champion.Unknown;
+            s.Player.SpellD = EnumUtils.ParseGenerated<SummonerSpell>(
+                p.summonerSpells?.summonerSpellOne?.displayName?.Replace(" ", ""), SummonerSpellFactory.TryParse, ignoreCase: true) ?? SummonerSpell.Unknown;
+            s.Player.SpellF = EnumUtils.ParseGenerated<SummonerSpell>(
+                p.summonerSpells?.summonerSpellTwo?.displayName?.Replace(" ", ""), SummonerSpellFactory.TryParse, ignoreCase: true) ?? SummonerSpell.Unknown;
+            s.Player.Team = EnumUtils.ParseGenerated<Team>(p.team, TeamFactory.TryParse, ignoreCase: true) ?? Team.Unknown;
+            s.Player.Position = EnumUtils.ParseGenerated<Position>(p.position, PositionFactory.TryParse, ignoreCase: true) ?? Position.Unknown;
 
             s.Player.IsDead = p.isDead;
             s.Player.RespawnTimer = p.respawnTimer;
@@ -178,7 +181,7 @@ public sealed class GameEventLoL : LightEvent
             s.Match.DragonsKilled = events.Count(ev => ev is _DragonKillEvent);
             s.Match.TurretsKilled = events.Count(ev => ev is _TurretKillEvent);
             s.Match.InhibsKilled = events.Count(ev => ev is _InhibKillEvent);
-            s.Match.MapTerrain = EnumUtils.TryParseOr(match.mapTerrain ?? string.Empty, true, MapTerrain.Unknown);
+            s.Match.MapTerrain = EnumUtils.ParseGenerated<MapTerrain>(match.mapTerrain, MapTerrainFactory.TryParse, ignoreCase: true) ?? MapTerrain.Unknown;
 
             #endregion
 

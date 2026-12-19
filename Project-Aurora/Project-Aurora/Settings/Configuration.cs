@@ -10,9 +10,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Newtonsoft.Json;
 using PropertyChanged;
 using Serilog.Events;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Settings;
 
+[EnumGenerator]
 public enum AuroraProcessPriority
 {
     EfficiencyMode,

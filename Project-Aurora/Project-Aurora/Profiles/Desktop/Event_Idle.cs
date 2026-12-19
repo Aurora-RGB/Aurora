@@ -22,7 +22,7 @@ public sealed class EventIdle : LightEvent
 
     internal readonly LayerEffectConfig EffectCfg = new();
 
-    internal readonly DeviceKeys[] AllKeys = Enum.GetValues<DeviceKeys>().Except([DeviceKeys.NONE]).ToArray();
+    internal readonly DeviceKeys[] AllKeys = DeviceKeysFactory.GetValuesInUnsignedOrder().Except([DeviceKeys.NONE]).ToArray();
 
     private AwayEffect _awayEffect = DimEffect.Instance;
 

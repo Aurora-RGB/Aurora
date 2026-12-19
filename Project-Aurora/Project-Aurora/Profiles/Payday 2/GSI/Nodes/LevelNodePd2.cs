@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Text.Json.Serialization;
+using Raiqub.Generators.EnumUtilities;
 
 namespace AuroraRgb.Profiles.Payday_2.GSI.Nodes;
 
@@ -32,6 +33,7 @@ public class LevelNodePd2
 /// <summary>
 /// Enum for each level phase
 /// </summary>
+[EnumGenerator]
 public enum LevelPhase
 {
     /// <summary>

@@ -99,7 +99,7 @@ public class RazerLayerHandler() : LayerHandler<RazerLayerHandlerProperties>("Ch
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;
 
-    private static readonly DeviceKeys[] DeviceKeysArray = Enum.GetValues<DeviceKeys>();
+    private static readonly DeviceKeys[] DeviceKeysArray = DeviceKeysFactory.GetValuesInUnsignedOrder();
 
     public override EffectLayer Render(IGameState gameState)
     {
