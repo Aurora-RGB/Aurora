@@ -1,5 +1,4 @@
 ﻿using System;
-using System.ComponentModel;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows;
@@ -20,30 +19,29 @@ namespace AuroraRgb.Controls;
 /// </summary>
 public partial class Control_AnimationMixPresenter
 {
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    public static readonly DependencyProperty ContextMixProperty = DependencyProperty.Register(nameof(ContextMix), typeof(AnimationMix), typeof(Control_AnimationMixPresenter));
-
     public AnimationMix ContextMix
     {
-        get => (AnimationMix)GetValue(ContextMixProperty);
+        get;
         set
         {
-            SetValue(ContextMixProperty, value);
+            field = value;
 
             TracksPanel.Children.Clear();
 
             foreach (var track in value.GetTracks())
             {
-                var newTrack = new Control_AnimationTrackPresenter { ContextTrack = (AnimationTrack)TypeExtensions.TryClone(track.Value) };
+                var newTrack = new Control_AnimationTrackPresenter
+                    { ContextTrack = (AnimationTrack)TypeExtensions.TryClone(track.Value) };
                 newTrack.AnimationTrackUpdated += NewTrack_AnimationTrackUpdated;
                 newTrack.AnimationFrameItemSelected += NewTrack_AnimationFrameItemSelected;
 
                 TracksPanel.Children.Add(newTrack);
                 TracksPanel.Children.Add(new Separator());
             }
+
             AnimationMixUpdated?.Invoke(this, ContextMix);
         }
-    }
+    } = null!;
 
     public event Control_AnimationFrameItem.AnimationFrameItemArgs? AnimationFrameItemSelected;
 

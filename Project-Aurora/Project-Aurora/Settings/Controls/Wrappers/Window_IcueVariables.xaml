@@ -18,7 +18,7 @@
             </ListView.ItemContainerStyle>
             <ListView.ItemTemplate>
                 <DataTemplate DataType="{x:Type icue:IcueGsiStateStore}">
-                    <local:Control_IcueGameVariables GameStorage="{Binding}" />
+                    <local:Control_IcueGameVariables />
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>

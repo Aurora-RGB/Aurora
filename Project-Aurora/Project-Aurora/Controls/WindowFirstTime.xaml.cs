@@ -15,7 +15,8 @@ public sealed partial class WindowFirstTime : IDisposable
     public WindowFirstTime()
     {
         InitializeComponent();
-        _viewModel = (WindowFirstTimeViewModel)DataContext;
+        _viewModel = new WindowFirstTimeViewModel(Global.Configuration);
+        DataContext = _viewModel;
 
         _transparencyComponent = new TransparencyComponent(this, null);
     }
@@ -27,46 +28,8 @@ public sealed partial class WindowFirstTime : IDisposable
 
     private void WindowFirstTime_OnLoaded(object? sender, RoutedEventArgs e)
     {
-        CheckFirstTime();
-        CheckUnsafeDrivers();
-        CheckPawnIo();
-        CheckGsiSetting();
-    }
-
-    private void CheckFirstTime()
-    {
-        var isFirstTime = Global.Configuration.AutoInstallGsi == null;
-        if (!isFirstTime)
-        {
-            FirstTimePanel.Visibility = Visibility.Collapsed;
-        }
-    }
-
-    private void CheckUnsafeDrivers()
-    {
-        var hasUnsecureDriver = UnsecureDrivers.InpOutDriverExists() || UnsecureDrivers.WinRing0DriverExists();
-        if (!hasUnsecureDriver)
-        {
-            UnsafeDriversPanel.Visibility = Visibility.Collapsed;
-        }
-    }
-
-    private void CheckPawnIo()
-    {
-        var hasPawnIo = ControlPawnIo.PawnIoDriverExists();
-        if (hasPawnIo)
-        {
-            PawnIoPanel.Visibility = Visibility.Collapsed;
-        }
-    }
-
-    private void CheckGsiSetting()
-    {
-        var gsiUnset = Global.Configuration.AutoInstallGsi == null;
-        if (!gsiUnset)
-        {
-            IntegrationsPanel.Visibility = Visibility.Collapsed;
-        }
+        _viewModel.ShowUnsafeDrivers = UnsecureDrivers.InpOutDriverExists() || UnsecureDrivers.WinRing0DriverExists();
+        _viewModel.ShowPawnIo = !ControlPawnIo.PawnIoDriverExists();
     }
 
     private void WindowFirstTime_OnClosing(object? sender, CancelEventArgs e)
@@ -85,11 +48,5 @@ public sealed partial class WindowFirstTime : IDisposable
         }
 
         e.Cancel = true;
-    }
-
-    private void AutoUpdate_OnClick(object? sender, RoutedEventArgs e)
-    {
-        var enabled = AutoUpdateCheckBox.IsChecked ?? true;
-        Global.Configuration.UpdateBackground = enabled;
     }
 }

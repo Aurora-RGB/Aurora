@@ -8,7 +8,7 @@
              Loaded="UserControl_Loaded"
              mc:Ignorable="d">
     <StackPanel Orientation="Horizontal">
-        <controls:GameStateParameterPicker SelectedPath="{Binding StatePath}" PropertyType="Enum" Application="{utils:AttachedApplicationBinding}" VerticalAlignment="Center" SelectedPathChanged="GameStateParameterPicker_SelectedPathChanged" />
+        <controls:GameStateParameterPicker x:Name="EnumPathPicker" SelectedPath="{Binding VariablePath}" PropertyType="Enum" Application="{utils:AttachedApplicationBinding}" VerticalAlignment="Center" SelectedPathChanged="GameStateParameterPicker_SelectedPathChanged" />
         <TextBlock Text="=" FontWeight="Bold" Margin="4,0" VerticalAlignment="Center" />
         <ComboBox x:Name="EnumVal" SelectedValue="{Binding EnumValue}" DisplayMemberPath="Key" SelectedValuePath="Value" VerticalAlignment="Center" />
     </StackPanel>

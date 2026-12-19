@@ -1,128 +1,38 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using AuroraRgb.Settings.Layers;
 using AuroraRgb.Settings.Overrides.Logic;
-using PropertyChanged;
-using Application = AuroraRgb.Profiles.Application;
 using Color = System.Drawing.Color;
 
 namespace AuroraRgb.Settings.Overrides;
 
-/// <summary>
-/// Interaction logic for Control_OverridesEditor.xaml
-/// </summary>
-[DoNotNotify]
-public partial class Control_OverridesEditor : INotifyPropertyChanged {
+public partial class Control_OverridesEditor
+{
+    public Layer? Layer => (DataContext as OverridesEditorViewModel)?.Layer;
 
-    public Control_OverridesEditor() {
-        // Setup UI and databinding stuff
-        InitializeComponent();
-        DataContext = this;
-    }
-
-    #region Events
-    // Property change event
-    public event PropertyChangedEventHandler? PropertyChanged;
-    protected void OnPropertyChanged(params string[] affectedProperties) {
-        foreach (var prop in affectedProperties)
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(prop));
-    }
-    #endregion
-
-    #region Properties
-
-    /// <summary>
-    /// For the given layer, returns a list of all properties on the handler of that layer that have the OverridableAttribute 
-    /// applied (i.e. have been marked overridable for the overrides system).
-    /// </summary>
-    public List<LayerPropertyViewModel> AvailableLayerProperties => Layer.CachedPropertyList;
-
-    // List of all IOverrideLogic types that the user can select
-    public Dictionary<string, Type?> OverrideTypes { get; } = new()
+    public Control_OverridesEditor()
     {
-        { "None", null },
-        { "Dynamic Value", typeof(OverrideDynamicValue) },
-        { "Lookup Table", typeof(OverrideLookupTable) }
-    };
-
-    // The layer being edited by the window
-    public Layer Layer {
-        get => (Layer)GetValue(LayerProperty);
-        set => SetValue(LayerProperty, value);
+        InitializeComponent();
     }
 
-    // The name of the selected property that is being edited
-    private LayerPropertyViewModel? _selectedProperty;
-    public LayerPropertyViewModel? SelectedProperty {
-        get => _selectedProperty;
-        set {
-            _selectedProperty = value;
-            OnPropertyChanged(nameof(SelectedProperty), nameof(SelectedLogic), nameof(SelectedLogicType), nameof(SelectedLogicControl));
-        }
-    }
-
-    // The override logic for the currently selected property
-    public IOverrideLogic? SelectedLogic => _selectedProperty == null || !Layer.OverrideLogic.ContainsKey(_selectedProperty.PropertyName)
-        ? null // Return nothing if nothing in the list is selected or there is no logic for this property
-        : Layer.OverrideLogic[_selectedProperty.PropertyName];
-
-    // The type of logic in use by the selected property
-    public Type? SelectedLogicType {
-        get => SelectedLogic?.GetType();
-
-        // When this is set, it means the user has changed the dropdown value
-        set
-        {
-            // If there is a property selected in the list and the logic type is not set to the same value as it already was
-            if (_selectedProperty == null || SelectedLogic?.GetType() == value) return;
-            if (value == null) { // If the value is null, that means the user selected the "None" option, so remove the override for this property. Also force reset the override to null so that it doesn't persist after removing the logic.
-                Layer.RemoveOverrideLogic(_selectedProperty.PropertyName);
-            }  else // Else if the user selected a non-"None" option, create a new instance of that OverrideLogic and assign it to this property
-                Layer.SetOverrideLogic(_selectedProperty.PropertyName, ObjectFactories.OverrideLogics[value](_selectedProperty.PropertyType));
-            OnPropertyChanged(nameof(SelectedLogic), nameof(SelectedLogicType), nameof(SelectedLogicControl)); // Raise an event to update the control
-        }
-    }
-
-    // The control for the currently selected logic
-    public Visual SelectedLogicControl => SelectedLogic?.GetControl();
-
-    // Application context for logic
-    public Application? Application => Layer.AssociatedApplication;
-    #endregion
-
-    #region Dependency Objects
-    private static void OnLayerChange(DependencyObject overridesEditor, DependencyPropertyChangedEventArgs eventArgs) {
-        var control = (Control_OverridesEditor)overridesEditor;
-        var layer = (Layer)eventArgs.NewValue;
-        // Ensure the layer has the property-override map
-        if (layer.OverrideLogic == null)
-            layer.OverrideLogic = new Dictionary<string, IOverrideLogic>();
-        control.OnPropertyChanged(nameof(Layer), nameof(AvailableLayerProperties), nameof(SelectedProperty), nameof(SelectedLogic), nameof(SelectedLogicType), nameof(SelectedLogicControl), nameof(Application));
-    }
-
-    public static readonly DependencyProperty LayerProperty = DependencyProperty.Register(nameof(Layer), typeof(Layer),
-        typeof(Control_OverridesEditor), new FrameworkPropertyMetadata(new Layer(), FrameworkPropertyMetadataOptions.AffectsRender, OnLayerChange));
-    #endregion
-
-    #region Methods
-    public void ForcePropertyListUpdate() {
-        // Inform bindings that the available properties list has changed.
-        // This may also change the selected property, and therefore the selected logic etc.
-        OnPropertyChanged(nameof(AvailableLayerProperties), nameof(SelectedProperty), nameof(SelectedLogic), nameof(SelectedLogicType), nameof(SelectedLogicControl));
-    }
-
-    private void HelpButton_Click(object? sender, RoutedEventArgs e) {
-        // Open the overrides page on the documentation page
+    private void HelpButton_Click(object? sender, RoutedEventArgs e)
+    {
         Process.Start("explorer", @"https://aurora-rgb.github.io/Docs/advanced-topics/overrides-system/");
     }
-    #endregion
+}
+
+public sealed class OverrideLogicControlConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        (value as IOverrideLogic)?.GetControl();
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
 }
 
 /// <summary>

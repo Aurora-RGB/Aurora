@@ -31,6 +31,9 @@ public static class FastMemberExtensions {
         {
             foreach (var part in pathParts)
             {
+                if (curObj is null)
+                    return null;
+
                 // If this is an enumerable and the part is a valid number, get the nth item of that enumerable
                 if (curObj is IEnumerable e && int.TryParse(part, CultureInfo.InvariantCulture, out var index))
                     curObj = e.ElementAtIndex(index);

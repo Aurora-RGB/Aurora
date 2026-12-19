@@ -6,7 +6,7 @@
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              mc:Ignorable="d">
     <StackPanel Orientation="Horizontal">
-        <xctk:DoubleUpDown MinWidth="60" Value="{Binding Time}" Minimum="0" />
-        <ComboBox x:Name="UnitCombo" SelectedValue="{Binding Unit}" DisplayMemberPath="Key" SelectedValuePath="Value" Margin="6,0,0,0" />
+        <xctk:DoubleUpDown x:Name="DurationInput" MinWidth="60" Minimum="0" />
+        <ComboBox x:Name="UnitCombo" DisplayMemberPath="Key" SelectedValuePath="Value" Margin="6,0,0,0" />
     </StackPanel>
 </UserControl>

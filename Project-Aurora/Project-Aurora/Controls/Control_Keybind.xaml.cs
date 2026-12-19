@@ -1,4 +1,3 @@
-﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -14,23 +13,17 @@ namespace AuroraRgb.Controls;
 /// </summary>
 public partial class Control_Keybind
 {
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    public static readonly DependencyProperty KeybindProperty = DependencyProperty.Register(
-        "Keybind", typeof(Keybind), typeof(Control_Keybind));
-
     public Keybind? ContextKeybind
     {
-        get => (Keybind)GetValue(KeybindProperty);
+        get;
         set
         {
-            SetValue(KeybindProperty, value);
-
-            if (value == null) return;
-            textBoxKeybind.Text = value.ToString();
-            KeybindUpdated?.Invoke(this, value);
+            field = value;
+            textBoxKeybind.Text = value?.ToString() ?? "";
+            if (value != null)
+                KeybindUpdated?.Invoke(this, value);
         }
     }
-
     public delegate void NewKeybindArgs(object? sender, Keybind newKeybind);
 
     public event NewKeybindArgs? KeybindUpdated;
@@ -56,7 +49,7 @@ public partial class Control_Keybind
                     KeybindUpdated?.Invoke(this, ContextKeybind);
                 }
                 else
-                    textBoxKeybind.Text = "ERROR (No KeybindProperty set)";
+                    textBoxKeybind.Text = "ERROR (No keybind set)";
             }, DispatcherPriority.Input);
     }
 

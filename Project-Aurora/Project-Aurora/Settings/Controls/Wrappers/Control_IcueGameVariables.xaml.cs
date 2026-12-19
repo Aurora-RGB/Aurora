@@ -9,50 +9,37 @@ public partial class Control_IcueGameVariables
 {
     private IcueGsiStateStore? _gameStorage;
     
-    public IcueGsiStateStore? GameStorage
-    {
-        get => (IcueGsiStateStore?)GetValue(GameStorageProperty);
-        set => SetValue(GameStorageProperty, value);
-    }
-
-    public static readonly DependencyProperty GameStorageProperty =
-        DependencyProperty.Register(
-            nameof(GameStorage),
-            typeof(IcueGsiStateStore),
-            typeof(Control_IcueGameVariables),
-            new PropertyMetadata(null, OnGameStorageChanged));
-
-
     public Control_IcueGameVariables()
     {
         InitializeComponent();
     }
 
-    private static void OnGameStorageChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    private void OnGameStorageChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        var control = (Control_IcueGameVariables)d;
+        if (IsLoaded)
+            SetGameStorage(e.NewValue as IcueGsiStateStore);
+    }
 
-        if (e.OldValue is IcueGsiStateStore oldStore)
-            oldStore.StateChanged -= control.GameStorageOnStateChanged;
-
-        control._gameStorage = e.NewValue as IcueGsiStateStore;
-        control.DataContext = control._gameStorage;
-
-        if (control._gameStorage is not null)
-        {
-            control._gameStorage.StateChanged += control.GameStorageOnStateChanged;
-            control.RefreshLists();
-        }
-        else
-        {
-            control.ClearLists();
-        }
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        SetGameStorage(DataContext as IcueGsiStateStore);
     }
 
     private void Control_IcueGameVariables_OnUnloaded(object? sender, RoutedEventArgs e)
     {
+        SetGameStorage(null);
+    }
+
+    private void SetGameStorage(IcueGsiStateStore? store)
+    {
         if (_gameStorage is not null)
             _gameStorage.StateChanged -= GameStorageOnStateChanged;
+
+        _gameStorage = store;
+        if (store != null)
+            store.StateChanged += GameStorageOnStateChanged;
+
+        RefreshLists();
     }
 
     private void GameStorageOnStateChanged(object? sender, EventArgs e)

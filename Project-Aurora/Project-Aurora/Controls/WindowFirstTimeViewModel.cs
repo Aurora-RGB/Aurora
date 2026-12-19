@@ -1,43 +1,59 @@
-﻿using System.Windows;
+﻿using AuroraRgb.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PropertyChanged;
 
 namespace AuroraRgb.Controls;
 
-public partial class WindowFirstTimeViewModel : ObservableObject
+[DoNotNotify]
+public sealed partial class WindowFirstTimeViewModel : ObservableObject
 {
+    private readonly Configuration _configuration;
+
+    public WindowFirstTimeViewModel(Configuration configuration)
+    {
+        _configuration = configuration;
+        SetupRequired = configuration.AutoInstallGsi == null;
+        AutoGsiEnabled = configuration.AutoInstallGsi;
+        AutoUpdateEnabled = configuration.UpdateBackground;
+    }
+
+    public bool SetupRequired { get; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AutoGsiYes))]
     [NotifyPropertyChangedFor(nameof(AutoGsiNo))]
     [NotifyPropertyChangedFor(nameof(CanContinue))]
-    [NotifyPropertyChangedFor(nameof(CanContinueVisibility))]
-    private bool? _autoGsiEnabled = Global.Configuration.AutoInstallGsi;
+    public partial bool? AutoGsiEnabled { get; private set; }
 
-    public bool AutoUpdateEnabled => Global.Configuration.UpdateBackground;
+    [ObservableProperty]
+    public partial bool AutoUpdateEnabled { get; set; }
+
+    [ObservableProperty]
+    public partial bool ShowUnsafeDrivers { get; set; }
+
+    [ObservableProperty]
+    public partial bool ShowPawnIo { get; set; }
 
     public bool AutoGsiYes => AutoGsiEnabled == true;
     public bool AutoGsiNo => AutoGsiEnabled == false;
 
     public bool CanContinue => AutoGsiEnabled != null;
-    public Visibility CanContinueVisibility => CanContinue ? Visibility.Visible : Visibility.Collapsed;
-
     [RelayCommand]
-    private void SetAutoGsiYes(string? value)
+    private void SetAutoGsiYes()
     {
-        SetAutoGsiEnabled(true);
+        AutoGsiEnabled = true;
     }
 
     [RelayCommand]
-    private void SetAutoGsiNo(string? value)
+    private void SetAutoGsiNo()
     {
-        SetAutoGsiEnabled(false);
+        AutoGsiEnabled = false;
     }
 
-    private void SetAutoGsiEnabled(bool value)
-    {
-        AutoGsiEnabled = value;
+    partial void OnAutoGsiEnabledChanged(bool? value) =>
+        _configuration.AutoInstallGsi = value;
 
-        // Save to settings
-        Global.Configuration.AutoInstallGsi = value;
-    }
+    partial void OnAutoUpdateEnabledChanged(bool value) =>
+        _configuration.UpdateBackground = value;
 }

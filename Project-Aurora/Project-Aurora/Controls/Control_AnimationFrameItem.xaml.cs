@@ -1,5 +1,4 @@
-﻿using System.ComponentModel;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Media;
 using AuroraRgb.EffectsEngine.Animations;
 using AuroraRgb.Utils;
@@ -25,19 +24,17 @@ public partial class Control_AnimationFrameItem
 
     public event AnimationFrameItemArgs? AnimationFrameItemUpdated;
 
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    public static readonly DependencyProperty ContextFrameProperty = DependencyProperty.Register(nameof(ContextFrame), typeof(AnimationFrame), typeof(Control_AnimationFrameItem));
-
     public AnimationFrame? ContextFrame
     {
-        get => (AnimationFrame)GetValue(ContextFrameProperty);
+        get;
         set
         {
-            SetValue(ContextFrameProperty, value);
+            field = value;
 
-            if(value != null)
+            if (value != null)
             {
-                Brush bgBrush = new LinearGradientBrush(ColorUtils.DrawingColorToMediaColor(value.Color), Color.FromArgb(0, 0, 0, 0), new Point(0.5, 0), new Point(0.5, 1));
+                Brush bgBrush = new LinearGradientBrush(ColorUtils.DrawingColorToMediaColor(value.Color),
+                    Color.FromArgb(0, 0, 0, 0), new Point(0.5, 0), new Point(0.5, 1));
                 Brush splitterBrush = new SolidColorBrush(ColorUtils.DrawingColorToMediaColor(value.Color));
 
                 switch (value)
@@ -49,7 +46,8 @@ public partial class Control_AnimationFrameItem
                         bgBrush = splitterBrush = filledGradientRectangle.GradientBrush.ToMediaBrush();
                         break;
                     case AnimationManualColorFrame:
-                        bgBrush = new LinearGradientBrush(Color.FromArgb(255, 100, 100, 100), Color.FromArgb(0, 0, 0, 0), new Point(0.5, 0), new Point(0.5, 1));
+                        bgBrush = new LinearGradientBrush(Color.FromArgb(255, 100, 100, 100),
+                            Color.FromArgb(0, 0, 0, 0), new Point(0.5, 0), new Point(0.5, 1));
                         splitterBrush = Brushes.Black;
                         break;
                 }

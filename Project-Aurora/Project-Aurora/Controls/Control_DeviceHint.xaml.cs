@@ -1,40 +1,29 @@
-﻿using System.Windows;
 using System.Windows.Media;
 
 namespace AuroraRgb.Controls;
 
 public partial class Control_DeviceHint
 {
-    public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
-        nameof(Text), typeof(string), typeof(Control_DeviceHint), new PropertyMetadata(default(string)));
-    
-    public static readonly DependencyProperty CircleBackgroundProperty = DependencyProperty.Register(
-        nameof(CircleBackground), typeof(Brush), typeof(Control_DeviceHint), new PropertyMetadata(Brushes.Gray));
-
-    public static readonly DependencyProperty HintTooltipProperty = DependencyProperty.Register(
-        nameof(HintTooltip), typeof(string), typeof(Control_DeviceHint), new PropertyMetadata(default(string)));
-
     public string Text
     {
-        get => (string)GetValue(TextProperty);
-        set => SetValue(TextProperty, value);
+        get => HintText.Text;
+        set => HintText.Text = value;
     }
 
     public Brush CircleBackground
     {
-        get => (Brush)GetValue(CircleBackgroundProperty);
-        set => SetValue(CircleBackgroundProperty, value);
+        get => HintBorder.Background;
+        set => HintBorder.Background = value;
     }
 
-    public string HintTooltip
+    public string? HintTooltip
     {
-        get => (string)GetValue(HintTooltipProperty);
-        set => SetValue(HintTooltipProperty, value);
+        get => HintBorder.ToolTip as string;
+        set => HintBorder.ToolTip = value;
     }
 
     public Control_DeviceHint()
     {
-        DataContext = this;
         InitializeComponent();
     }
 }

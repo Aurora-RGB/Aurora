@@ -10,7 +10,7 @@
             </DockPanel>
         </GroupBox>
         <GroupBox Header="Preview" Padding="6">
-            <controls:Control_LayerPreview TargetLayer="{Binding .}" />
+            <controls:Control_LayerPreview />
         </GroupBox>
     </StackPanel>
 </UserControl>

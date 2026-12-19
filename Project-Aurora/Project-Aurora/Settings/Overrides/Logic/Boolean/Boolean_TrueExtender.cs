@@ -34,9 +34,7 @@ public class BooleanExtender : BoolEvaluatable {
                 .WithBinding(Control_EvaluatablePresenter.ExpressionProperty, new Binding("Evaluatable") { Source = this, Mode = BindingMode.TwoWay })))
         .WithChild(new StackPanel { Orientation = Orientation.Horizontal }
             .WithChild(new TextBlock { Text = "For", Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center })
-            .WithChild(new Control_TimeAndUnit()
-                .WithBinding(Control_TimeAndUnit.TimeProperty, new Binding("ExtensionTime") { Source = this, Mode = BindingMode.TwoWay })
-                .WithBinding(Control_TimeAndUnit.UnitProperty, new Binding("TimeUnit") { Source = this, Mode = BindingMode.TwoWay })));
+            .WithChild(new Control_TimeAndUnit(this, nameof(ExtensionTime), nameof(TimeUnit))));
 
     protected override bool IsInvalidatedChild(IGameState gameState)
     {

@@ -1,20 +1,12 @@
-﻿using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Threading;
-using AuroraRgb.Controls;
+﻿using System;
+using System.Threading.Tasks;
 
 namespace AuroraRgb.Modules;
 
-public sealed class FirstTimeWizardModule : AuroraModule
+public sealed class FirstTimeWizardModule(Func<Task> showSetup) : AuroraModule
 {
-    public Task<bool> AutoGsiValueTask { get; }
-    
-    private readonly TaskCompletionSource<bool> _tcs = new ();
-
-    public FirstTimeWizardModule()
-    {
-        AutoGsiValueTask = _tcs.Task;
-    }
+    private readonly TaskCompletionSource<bool> _tcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    public Task<bool> AutoGsiValueTask => _tcs.Task;
 
     protected override async Task Initialize()
     {
@@ -25,15 +17,7 @@ public sealed class FirstTimeWizardModule : AuroraModule
             return;
         }
         
-        var windowClosedTaskSource = new TaskCompletionSource();
-        Application.Current.Dispatcher.InvokeAsync(() =>
-        {
-            var firstTimeWindow = new WindowFirstTime();
-            firstTimeWindow.Closed += (_, _) => windowClosedTaskSource.TrySetResult();
-            firstTimeWindow.Show();
-        }, DispatcherPriority.Normal);
-        
-        await windowClosedTaskSource.Task;
+        await showSetup();
 
         _tcs.TrySetResult(Global.Configuration.AutoInstallGsi ?? false);
     }

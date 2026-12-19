@@ -23,9 +23,20 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock TextWrapping="Wrap" Text="{Binding ListTitle}" VerticalAlignment="Top" Margin="10,3,10,0"/>
-                <TextBlock Grid.Column="1" Name="TooltipText" ToolTip="{Binding Tooltip}" ToolTipService.InitialShowDelay="0" ToolTipService.BetweenShowDelay="0"
-                           TextWrapping="Wrap" Text="?" VerticalAlignment="Top" Margin="10,3,10,0" Visibility="Hidden"/>
+                <TextBlock TextWrapping="Wrap" Text="{Binding Title}" VerticalAlignment="Top" Margin="10,3,10,0"/>
+                <TextBlock Grid.Column="1" ToolTip="{Binding Hint}" ToolTipService.InitialShowDelay="0" ToolTipService.BetweenShowDelay="0"
+                           TextWrapping="Wrap" Text="?" VerticalAlignment="Top" Margin="10,3,10,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Hidden"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasHint}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
             </Grid>
         </Border>
         
@@ -48,23 +59,7 @@
         </StackPanel>
         
         <DockPanel Margin="0,59,0,0">
-            <Grid Height="23" VerticalAlignment="Top" DockPanel.Dock="Top" Visibility="{Binding DayNightCheckboxesVisibility}">
-                <RadioButton GroupName="TimeSelection" HorizontalAlignment="Left" VerticalAlignment="Top" ToolTip="Daytime" IsChecked="True" Checked="CollectionSelection_Checked">
-                    <Grid>
-                        <Image Source="/AuroraRgb;component/Resources/Daytime_Icon.png" HorizontalAlignment="Left" Margin="0,0,0,0" />
-                        <TextBlock Margin="23,0,-3,0">Daytime</TextBlock>
-                    </Grid>
-                </RadioButton>
-                <RadioButton x:Name="showSecondaryCollection" GroupName="TimeSelection" HorizontalAlignment="Left"
-                             Margin="91,0,0,0" VerticalAlignment="Top" ToolTip="Nighttime" Checked="CollectionSelection_Checked">
-                    <Grid>
-                        <Image Source="/AuroraRgb;component/Resources/Nighttime_Icon.png" HorizontalAlignment="Left" Margin="0,0,0,0" />
-                        <TextBlock Margin="20,0,0,0">Nighttime</TextBlock>
-                    </Grid>
-                </RadioButton>
-            </Grid>
-
-            <controls:ReorderableListBox x:Name="lstLayers" ItemsSource="{Binding ActiveLayerCollection}"
+            <controls:ReorderableListBox x:Name="lstLayers" ItemsSource="{Binding Layers}"
                                          ScrollViewer.PanningMode="VerticalOnly"
                                          SelectedItem="{Binding Path=SelectedLayer, Mode=TwoWay}" DragElementTag="Dragger" SelectionMode="Single"
                                          DockPanel.Dock="Bottom" ScrollViewer.HorizontalScrollBarVisibility="Disabled" KeyDown="ReorderableListBox_KeyDown">

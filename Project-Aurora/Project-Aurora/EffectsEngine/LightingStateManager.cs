@@ -431,7 +431,9 @@ public class LayerHandlerMeta
     internal LayerHandlerMeta(Type type, LayerHandlerMetaAttribute? attribute, Func<ILayerHandler> create)
     {
         Create = create;
-        Name = attribute?.Name ?? type.Name.CamelCaseToSpaceCase().TrimEndStr(" Layer Handler");
+        Name = string.IsNullOrWhiteSpace(attribute?.Name)
+            ? type.Name.CamelCaseToSpaceCase().TrimEndStr(" Layer Handler")
+            : attribute.Name;
         Type = type;
         // if the layer is in the Aurora.Settings.Layers namespace, make the IsDefault true unless otherwise specified.
         // If it is in another namespace, it's probably a custom application layer and so make IsDefault false unless otherwise specified

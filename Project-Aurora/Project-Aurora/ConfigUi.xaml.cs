@@ -58,9 +58,12 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
     private readonly SingleConcurrentThread _virtualKeyboardTimer;
     private readonly Func<Task> _keyboardTimerCallback;
 
-    public static readonly DependencyProperty FocusedApplicationProperty = DependencyProperty.Register(
-        nameof(FocusedApplication), typeof(Application), typeof(ConfigUi),
-        new PropertyMetadata(null, FocusedProfileChanged));
+    private Application? _focusedApplication;
+    private ApplicationProfile? _focusedProfile;
+
+    public LayerListViewModel FocusedLayers { get; } = new("Focused Layers");
+    public LayerListViewModel OverlayLayers { get; } = new("Global Layers",
+        "These are activated when the program is enabled even when program runs in the background");
 
     private readonly Task<KeyboardLayoutManager> _layoutManager;
     private readonly Task<LightingStateManager> _lightingStateManager;
@@ -80,10 +83,24 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
     
     public Application? FocusedApplication
     {
-        get => GetValue(FocusedApplicationProperty) as Application;
+        get => _focusedApplication;
         set
         {
-            SetValue(FocusedApplicationProperty, value);
+            if (ReferenceEquals(_focusedApplication, value))
+                return;
+
+            if (_focusedApplication != null)
+                _focusedApplication.ProfileChanged -= FocusedProfileChanged;
+            _focusedApplication = value;
+            if (value != null)
+                value.ProfileChanged += FocusedProfileChanged;
+
+            gridManagers.Visibility = value == null ? Visibility.Collapsed : Visibility.Visible;
+            FocusedProfileChanged(value, EventArgs.Empty);
+            if (value != null)
+                SelectedControl = value.Control;
+
+            NotifyChanged(nameof(FocusedApplication));
             _lightingStateManager.Result.ApplicationManager.PreviewProfileKey = value != null ? value.Config.ID : string.Empty;
         }
     }
@@ -137,6 +154,8 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
         _transparencyComponent = new TransparencyComponent(this, bg_grid);
 
         ctrlProfileManager.ProfileSelected += CtrlProfileManager_ProfileSelected;
+        FocusedLayers.PropertyChanged += (_, args) => LayerSelectionChanged(ctrlLayerManager, FocusedLayers, args);
+        OverlayLayers.PropertyChanged += (_, args) => LayerSelectionChanged(ctrlOverlayLayerManager, OverlayLayers, args);
 
         _settingsControl.DataContext = this;
 
@@ -481,17 +500,42 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
         _transitionAmount = 0.0;
     }
 
-    private static void FocusedProfileChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
+    private void FocusedProfileChanged(object? sender, EventArgs e)
     {
-        var th = (ConfigUi)source;
-        var value = e.NewValue as Application;
+        var profile = FocusedApplication?.Profile;
+        if (!ReferenceEquals(_focusedProfile, profile))
+        {
+            if (_focusedProfile != null)
+                _focusedProfile.PropertyChanged -= ProfileLayersChanged;
+            _focusedProfile = profile;
+            if (profile != null)
+                profile.PropertyChanged += ProfileLayersChanged;
+        }
 
-        th.gridManagers.Visibility = value == null ? Visibility.Collapsed : Visibility.Visible;
+        RefreshLayerLists();
+    }
 
-        if (value == null)
+    private void ProfileLayersChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is not (null or "" or nameof(ApplicationProfile.Layers) or nameof(ApplicationProfile.OverlayLayers)))
             return;
 
-        th.SelectedControl = value.Control;
+        if (Dispatcher.CheckAccess())
+            RefreshLayerLists();
+        else
+            _ = Dispatcher.InvokeAsync(RefreshLayerLists);
+    }
+
+    private void RefreshLayerLists()
+    {
+        FocusedLayers.SetLayers(FocusedApplication, _focusedProfile?.Layers);
+        OverlayLayers.SetLayers(FocusedApplication, _focusedProfile?.OverlayLayers);
+    }
+
+    private void LayerSelectionChanged(Control_LayerList list, LayerListViewModel model, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(LayerListViewModel.SelectedLayer) && ReferenceEquals(_selectedManager, list))
+            SelectedLayer = model.SelectedLayer;
     }
 
     private void UpdateManagerStackFocus(object? focusedElement, bool forced = false)
@@ -514,15 +558,11 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
 
     private void ctrlLayerManager_PreviewMouseDown(object? sender, MouseButtonEventArgs e)
     {
-        if (_selectedManager != sender)
-            SelectedControl = FocusedApplication.Profile.Layers.Count > 0 ? _layerPresenter : FocusedApplication.Control;
-        UpdateManagerStackFocus(sender);
-    }
+        if (sender is not Control_LayerList { DataContext: LayerListViewModel model } list || ReferenceEquals(_selectedManager, list))
+            return;
 
-    private void ctrlOverlayLayerManager_PreviewMouseDown(object? sender, MouseButtonEventArgs e) {
-        if (_selectedManager != sender && FocusedApplication != null)
-            SelectedControl = FocusedApplication.Profile.OverlayLayers.Count > 0 ? _layerPresenter : FocusedApplication.Control;
-        UpdateManagerStackFocus(sender);
+        UpdateManagerStackFocus(list);
+        SelectedLayer = model.SelectedLayer;
     }
 
     private void ctrlProfileManager_PreviewMouseDown(object? sender, MouseButtonEventArgs e)
@@ -570,11 +610,16 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
     public Layer? SelectedLayer {
         get => _selectedLayer;
         set {
+            if (ReferenceEquals(_selectedLayer, value))
+            {
+                SelectedControl = value == null ? FocusedApplication?.Control : _layerPresenter;
+                return;
+            }
             SetField(ref _selectedLayer, value);
+            _layerPresenter.Layer = value;
             if (value == null)
                 SelectedControl = FocusedApplication?.Control;
             else {
-                _layerPresenter.Layer = value;
                 SelectedControl = _layerPresenter;
             }
 
@@ -598,6 +643,10 @@ sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
     public void Dispose()
     {
         _runKeyboardUpdate = false;
+        if (_focusedApplication != null)
+            _focusedApplication.ProfileChanged -= FocusedProfileChanged;
+        if (_focusedProfile != null)
+            _focusedProfile.PropertyChanged -= ProfileLayersChanged;
         _virtualKeyboardTimer.Dispose(50);
     }
 

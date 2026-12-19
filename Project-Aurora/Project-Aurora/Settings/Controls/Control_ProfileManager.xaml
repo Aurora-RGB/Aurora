@@ -6,6 +6,7 @@
              xmlns:utils="clr-namespace:AuroraRgb.Utils"
              Loaded="Control_ProfileManager_OnLoaded"
              Unloaded="Control_ProfileManager_OnUnloaded"
+             DataContextChanged="OnApplicationChanged"
              mc:Ignorable="d" d:DesignWidth="200" MinWidth="200" MinHeight="25" KeyDown="lstProfiles_KeyDown" d:DesignHeight="202.667" SizeChanged="UserControl_SizeChanged" >
     <UserControl.Resources>
         <ResourceDictionary>

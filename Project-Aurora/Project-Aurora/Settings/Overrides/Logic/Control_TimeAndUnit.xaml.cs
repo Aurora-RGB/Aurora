@@ -1,32 +1,21 @@
-﻿using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using AuroraRgb.Utils;
+using Xceed.Wpf.Toolkit;
 
-namespace AuroraRgb.Settings.Overrides.Logic {
+namespace AuroraRgb.Settings.Overrides.Logic;
 
-    public partial class Control_TimeAndUnit : UserControl {
-        public Control_TimeAndUnit() {
-            InitializeComponent();
-            UnitCombo.ItemsSource = EnumUtils.GetEnumItemsSource<TimeUnit>();
-            ((FrameworkElement)Content).DataContext = this;
-        }
+public partial class Control_TimeAndUnit
+{
+    public Control_TimeAndUnit()
+    {
+        InitializeComponent();
+        UnitCombo.ItemsSource = EnumUtils.GetEnumItemsSource<TimeUnit>();
+    }
 
-        #region Time Property
-        public double Time {
-            get => (double)GetValue(TimeProperty);
-            set => SetValue(TimeProperty, value);
-        }
-        public static readonly DependencyProperty TimeProperty =
-            DependencyProperty.Register("Time", typeof(double), typeof(Control_TimeAndUnit), new PropertyMetadata(0d));
-        #endregion
-
-        #region Unit Property
-        public TimeUnit Unit {
-            get => (TimeUnit)GetValue(UnitProperty);
-            set => SetValue(UnitProperty, value);
-        }
-        public static readonly DependencyProperty UnitProperty =
-            DependencyProperty.Register("Unit", typeof(TimeUnit), typeof(Control_TimeAndUnit), new PropertyMetadata(TimeUnit.Seconds));
-        #endregion
+    internal Control_TimeAndUnit(object source, string timeProperty, string unitProperty) : this()
+    {
+        DurationInput.SetBinding(DoubleUpDown.ValueProperty, new Binding(timeProperty) { Source = source, Mode = BindingMode.TwoWay });
+        UnitCombo.SetBinding(ComboBox.SelectedValueProperty, new Binding(unitProperty) { Source = source, Mode = BindingMode.TwoWay });
     }
 }

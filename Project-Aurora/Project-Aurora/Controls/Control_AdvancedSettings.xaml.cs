@@ -98,19 +98,18 @@ public partial class Control_AdvancedSettings
 
     public class CheckedListItem(string name, bool isChecked)
     {
-        private bool _isChecked = isChecked;
         public string Name { get; } = name;
 
         public bool IsChecked
         {
-            get => _isChecked;
+            get;
             set
             {
                 Global.Configuration.HttpListenInterfaceNames = value
                     ? Global.Configuration.HttpListenInterfaceNames.Append(Name).ToList()
                     : Global.Configuration.HttpListenInterfaceNames.Except([Name]).ToList();
-                _isChecked = value;
+                field = value;
             }
-        }
+        } = isChecked;
     }
 }

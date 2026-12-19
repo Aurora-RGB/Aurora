@@ -42,19 +42,11 @@
                         <TextBlock TextWrapping="Wrap" Text="Overview" VerticalAlignment="Top" Margin="10,3,10,0"/>
                     </Border>
                 </Border>
-                <controls:Control_ProfileManager x:Name="ctrlProfileManager" FocusedApplication="{Binding FocusedApplication}"
+                <controls:Control_ProfileManager x:Name="ctrlProfileManager" DataContext="{Binding FocusedApplication}"
                                                  Height="25" Margin="0,3,0,0" Background="#00000000" PreviewMouseDown="ctrlProfileManager_PreviewMouseDown" />
-                <controls:Control_LayerList Margin="0,3,0,0" Tooltip="These are activated when the program is enabled even when program runs in the background"
-                                            SelectedLayer="{Binding SelectedLayer, Mode=TwoWay}"
-                                            FocusedApplication="{Binding FocusedApplication}"
-                                            LayerCollection="{Binding Path=FocusedApplication.Profile.OverlayLayers}"
-                                            Background="#00000000" PreviewMouseDown="ctrlOverlayLayerManager_PreviewMouseDown"
-                                            ListTitle="Global Layers" />
-                <controls:Control_LayerList x:Name="ctrlLayerManager" Margin="0,3,0,0"
-                                            SelectedLayer="{Binding SelectedLayer, Mode=TwoWay}"
-                                            FocusedApplication="{Binding FocusedApplication}"
-                                            LayerCollection="{Binding Path=FocusedApplication.Profile.Layers}"
-                                            SecondaryLayerCollection="{Binding FocusedApplication.Profile.Layers_NightTime}"
+                <controls:Control_LayerList x:Name="ctrlOverlayLayerManager" Margin="0,3,0,0" DataContext="{Binding OverlayLayers}"
+                                            Background="#00000000" PreviewMouseDown="ctrlLayerManager_PreviewMouseDown" />
+                <controls:Control_LayerList x:Name="ctrlLayerManager" Margin="0,3,0,0" DataContext="{Binding FocusedLayers}"
                                             Background="#00000000" PreviewMouseDown="ctrlLayerManager_PreviewMouseDown" />
             </StackPanel>
         </Grid>

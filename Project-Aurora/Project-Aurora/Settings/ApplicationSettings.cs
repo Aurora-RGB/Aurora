@@ -1,8 +1,9 @@
-﻿using System.ComponentModel;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using AuroraRgb.Profiles.EliteDangerous;
 using AuroraRgb.Profiles.Generic_Application;
 using AuroraRgb.Profiles.RocketLeague;
+using CommunityToolkit.Mvvm.ComponentModel;
+using PropertyChanged;
 
 namespace AuroraRgb.Settings;
 
@@ -16,14 +17,17 @@ namespace AuroraRgb.Settings;
 [JsonSourceGenerationOptions(WriteIndented = true)]
 public partial class SettingsJsonContext : JsonSerializerContext;
 
-public class ApplicationSettings : INotifyPropertyChanged
+[DoNotNotify]
+public partial class ApplicationSettings : ObservableObject
 {
-    public bool IsEnabled { get; set; } = true;
-    public bool IsOverlayEnabled { get; set; } = true;
-    public bool Hidden { get; set; } = false;
-    public string SelectedProfile { get; set; } = "default";
-
-    public event PropertyChangedEventHandler? PropertyChanged;
+    [ObservableProperty]
+    public partial bool IsEnabled { get; set; } = true;
+    [ObservableProperty]
+    public partial bool IsOverlayEnabled { get; set; } = true;
+    [ObservableProperty]
+    public partial bool Hidden { get; set; } = false;
+    [ObservableProperty]
+    public partial string SelectedProfile { get; set; } = "default";
 
     public virtual bool InstallationCompleted => true;
 
@@ -32,9 +36,12 @@ public class ApplicationSettings : INotifyPropertyChanged
     }
 }
 
-public class FirstTimeApplicationSettings : ApplicationSettings
+[DoNotNotify]
+public partial class FirstTimeApplicationSettings : ApplicationSettings
 {
-    public bool IsFirstTimeInstalled { get; private set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InstallationCompleted))]
+    public partial bool IsFirstTimeInstalled { get; private set; }
 
     public override bool InstallationCompleted => IsFirstTimeInstalled;
 
@@ -54,9 +61,12 @@ public class FirstTimeApplicationSettings : ApplicationSettings
     }
 }
 
-public class NewJsonApplicationSettings : ApplicationSettings
+[DoNotNotify]
+public partial class NewJsonApplicationSettings : ApplicationSettings
 {
-    public bool IsNewJsonInstalled { get; private set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InstallationCompleted))]
+    public partial bool IsNewJsonInstalled { get; private set; }
 
     public override bool InstallationCompleted => IsNewJsonInstalled;
 

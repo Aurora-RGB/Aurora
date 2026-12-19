@@ -19,6 +19,8 @@ namespace AuroraRgb.Controls;
 
 public partial class GameStateParameterPicker : INotifyPropertyChanged {
 
+    private bool _updatingNumericEntry;
+
     public event EventHandler<SelectedPathChangedEventArgs>? SelectedPathChanged;
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -32,31 +34,11 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
     /// <summary>
     /// Gets a list of items that should be displayed in the parameter list (based on the current "parent" variable).
     /// </summary>
-    public IEnumerable<GameStateParameterLookupEntry> CurrentParameterListItems {
-        get {
-            // If the application or param lookup is null, we don't know the parameters so do nothing
-            if (Application?.ParameterLookup == null) return null;
-
-            // If the given working path is a path to a variable (which it shouldn't be), pop the last item (the variable name) from the path to give just the "directory"
-            if (Application.ParameterLookup.IsValidParameter(WorkingPath.GsiPath))
-                GoUp();
-
-            return Application.ParameterLookup.Children(WorkingPath.GsiPath, PropertyType).OrderBy(p => !p.IsFolder).ThenBy(p => p.DisplayName);
-        }
-    }
-    #endregion
-
-    #region Time Dependency Property
-    /// <summary>
-    /// Whether or not the dropdown for this picker is open.
-    /// </summary>
-    public string Time {
-        get => (string)GetValue(TimeProperty);
-        set => SetValue(TimeProperty, value);
-    }
-
-    public static readonly DependencyProperty TimeProperty =
-        DependencyProperty.Register(nameof(Time), typeof(string), typeof(GameStateParameterPicker), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
+    public IEnumerable<GameStateParameterLookupEntry> CurrentParameterListItems =>
+        Application is { } application
+            ? application.ParameterLookup.Children(WorkingPath.GsiPath, PropertyType)
+                .OrderBy(p => !p.IsFolder).ThenBy(p => p.DisplayName)
+            : [];
     #endregion
 
     #region IsOpen Dependency Property
@@ -78,7 +60,7 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
     /// </summary>
     public VariablePath SelectedPath
     {
-        get => (VariablePath)GetValue(SelectedPathProperty);
+        get => (VariablePath?)GetValue(SelectedPathProperty) ?? VariablePath.Empty;
         set => SetValue(SelectedPathProperty, value);
     }
 
@@ -86,34 +68,41 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
         DependencyProperty.Register(nameof(SelectedPath), typeof(VariablePath), typeof(GameStateParameterPicker),
             new FrameworkPropertyMetadata(VariablePath.Empty, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, SelectedPathDPChanged));
 
-    private static void SelectedPathDPChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e) {
-        // Do nothing if the value hasn't actually changed.
-        if (e.OldValue == e.NewValue || e.NewValue == null) return;
-            
+    private static void SelectedPathDPChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+    {
         var picker = (GameStateParameterPicker)sender;
-            
-        // If the path isn't valid, set it to "".
-        if (!picker.ValidatePath((VariablePath)e.NewValue)) {
+        if (!picker.ValidatePath(picker.SelectedPath))
+        {
             picker.SetCurrentValue(SelectedPathProperty, VariablePath.Empty);
-            // We need to return out of this method as we don't want to change anything since NewValue is now no longer respective of the new new value.
             return;
         }
 
-        if (double.TryParse(e.NewValue.ToString(), CultureInfo.InvariantCulture, out var val)) {
-            // If a raw number has been entered, fill in the numeric stepper
-            picker.NumericEntry.Value = val;
-        } else {
-            // Else if an actual path has been given, split it up into it's ""directories""
-            // For the path to be valid (and to be passed as a param to this method) it will be a path to a variable, not a "directory". We use this assumption.
-            picker.WorkingPath = (VariablePath)e.NewValue;
-            picker.GoUp(); // Remove the last one, since the working path should not include the actual var name
-            picker.NotifyChanged(nameof(WorkingPath), nameof(CurrentParameterListItems)); // All these things will be different now, so trigger an update of anything requiring them
-            picker.MainListBox.SelectedValue = e.NewValue.ToString().Split('/').Last(); // The selected item in the list will be the last part of the path
+        picker.RefreshSelection();
+        picker.SelectedPathChanged?.Invoke(picker,
+            new SelectedPathChangedEventArgs((e.OldValue as VariablePath)?.GsiPath ?? "", picker.SelectedPath.GsiPath));
+    }
+
+    private void RefreshSelection()
+    {
+        var path = SelectedPath.GsiPath;
+        var number = PropertyType == GSIPropertyType.Number && double.TryParse(path, CultureInfo.InvariantCulture, out var value)
+            ? (double?)value
+            : null;
+
+        _updatingNumericEntry = true;
+        try
+        {
+            NumericEntry.Value = number;
+        }
+        finally
+        {
+            _updatingNumericEntry = false;
         }
 
-        // Raise an event informing subscribers
-        picker.SelectedPathChanged?.Invoke(picker, new SelectedPathChangedEventArgs(e.OldValue?.ToString() ?? "", e.NewValue?.ToString() ?? ""));
-        picker.UpdateDescriptionTextBlock();
+        WorkingPath = new VariablePath(GetParentPath(path));
+        NotifyChanged(nameof(WorkingPath), nameof(CurrentParameterListItems));
+        MainListBox.SelectedValue = path.Length > 0 && number == null ? path : null;
+        UpdateDescriptionTextBlock();
     }
 
     private void UpdateDescriptionTextBlock()
@@ -136,14 +125,10 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
     /// <summary>
     /// The current application whose context this picker is for. Determines the available variables.
     /// </summary>
-    public Application Application
+    public Application? Application
     {
-        get => (Application)GetValue(ApplicationProperty);
-        set
-        {
-            SetValue(ApplicationProperty, value);
-            UpdateConverterApp();
-        }
+        get => (Application?)GetValue(ApplicationProperty);
+        set => SetValue(ApplicationProperty, value);
     }
 
     private void UpdateConverterApp()
@@ -170,10 +155,13 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
 
     public static void ApplicationOrPropertyTypeChange(DependencyObject sender, DependencyPropertyChangedEventArgs e) {
         var picker = (GameStateParameterPicker)sender;
-        picker.NotifyChanged(nameof(CurrentParameterListItems));
+        if (e.Property == ApplicationProperty)
+            picker.UpdateConverterApp();
 
         if (!picker.ValidatePath(picker.SelectedPath))
             picker.SetCurrentValue(SelectedPathProperty, VariablePath.Empty);
+        else
+            picker.RefreshSelection();
     }
     #endregion
 
@@ -257,9 +245,6 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
         while (el != null && el != MainListBox) {
             if (el is ListBoxItem item && item.DataContext is GameStateParameterLookupEntry itemContext) {
 
-                // Since the user has picked an item on the list, we want to clear the numeric box so it is obvious to the user that the number is having no effect.
-                NumericEntry.Value = null;
-
                 // Copy the current list items to the aux list box incase the list box is animated later. This must be done BEFORE changing workingpath
                 AuxillaryListbox.ItemsSource = CurrentParameterListItems;
 
@@ -280,14 +265,10 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
     }
 
     private void NumericEntry_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e) {
-        var v = (sender as DoubleUpDown)?.Value;
+        if (_updatingNumericEntry || sender is not DoubleUpDown { Value: { } value })
+            return;
 
-        // If there is no value, then this will have been set programmatically, so do nothing since we don't want to end up in a change event handler loop
-        if (!v.HasValue) return;
-
-        MainListBox.SelectedItem = null; // Clear the selection on the list box (to emphasise to the user it is now irrelevant)
-        SetCurrentValue(SelectedPathProperty, new VariablePath(v.Value.ToString(CultureInfo.InvariantCulture)));
-        NotifyChanged(nameof(SelectedPath));
+        SetCurrentValue(SelectedPathProperty, new VariablePath(value.ToString(CultureInfo.InvariantCulture)));
     }
     #endregion
 
@@ -296,13 +277,11 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
     /// </summary>
     private void GoUp()
     {
-        var path = WorkingPath.GsiPath;
-        if (path.Contains('/'))
-            WorkingPath = new VariablePath(path[..path.LastIndexOf('/')]);
-        else
-            WorkingPath = VariablePath.Empty;
+        WorkingPath = new VariablePath(GetParentPath(WorkingPath.GsiPath));
         UpdateDescriptionTextBlock();
     }
+
+    private static string GetParentPath(string path) => path[..Math.Max(0, path.LastIndexOf('/'))];
 
     private void NotifyChanged(params string[] propNames) {
         foreach (var prop in propNames)
@@ -313,6 +292,8 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
     {
         UpdateConverterApp();
     }
+
+    private void Popup_OnOpened(object? sender, EventArgs e) => RefreshSelection();
 
     private void PinButton_Click(object? sender, RoutedEventArgs e)
     {
@@ -391,17 +372,8 @@ public class PropertyEntryToValueConverter : IValueConverter
             return string.Empty;
         }
 
-        if (application?.ParameterLookup == null)
-        {
-            return "unknown";
-        }
-
         var gameState = application.LightEvent.GameState;
-        if (!gameState.PropertyMap.TryGetValue(entry.Path, out var getter))
-        {
-            return "???";
-        }
-        return getter(gameState)?.ToString() ?? string.Empty;
+        return gameState.ResolvePropertyPath(new VariablePath(entry.Path))?.ToString() ?? string.Empty;
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => new NotImplementedException();

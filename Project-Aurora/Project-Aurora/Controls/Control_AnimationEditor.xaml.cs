@@ -1,5 +1,4 @@
-﻿using System;
-using System.ComponentModel;
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
@@ -20,15 +19,14 @@ namespace AuroraRgb.Controls;
 /// </summary>
 public partial class Control_AnimationEditor
 {
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    public static readonly DependencyProperty AnimationMixProperty = DependencyProperty.Register(nameof(AnimationMix), typeof(AnimationMix), typeof(Control_AnimationEditor));
+    private AnimationMix _animationMix = null!;
 
     public AnimationMix AnimationMix
     {
-        get => (AnimationMix)GetValue(AnimationMixProperty);
+        get => _animationMix;
         set
         {
-            SetValue(AnimationMixProperty, value);
+            _animationMix = value;
 
             AnimMixer.ContextMix = value;
             AnimationMixUpdated?.Invoke(this, value);
@@ -334,7 +332,7 @@ public partial class Control_AnimationEditor
 
     private void animMixer_AnimationMixUpdated(object? sender, AnimationMix mix)
     {
-        SetValue(AnimationMixProperty, mix);
+        _animationMix = mix;
 
         AnimationMixUpdated?.Invoke(this, mix);
     }

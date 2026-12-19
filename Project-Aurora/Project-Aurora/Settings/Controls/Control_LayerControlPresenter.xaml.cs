@@ -1,70 +1,93 @@
 ﻿using System;
-using System.Linq;
+using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Effects;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Settings.Layers;
 
 namespace AuroraRgb.Settings.Controls;
 
-/// <summary>
-/// Interaction logic for Control_LayerControlPresenter.xaml
-/// </summary>
 public partial class Control_LayerControlPresenter
 {
-    private static readonly Canvas EmptyContent = new();
-    private bool _isSettingNewLayer;
+    private readonly LayerEditorViewModel _viewModel = new();
+    private int _editorRequest;
 
-    private Layer? _Layer;
+    public Layer? Layer
+    {
+        get => _viewModel.Layer;
+        set
+        {
+            if (ReferenceEquals(value, _viewModel.Layer))
+                return;
 
-    public Layer? Layer { get => _Layer;
-        set { _Layer = value; SetLayer(value); } }
+            var previousHandler = _viewModel.Handler;
+            _viewModel.IsLoadingEditor = true;
+            _viewModel.Layer = value;
+
+            if (ReferenceEquals(previousHandler, _viewModel.Handler))
+                _ = RefreshEditor();
+        }
+    }
 
     public Control_LayerControlPresenter()
     {
         InitializeComponent();
+        DataContext = _viewModel;
+        _viewModel.PropertyChanged += ViewModelPropertyChanged;
     }
 
-    private async Task SetLayer(Layer layer)
+    private void ViewModelPropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
-        _isSettingNewLayer = true;
+        if (args.PropertyName == nameof(LayerEditorViewModel.Handler))
+            _ = RefreshEditor();
+    }
 
-        DataContext = layer;
+    private async Task RefreshEditor()
+    {
+        var request = ++_editorRequest;
+        _viewModel.IsLoadingEditor = true;
+        CtrlLayerTypeConfig.Content = null;
+        try
+        {
+            if (_viewModel.Handler is not { } handler)
+                return;
 
-        CmbLayerType.ItemsSource = layer.AssociatedApplication.AllowedLayers.OrderBy(l => l.Order).ThenBy(l => l.Name);
-        CmbLayerType.SelectedValue = Layer.Handler.GetType();
+            var editor = await handler.Control;
+            if (request != _editorRequest)
+                return;
 
-        CtrlLayerTypeConfig.Content = EmptyContent;
-        CtrlLayerTypeConfig.Content = await layer.Control;
-        ChkExcludeMask.IsChecked = Layer.Handler._EnableExclusionMask ?? false;
-        KeyseqExcludeMask.Sequence = Layer.Handler._ExclusionMask;
-        SldrOpacity.Value = (Layer.Handler._Opacity ?? 1d) * 100.0;
-        LblOpacityText.Text = $"{(int)SldrOpacity.Value} %";
+            CtrlLayerTypeConfig.Content = editor;
+            UpdateResourceHints(handler);
+        }
+        catch (Exception exception)
+        {
+            Global.logger.Error(exception, "Could not load layer settings");
+            if (request == _editorRequest)
+                CtrlLayerTypeConfig.Content = new TextBlock { Text = "Could not load layer settings." };
+        }
+        finally
+        {
+            if (request == _editorRequest)
+                _viewModel.IsLoadingEditor = false;
+        }
+    }
 
-        GrdLayerConfigs.Visibility = Visibility.Hidden;
-        OverridesEditor.Visibility = Visibility.Hidden;
-        BtnConfig.Visibility = Visibility.Visible;
-        BtnOverrides.Visibility = Visibility.Visible;
-        GrdLayerControl.IsHitTestVisible = true;
-        GrdLayerControl.Effect = null;
-        _isSettingNewLayer = false;
-
-        OverridesEditor.Layer = layer;
-
-        var effectLayerType = layer.Handler.GetEffectLayerType();
+    private void UpdateResourceHints(ILayerHandler handler)
+    {
+        var effectLayerType = handler.GetEffectLayerType();
         if (effectLayerType == typeof(NoRenderLayer))
         {
             PowerTooltip.Visibility = Visibility.Visible;
-            PowerTooltip.Text = "\ud83c\udf43";
+            PowerTooltip.Text = "🍃";
             PowerTooltip.CircleBackground = Brushes.Green;
             PowerTooltip.HintTooltip = "Non-rendering layer. Minimum background usage";
-        }else if (effectLayerType == typeof(BitmapEffectLayer))
+        }
+        else if (effectLayerType == typeof(BitmapEffectLayer))
         {
             PowerTooltip.Visibility = Visibility.Visible;
-            PowerTooltip.Text = "\ud83c\udf42";
+            PowerTooltip.Text = "🍂";
             PowerTooltip.CircleBackground = Brushes.Chocolate;
             PowerTooltip.HintTooltip = "Rendering layer. Background usage may be high depending how often the visual changes";
         }
@@ -72,77 +95,17 @@ public partial class Control_LayerControlPresenter
         {
             PowerTooltip.Visibility = Visibility.Hidden;
         }
-        HighUsageTooltip.Visibility = layer.Handler.HighResource() ? Visibility.Visible : Visibility.Hidden;
+
+        HighUsageTooltip.Visibility = handler.HighResource() ? Visibility.Visible : Visibility.Hidden;
     }
 
-    private async void cmbLayerType_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private void CmbLayerType_OnSelectionChanged(object? sender, SelectionChangedEventArgs args)
     {
-        if (!IsLoaded || _isSettingNewLayer || sender is not ComboBox comboBox) return;
-        await ResetLayer(comboBox.SelectedItem as LayerHandlerMeta);
-    }
+        if (!IsLoaded || _viewModel.IsLoadingEditor || CmbLayerType.SelectedItem is not LayerHandlerMeta metadata
+            || metadata.Type == _viewModel.HandlerType)
+            return;
 
-    private async Task ResetLayer(LayerHandlerMeta? metadata)
-    {
-        if (!IsLoaded || _isSettingNewLayer || metadata is null || _Layer is not { } layer) return;
-
-        var previousHandler = layer.Handler;
-        layer.Handler = metadata.Create();
-        previousHandler.Dispose();
-        await SetLayer(layer);
-
-        layer.AssociatedApplication?.SaveProfiles();
-
-        OverridesEditor.ForcePropertyListUpdate();
-    }
-
-    private async void btnReset_Click(object? sender, RoutedEventArgs e)
-    {
-        if (IsLoaded && !_isSettingNewLayer && sender is Button)
-        {
-            await ResetLayer(CmbLayerType.SelectedItem as LayerHandlerMeta);
-        }
-    }
-
-    private void btnConfig_Click(object? sender, RoutedEventArgs e)
-    {
-        if (!IsLoaded || _isSettingNewLayer || sender is not Button) return;
-
-        var v = GrdLayerConfigs.IsVisible;
-        GrdLayerConfigs.Visibility = v ? Visibility.Hidden : Visibility.Visible;
-        GrdLayerControl.IsHitTestVisible = v;
-        GrdLayerControl.Effect = v ? null : new BlurEffect();
-        BtnOverrides.Visibility = v ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private void chk_ExcludeMask_Checked(object? sender, RoutedEventArgs e)
-    {
-        if (IsLoaded && !_isSettingNewLayer && sender is CheckBox checkBox)
-            Layer.Handler._EnableExclusionMask = checkBox.IsChecked.Value;
-    }
-
-    private void keyseq_ExcludeMask_SequenceUpdated(object? sender, RoutedPropertyChangedEventArgs<KeySequence?> e)
-    {
-        if (e.NewValue is not { } sequence) return;
-
-        if (IsLoaded && !_isSettingNewLayer)
-            Layer.Handler._ExclusionMask = sequence;
-    }
-
-    private void sldr_Opacity_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<double> e)
-    {
-        if (!IsLoaded || _isSettingNewLayer) return;
-
-        Layer.Handler._Opacity = (float)e.NewValue / 100.0f;
-        LblOpacityText.Text = $"{(int)e.NewValue} %";
-    }
-
-    private void btnOverrides_Click(object? sender, RoutedEventArgs e)
-    {
-        if (!IsLoaded || _isSettingNewLayer) return;
-
-        var v = OverridesEditor.IsVisible;
-        OverridesEditor.Visibility = v ? Visibility.Hidden : Visibility.Visible;
-        GrdLayerControl.IsHitTestVisible = v;
-        BtnConfig.Visibility = v ? Visibility.Visible : Visibility.Collapsed;
+        if (_viewModel.ResetLayerCommand.CanExecute(metadata))
+            _viewModel.ResetLayerCommand.Execute(metadata);
     }
 }

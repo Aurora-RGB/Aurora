@@ -10,6 +10,7 @@
              d:DesignHeight="520" d:DesignWidth="920">
     <UserControl.Resources>
         <overrides:HasValueToBoolConverter x:Key="HasValToBoolConv" />
+        <overrides:OverrideLogicControlConverter x:Key="OverrideLogicControl" />
     </UserControl.Resources>
 
     <Grid>
@@ -39,7 +40,7 @@
             <Grid utils1:AttachedApplication.Application="{Binding Application}">
                 <Label Content="Override mode:" Margin="0,2,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
                 <ComboBox ItemsSource="{Binding OverrideTypes}" SelectedValue="{Binding SelectedLogicType, Mode=TwoWay}" DisplayMemberPath="Key" SelectedValuePath="Value" IsEnabled="{Binding SelectedProperty, Converter={StaticResource HasValToBoolConv}}" Margin="96,4,0,0" Width="180" HorizontalAlignment="Left" VerticalAlignment="Top" />
-                <ContentControl Margin="0,28,0,0" Content="{Binding SelectedLogicControl}" />
+                <ContentControl Margin="0,28,0,0" Content="{Binding SelectedLogic, Converter={StaticResource OverrideLogicControl}}" />
             </Grid>
         </Border>
 

@@ -1,15 +1,18 @@
-﻿using System.ComponentModel;
-using System.IO;
+﻿using System.IO;
+using CommunityToolkit.Mvvm.ComponentModel;
+using PropertyChanged;
 
 namespace AuroraRgb.Settings;
 
-public class SensitiveData : INotifyPropertyChanged
+[DoNotNotify]
+public partial class SensitiveData : ObservableObject
 {
     public static readonly string ConfigFile = Path.Combine(Global.AppDataDirectory, "Sensitive.json");
 
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    public double Lat { get; set; }
-    public double Lon { get; set; }
-    public string ObsWebSocketPassword { get; set; } = "";
+    [ObservableProperty]
+    public partial double Lat { get; set; }
+    [ObservableProperty]
+    public partial double Lon { get; set; }
+    [ObservableProperty]
+    public partial string ObsWebSocketPassword { get; set; } = "";
 }

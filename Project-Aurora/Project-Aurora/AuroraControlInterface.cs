@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using Aurora.Ipc;
 using AuroraRgb.Devices;
+using AuroraRgb.Utils;
 
 namespace AuroraRgb;
 
@@ -13,18 +14,7 @@ public sealed class AuroraControlInterface(AuroraApp auroraApp)
 {
     public DeviceManager? DeviceManager { private get; set; }
 
-    public async void ShowErrorNotification(string message)
-    {
-        try
-        {
-            await PipeClient.SendAsync(TrayIntegration.NotificationPipe,
-                message.Replace('\r', ' ').Replace('\n', ' '), 500).ConfigureAwait(false);
-        }
-        catch (Exception e) when (e is IOException or TimeoutException or OperationCanceledException or UnauthorizedAccessException)
-        {
-            Global.logger.Debug(e, "Could not notify the Aurora tray");
-        }
-    }
+    public void ShowErrorNotification(string message) => _ = TrayNotifications.ShowErrorAsync(message);
 
     public void OnAuroraCommandReceived(object? sender, string e)
     {

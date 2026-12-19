@@ -1,5 +1,4 @@
 ﻿using System;
-using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
@@ -19,41 +18,31 @@ namespace AuroraRgb.Controls;
 /// </summary>
 public partial class Control_VariableRegistryItem
 {
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    public static readonly DependencyProperty VariableNameProperty = DependencyProperty.Register(nameof(VariableName),
-        typeof(string), typeof(Control_VariableRegistryItem), new PropertyMetadata(VariableNameChanged));
-
-    private static void VariableNameChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        if (e.NewValue.Equals(e.OldValue))
-            return;
-
-        var self = (Control_VariableRegistryItem)d;
-        if (self.IsLoaded)
-            self.UpdateControls();
-    }
-
     public string VariableName
     {
-        get => (string)GetValue(VariableNameProperty);
-        set => SetValue(VariableNameProperty, value);
-    }
-
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    public static readonly DependencyProperty VarRegistryProperty = DependencyProperty.Register(nameof(VarRegistry),
-        typeof(VariableRegistry), typeof(Control_VariableRegistryItem));
-
-    public VariableRegistry VarRegistry
-    {
-        get => (VariableRegistry)GetValue(VarRegistryProperty);
+        get;
         set
         {
-            SetValue(VarRegistryProperty, value);
-
+            if (field == value)
+                return;
+            field = value;
             if (IsLoaded)
                 UpdateControls();
         }
-    }
+    } = string.Empty;
+
+    public VariableRegistry VarRegistry
+    {
+        get;
+        set
+        {
+            if (ReferenceEquals(field, value))
+                return;
+            field = value;
+            if (IsLoaded)
+                UpdateControls();
+        }
+    } = null!;
 
     public Control_VariableRegistryItem()
     {
@@ -66,6 +55,9 @@ public partial class Control_VariableRegistryItem
 
     private void UpdateControls()
     {
+        if (VarRegistry == null || VariableName.Length == 0)
+            return;
+
         var varTitle = VarRegistry.GetTitle(VariableName);
 
         txtBlk_name.Text = string.IsNullOrWhiteSpace(varTitle) ? VariableName : varTitle;

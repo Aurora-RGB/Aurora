@@ -8,23 +8,30 @@ using System.Threading.Tasks;
 using AuroraRgb.Profiles;
 using AuroraRgb.Settings.Layers;
 using Debounce.Core;
+using CommunityToolkit.Mvvm.ComponentModel;
 using JetBrains.Annotations;
 using Newtonsoft.Json;
 using PropertyChanged;
 
 namespace AuroraRgb.Settings;
 
-public class ScriptSettings : INotifyPropertyChanged
+[DoNotNotify]
+public partial class ScriptSettings : ObservableObject
 {
-    public event PropertyChangedEventHandler? PropertyChanged;
+    [ObservableProperty]
+    public partial bool Enabled { get; set; }
 
-    [OnChangedMethod(nameof(OnEnabledChanged))] public bool Enabled { get; set; }
-    [JsonIgnore] public bool ExceptionHit { get; set; }
-    [JsonIgnore] public Exception Exception { get; set; }
+    [JsonIgnore]
+    [ObservableProperty]
+    public partial bool ExceptionHit { get; set; }
 
-    private void OnEnabledChanged()
+    [JsonIgnore]
+    [ObservableProperty]
+    public partial Exception? Exception { get; set; }
+
+    partial void OnEnabledChanged(bool value)
     {
-        if (!Enabled) return;
+        if (!value) return;
         ExceptionHit = false;
         Exception = null;
     }

@@ -1,172 +1,35 @@
-﻿using System;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
+using System;
 using System.Windows;
 using System.Windows.Input;
 using AuroraRgb.Settings.Layers;
 using AuroraRgb.Utils;
-using PropertyChanged;
-using Application = AuroraRgb.Profiles.Application;
 
 namespace AuroraRgb.Settings.Controls;
 
-[DoNotNotify]
-public partial class Control_LayerList : INotifyPropertyChanged {
+public partial class Control_LayerList
+{
+    private static Layer? Clipboard { get; set; }
+    private LayerListViewModel? ViewModel => DataContext as LayerListViewModel;
 
-    private static object? Clipboard { get; set; }
-        
-    public Control_LayerList() {
+    public Control_LayerList()
+    {
         InitializeComponent();
-        ((FrameworkElement)Content).DataContext = this;
     }
-
-    #region PropertyChanged Event (and helpers)
-    // When C# 8 comes out with default implementations for interfaces, I will probably move these into an interface to be used anywhere.
-
-    /// <summary>Event that fires when a property changes.</summary>
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    /// <summary>
-    /// Raises change events for the properties.
-    /// </summary>
-    /// <param name="properties"></param>
-    private void Notify(params string[] properties) {
-        foreach (var prop in properties)
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(prop));
-    }
-
-    /// <summary>
-    /// Helper function that creates a PropertyChangedCallback for PropertyMetadata that notifies the provided property names have changed.
-    /// </summary>
-    private static PropertyChangedCallback NotifyCb(params string[] properties) {
-        return (trg, _) => ((Control_LayerList)trg).Notify(properties);
-    }
-    #endregion
-
-    #region Properties
-    #region FocusedApplication Property
-    public Application FocusedApplication {
-        get => (Application)GetValue(FocusedApplicationProperty);
-        set => SetValue(FocusedApplicationProperty, value);
-    }
-
-    public static readonly DependencyProperty FocusedApplicationProperty =
-        DependencyProperty.Register(nameof(FocusedApplication), typeof(Application), typeof(Control_LayerList), new PropertyMetadata(null));
-    #endregion
-
-    #region LayerCollection Property
-    /// <summary>
-    /// This collection is a primary set of layers to display to the user.
-    /// </summary>
-    public ObservableCollection<Layer>? LayerCollection {
-        get => (ObservableCollection<Layer>)GetValue(LayerCollectionProperty);
-        set => SetValue(LayerCollectionProperty, value);
-    }
-        
-    public static readonly DependencyProperty LayerCollectionProperty =
-        DependencyProperty.Register(nameof(LayerCollection), typeof(ObservableCollection<Layer>), typeof(Control_LayerList),
-            new PropertyMetadata(null, NotifyCb(nameof(ActiveLayerCollection), nameof(DayNightCheckboxesVisibility))));
-    #endregion
-
-    #region SecondaryLayerCollection Property
-    /// <summary>
-    /// This collection of layers is a secondary set of layers to display to the user. If this is given a value and the relevant setting is enabled, a pair of checkboxes
-    /// will show that allow the user to choose between day and night time layers. This collection is the nighttime collection.
-    /// </summary>
-    public ObservableCollection<Layer>? SecondaryLayerCollection {
-        get => GetValue(SecondaryLayerCollectionProperty) as ObservableCollection<Layer>;
-        set => SetValue(SecondaryLayerCollectionProperty, value);
-    }
-
-    public static readonly DependencyProperty SecondaryLayerCollectionProperty =
-        DependencyProperty.Register(nameof(SecondaryLayerCollection), typeof(ObservableCollection<Layer>), typeof(Control_LayerList),
-            new PropertyMetadata(null, NotifyCb(nameof(ActiveLayerCollection), nameof(DayNightCheckboxesVisibility))));
-    #endregion
-
-    #region ActiveLayerCollection Property
-    /// <summary>
-    /// This returns the currently selected layer collection.
-    /// </summary>
-    public ObservableCollection<Layer>? ActiveLayerCollection => Global.Configuration.NighttimeEnabled && showSecondaryCollection.IsChecked == true ? SecondaryLayerCollection! : LayerCollection;
-    #endregion
-
-    #region SelectedLayer Property
-    /// <summary>
-    /// The currently selected layer.
-    /// </summary>
-    public Layer? SelectedLayer {
-        get => GetValue(SelectedLayerProperty) as Layer;
-        set => SetValue(SelectedLayerProperty, value);
-    }
-        
-    public static readonly DependencyProperty SelectedLayerProperty =
-        DependencyProperty.Register(nameof(SelectedLayer), typeof(Layer), typeof(Control_LayerList), new PropertyMetadata(null, OnSelectedLayerPropertyChanged));
-
-    private static void OnSelectedLayerPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e) {
-        if (e.NewValue is Layer layer)
-            layer.SetProfile(((Control_LayerList)sender).FocusedApplication);
-    }
-    #endregion
-
-    #region ListTitle Property
-    /// <summary>
-    /// The label to display at the top of this layers list.
-    /// </summary>
-    public string ListTitle {
-        get => (string)GetValue(ListTitleProperty);
-        set => SetValue(ListTitleProperty, value);
-    }
-        
-    public static readonly DependencyProperty ListTitleProperty =
-        DependencyProperty.Register(nameof(ListTitle), typeof(string), typeof(Control_LayerList), new PropertyMetadata("Focused Layers"));
-    #endregion
-
-    #region Tooltip Property
-
-    public string? Tooltip
-    {
-        get => (string)GetValue(TooltipProperty);
-        set => SetValue(TooltipProperty, value);
-    }
-        
-    public static readonly DependencyProperty TooltipProperty =
-        DependencyProperty.Register(nameof(Tooltip), typeof(string), typeof(Control_LayerList), new PropertyMetadata(null, OnTooltipChanged));
-
-    private static void OnTooltipChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        var c = (Control_LayerList)d;
-        if (e.NewValue == null)
-        {
-            c.TooltipText.Visibility = Visibility.Hidden;
-            return;
-        }
-
-        c.TooltipText.Visibility = Visibility.Visible;
-    }
-
-    #endregion
-        
-    /// <summary>
-    /// Property that returns a <see cref="Visibility"/> indicating whether or not the day/night (collection/secondary collection) checkboxes should be shown
-    /// based on whether night time feature is enabled and whether a secondary collection has been provided or not.
-    /// </summary>
-    public Visibility DayNightCheckboxesVisibility => Global.Configuration.NighttimeEnabled && SecondaryLayerCollection != null ? Visibility.Visible : Visibility.Collapsed;
-    #endregion
-
     #region Methods
     /// <summary>
     /// Adds a new layer to the currently active collection. Will also setup the event listener to make the profile save and set the layer's application.
     /// </summary>
     private void AddLayer(Layer layer) {
-        layer.SetProfile(FocusedApplication);
-        if (ActiveLayerCollection == null)
+        if (ViewModel is not { Application: { } application, Layers: { } layers } model)
         {
+            layer.Dispose();
             return;
         }
-        ActiveLayerCollection.Insert(0, layer);
-        SelectedLayer = layer;
-    }
 
+        layer.SetProfile(application);
+        layers.Insert(0, layer);
+        model.SelectedLayer = layer;
+    }
     #region Event Handlers
     /// <summary>
     /// When the add button is clicked, adds a new default layer.
@@ -180,7 +43,7 @@ public partial class Control_LayerList : INotifyPropertyChanged {
     /// changed after copying, the pasted version will not have this changes (as should be expected).
     /// </summary>
     private void CopyButton_Click(object? sender, EventArgs e) {
-        Clipboard = SelectedLayer?.Clone();
+        Clipboard = (Layer?)ViewModel?.SelectedLayer?.Clone();
     }
 
     /// <summary>
@@ -191,8 +54,8 @@ public partial class Control_LayerList : INotifyPropertyChanged {
     {
         // Check if clipboard is layer and also that either: The layer on the clipboard is available to ALL applications OR the layer is available to the current application type.
         // This check is to avoid being able to copy application specific layers to other applications, e.g. prevent copying Minecraft health layer to CSGO.
-        if (Clipboard is not Layer clipboardLayer) return;
-        if (FocusedApplication.IsAllowedLayer(clipboardLayer.Handler.GetType())) {
+        if (Clipboard is not { } clipboardLayer || ViewModel?.Application is not { } application) return;
+        if (application.IsAllowedLayer(clipboardLayer.Handler.GetType())) {
             var newLayer = (Layer)clipboardLayer.Clone();
             newLayer.Name += " - Copy";
             AddLayer(newLayer);
@@ -206,20 +69,18 @@ public partial class Control_LayerList : INotifyPropertyChanged {
     /// </summary>
     private void DeleteButton_Click(object? sender, EventArgs e)
     {
-        if (SelectedLayer == null || ActiveLayerCollection == null)
-        {
+        if (ViewModel is not { SelectedLayer: { } layer, Layers: { } layers } model || !layers.Contains(layer))
             return;
-        }
-        if (!ActiveLayerCollection.Contains(SelectedLayer) ||
-            MessageBox.Show(
-                $"Are you sure you want to delete Layer '{SelectedLayer.Name}'?\n\nYou cannot undo this action.",
-                "Confirm delete", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        var layer = SelectedLayer;
-        ActiveLayerCollection.Remove(SelectedLayer);
-        layer?.Dispose();
-        SelectedLayer = null;
-    }
 
+        if (MessageBox.Show(
+                $"Are you sure you want to delete Layer '{layer.Name}'?\n\nYou cannot undo this action.",
+                "Confirm delete", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        layers.Remove(layer);
+        layer.Dispose();
+        model.SelectedLayer = null;
+    }
     /// <summary>
     /// Keyboard shortcut listener. Reroutes the call to the relevant button's click handler.
     /// </summary>
@@ -233,28 +94,11 @@ public partial class Control_LayerList : INotifyPropertyChanged {
             DeleteButton_Click(sender, EventArgs.Empty);
     }
 
-    /// <summary>
-    /// When one of the collection radiobuttons (e.g. nighttime/daytime) changes, then notify that the <see cref="ActiveLayerCollection"/>
-    /// property will have changed, thus updating the layer list.
-    /// </summary>
-    private void CollectionSelection_Checked(object? sender, RoutedEventArgs e) {
-        Notify(nameof(ActiveLayerCollection));
-    }
-
-    /// <summary>
-    /// Force selection of the first item of the list when we Get Focus (which is forced from ConfigUI), prevents empty LayerPresenter
-    /// </summary>
     private void UserControl_GotFocus(object? sender, RoutedEventArgs e)
     {
-        if (LayerCollection == null)
-        {
-            return;
-        }
-        var cur = lstLayers.SelectedItem as Layer;
-        if ((cur == null || !LayerCollection.Contains(cur)) && LayerCollection.Count > 0)
-            lstLayers.SelectedItem = LayerCollection[0];
+        ViewModel?.SelectFirstLayer();
     }
     #endregion
 
-    #endregion 
+    #endregion
 }

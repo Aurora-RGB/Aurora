@@ -1,17 +1,16 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Controls;
 using AuroraRgb.Bitmaps.GdiPlus;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
 using AuroraRgb.Settings.Layers.Exceptions;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Settings.Overrides.Logic;
+using AuroraRgb.Utils;
 using AuroraRgb.Utils.Json;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Newtonsoft.Json;
 using PropertyChanged;
 
@@ -20,23 +19,23 @@ namespace AuroraRgb.Settings.Layers;
 /// <summary>
 /// A class representing a default settings layer
 /// </summary>
-public partial class Layer : INotifyPropertyChanged, ICloneable, IDisposable
+[DoNotNotify]
+public partial class Layer : ObservableObject, ICloneable, IDisposable
 {
-    [DoNotNotify, JsonIgnore]
+    [JsonIgnore]
     public Application? AssociatedApplication { get; private set; }
 
-    public string Name { get; set; } = "New Layer";
+    [ObservableProperty]
+    public partial string Name { get; set; } = "New Layer";
 
-    [OnChangedMethod(nameof(OnHandlerChanged))]
-    public ILayerHandler Handler { get; set; } = new DefaultLayerHandler();
+    [ObservableProperty]
+    public partial ILayerHandler Handler { get; set; } = new DefaultLayerHandler();
 
-    [JsonIgnore]
-    public Task<UserControl> Control => Handler.Control;
+    [ObservableProperty]
+    public partial bool Enabled { get; set; } = true;
 
-    public bool Enabled { get; set; } = true;
-
-    public Dictionary<string, IOverrideLogic> OverrideLogic { get; set; } = [];
-    // private void OnOverrideLogicChanged() => // Make the logic collection changed event trigger a property change to ensure it gets saved?
+    [ObservableProperty]
+    public partial Dictionary<string, IOverrideLogic> OverrideLogic { get; set; } = [];
 
     internal List<LayerPropertyViewModel> CachedPropertyList { get; private set; }
 
@@ -60,7 +59,8 @@ public partial class Layer : INotifyPropertyChanged, ICloneable, IDisposable
     #endregion
     
     [JsonIgnore]
-    public bool Error { get; private set; }
+    [ObservableProperty]
+    public partial bool Error { get; private set; }
 
     private int _renderErrors;
 
@@ -136,9 +136,12 @@ public partial class Layer : INotifyPropertyChanged, ICloneable, IDisposable
         }
     };
 
-    private void OnHandlerChanged() {
+    partial void OnHandlerChanged(ILayerHandler value)
+    {
         if (AssociatedApplication != null)
-            Handler.SetApplication(AssociatedApplication);
+            value.SetApplication(AssociatedApplication);
+        foreach (var property in CachedPropertyList)
+            property.Dispose();
         CachedPropertyList = CreateOverridablePropertiesInternal();
     }
 
@@ -201,10 +204,7 @@ public partial class Layer : INotifyPropertyChanged, ICloneable, IDisposable
             if (++_renderErrors == 3)
             {
                 Error = true;
-                var appAuroraApp = ((App)System.Windows.Application.Current).AuroraApp!;
-                var controlInterface = appAuroraApp.ControlInterface;
-                
-                controlInterface.ShowErrorNotification($"Layer \'{Name}\" fails to render. Check logs for details");
+                _ = TrayNotifications.ShowErrorAsync($"Layer '{Name}' fails to render. Check logs for details");
                 return EmptyLayer.Instance;
             }
             Global.logger.Error(e, "Layer render error");
@@ -233,7 +233,12 @@ public partial class Layer : INotifyPropertyChanged, ICloneable, IDisposable
     }
 
     public void SetGameState(IGameState newGameState) => Handler.SetGameState(newGameState);
-    public void Dispose() => Handler.Dispose();
+    public void Dispose()
+    {
+        foreach (var property in CachedPropertyList)
+            property.Dispose();
+        Handler.Dispose();
+    }
     
     public void RemoveOverrideLogic(string propertyName)
     {
@@ -241,7 +246,7 @@ public partial class Layer : INotifyPropertyChanged, ICloneable, IDisposable
         Handler.Properties.SetOverride(propertyName, null);
 
         // fire property changed
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OverrideLogic)));
+        OnPropertyChanged(nameof(OverrideLogic));
     }
 
     public void SetOverrideLogic(string propertyName, IOverrideLogic overrideLogic)
@@ -249,7 +254,7 @@ public partial class Layer : INotifyPropertyChanged, ICloneable, IDisposable
         OverrideLogic[propertyName] = overrideLogic;
 
         // fire property changed
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OverrideLogic)));
+        OnPropertyChanged(nameof(OverrideLogic));
     }
 }
 

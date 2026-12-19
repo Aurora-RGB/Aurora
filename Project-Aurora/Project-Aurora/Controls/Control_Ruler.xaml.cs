@@ -1,173 +1,140 @@
-﻿using System.ComponentModel;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Shapes;
 
-namespace AuroraRgb.Controls
+namespace AuroraRgb.Controls;
+
+/// <summary>
+/// Interaction logic for Control_Ruler.xaml
+/// </summary>
+public partial class Control_Ruler
 {
-    /// <summary>
-    /// Interaction logic for Control_Ruler.xaml
-    /// </summary>
-    public partial class Control_Ruler : UserControl
+    public double MarkSize
     {
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public static readonly DependencyProperty MarkSizeProperty = DependencyProperty.Register("MarkSize", typeof(double), typeof(Control_Ruler));
-
-        public double MarkSize
+        get;
+        set
         {
-            get
-            {
-                return (double)GetValue(MarkSizeProperty);
-            }
-            set
-            {
-                SetValue(MarkSizeProperty, value);
+            field = value;
+            GenerateRulerMarks(true);
+        }
+    } = 50.0;
 
-                GenerateRulerMarks(true);
-            }
+    public bool DisplayNumberCount
+    {
+        get;
+        set
+        {
+            field = value;
+            GenerateRulerMarks(true);
+        }
+    }
+
+    public string? NumberCountSuffix
+    {
+        get;
+        set
+        {
+            field = value;
+            GenerateRulerMarks(true);
+        }
+    }
+
+    public bool IsVertical
+    {
+        get;
+        set
+        {
+            field = value;
+            GenerateRulerMarks(true);
+        }
+    }
+
+    private double _calculatedWidth = 0.0;
+
+    public Control_Ruler()
+    {
+        InitializeComponent();
+
+
+        GenerateRulerMarks();
+    }
+
+    private void UserControl_SizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        GenerateRulerMarks();
+    }
+
+    private void GenerateRulerMarks(bool forceRedraw = false)
+    {
+        if (forceRedraw)
+            _calculatedWidth = 0.0;
+
+        var width = ActualWidth;
+
+        if (IsVertical)
+            width = ActualHeight;
+
+        if (!(_calculatedWidth < width)) return;
+        var existingMarks = (int)(_calculatedWidth / MarkSize);
+        var newSizeMarks = (int)(width / MarkSize);
+
+        if (newSizeMarks < existingMarks || forceRedraw)
+        {
+            gridRulerSpace.Children.Clear();
+            existingMarks = 0;
         }
 
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public static readonly DependencyProperty DisplayNumberCountProperty = DependencyProperty.Register("DisplayNumberCount", typeof(bool), typeof(Control_Ruler));
-
-        public bool DisplayNumberCount
+        for (var tickMark = existingMarks; tickMark <= newSizeMarks; tickMark++)
         {
-            get
-            {
-                return (bool)GetValue(DisplayNumberCountProperty);
-            }
-            set
-            {
-                SetValue(DisplayNumberCountProperty, value);
-
-                GenerateRulerMarks(true);
-            }
-        }
-
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public static readonly DependencyProperty NumberCountSuffixProperty = DependencyProperty.Register("NumberCountSuffix", typeof(string), typeof(Control_Ruler));
-
-        public string NumberCountSuffix
-        {
-            get
-            {
-                return (string)GetValue(NumberCountSuffixProperty);
-            }
-            set
-            {
-                SetValue(NumberCountSuffixProperty, value);
-
-                GenerateRulerMarks(true);
-            }
-        }
-
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public static readonly DependencyProperty IsVerticalProperty = DependencyProperty.Register("IsVertical", typeof(bool), typeof(Control_Ruler));
-
-        public bool IsVertical
-        {
-            get
-            {
-                return (bool)GetValue(IsVerticalProperty);
-            }
-            set
-            {
-                SetValue(IsVerticalProperty, value);
-
-                GenerateRulerMarks(true);
-            }
-        }
-
-        private double _calculatedWidth = 0.0;
-
-        public Control_Ruler()
-        {
-            InitializeComponent();
-
-            SetValue(MarkSizeProperty, 50.0);
-            SetValue(IsVerticalProperty, false);
-
-            GenerateRulerMarks();
-        }
-
-        private void UserControl_SizeChanged(object? sender, SizeChangedEventArgs e)
-        {
-            GenerateRulerMarks();
-        }
-
-        private void GenerateRulerMarks(bool forceRedraw = false)
-        {
-            if(forceRedraw)
-                _calculatedWidth = 0.0;
-
-            double width = ActualWidth;
-
-            if (IsVertical)
-                width = ActualHeight;
-
-            if (_calculatedWidth < width)
-            {
-                int _existingMarks = (int)(_calculatedWidth / MarkSize);
-                int _newSizeMarks = (int)(width / MarkSize);
-
-                if (_newSizeMarks < _existingMarks || forceRedraw)
-                {
-                    gridRulerSpace.Children.Clear();
-                    _existingMarks = 0;
-                }
-
-                for (int tickMark = _existingMarks; tickMark <= _newSizeMarks; tickMark++)
-                {
-                    gridRulerSpace.Children.Add(
-                        (IsVertical ?
-                            new Rectangle()
-                            {
-                                Margin = new Thickness(0, MarkSize * (double)tickMark, 0, 0),
-                                HorizontalAlignment = HorizontalAlignment.Stretch,
-                                VerticalAlignment = VerticalAlignment.Top,
-                                Height = 1,
-                                MaxHeight = 1,
-                                MinHeight = 1,
-                                Fill = Foreground
-                            }
-                        :
-                            new Rectangle()
-                            {
-                                Margin = new Thickness(MarkSize * (double)tickMark, 0, 0, 0),
-                                HorizontalAlignment = HorizontalAlignment.Left,
-                                VerticalAlignment = VerticalAlignment.Stretch,
-                                Width = 1,
-                                MaxWidth = 1,
-                                MinWidth = 1,
-                                Fill = Foreground
-                            }
-                        )
-                    );
-
-                    if (DisplayNumberCount && tickMark > 0)
+            gridRulerSpace.Children.Add(
+                IsVertical
+                    ? new Rectangle
                     {
-                        gridRulerSpace.Children.Add(
-                        new TextBlock()
-                        {
-                            Margin = (IsVertical ? new Thickness(0, (MarkSize * (double)tickMark) + 2, 0, 0) : new Thickness((MarkSize * (double)tickMark) + 2, 0, 0, 0)),
-                            HorizontalAlignment = HorizontalAlignment.Left,
-                            VerticalAlignment = VerticalAlignment.Top,
-                            Text = $"{tickMark} {(string.IsNullOrWhiteSpace(NumberCountSuffix) ? "" : NumberCountSuffix.TrimStart(' '))}",
-                            Foreground = Foreground
-                        }
-                    );
+                        Margin = new Thickness(0, MarkSize * tickMark, 0, 0),
+                        HorizontalAlignment = HorizontalAlignment.Stretch,
+                        VerticalAlignment = VerticalAlignment.Top,
+                        Height = 1,
+                        MaxHeight = 1,
+                        MinHeight = 1,
+                        Fill = Foreground
                     }
-                }
+                    : new Rectangle
+                    {
+                        Margin = new Thickness(MarkSize * tickMark, 0, 0, 0),
+                        HorizontalAlignment = HorizontalAlignment.Left,
+                        VerticalAlignment = VerticalAlignment.Stretch,
+                        Width = 1,
+                        MaxWidth = 1,
+                        MinWidth = 1,
+                        Fill = Foreground
+                    }
+            );
 
-                _calculatedWidth = width;
-
-                gridRulerSpace.Width = width;
+            if (DisplayNumberCount && tickMark > 0)
+            {
+                var thickness = IsVertical
+                    ? new Thickness(0, MarkSize * tickMark + 2, 0, 0)
+                    : new Thickness(MarkSize * tickMark + 2, 0, 0, 0);
+                gridRulerSpace.Children.Add(
+                    new TextBlock
+                    {
+                        Margin = thickness,
+                        HorizontalAlignment = HorizontalAlignment.Left,
+                        VerticalAlignment = VerticalAlignment.Top,
+                        Text = $"{tickMark} {(string.IsNullOrWhiteSpace(NumberCountSuffix) ? "" : NumberCountSuffix.TrimStart(' '))}",
+                        Foreground = Foreground
+                    }
+                );
             }
         }
 
-        private void UserControl_Loaded(object? sender, RoutedEventArgs e)
-        {
-            GenerateRulerMarks();
-        }
+        _calculatedWidth = width;
+
+        gridRulerSpace.Width = width;
+    }
+
+    private void UserControl_Loaded(object? sender, RoutedEventArgs e)
+    {
+        GenerateRulerMarks();
     }
 }

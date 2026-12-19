@@ -183,9 +183,7 @@ public class BooleanAwayTimer : BoolEvaluatable {
 
     public override Visual GetControl() => new StackPanel { Orientation = Orientation.Horizontal }
         .WithChild(new Label { Content = "Away for" })
-        .WithChild(new Control_TimeAndUnit()
-            .WithBinding(Control_TimeAndUnit.TimeProperty, new Binding("InactiveTime") { Source = this, Mode = BindingMode.TwoWay })
-            .WithBinding(Control_TimeAndUnit.UnitProperty, new Binding("TimeUnit") { Source = this, Mode = BindingMode.TwoWay }));
+        .WithChild(new Control_TimeAndUnit(this, nameof(InactiveTime), nameof(TimeUnit)));
 
     /// <summary>Checks to see if the duration since the last input is greater than the given inactive time.</summary>
     protected override bool Execute(IGameState gameState) {

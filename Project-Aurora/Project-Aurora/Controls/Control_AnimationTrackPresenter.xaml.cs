@@ -1,5 +1,4 @@
 ﻿using System;
-using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -13,17 +12,14 @@ namespace AuroraRgb.Controls;
 /// </summary>
 public partial class Control_AnimationTrackPresenter
 {
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    public static readonly DependencyProperty ContextTrackProperty = DependencyProperty.Register(nameof(ContextTrack), typeof(AnimationTrack), typeof(Control_AnimationTrackPresenter));
-
     public AnimationTrack? ContextTrack
     {
-        get => (AnimationTrack)GetValue(ContextTrackProperty);
+        get;
         set
         {
-            SetValue(ContextTrackProperty, value);
+            field = value;
 
-            if(value != null)
+            if (value != null)
                 UpdateControls();
 
             AnimationTrackUpdated?.Invoke(this, ContextTrack);

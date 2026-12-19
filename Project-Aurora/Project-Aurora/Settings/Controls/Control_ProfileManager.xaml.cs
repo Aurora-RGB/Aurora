@@ -26,16 +26,9 @@ public partial class Control_ProfileManager
 
     public event ProfileSelectedHandler? ProfileSelected;
 
-    public static readonly DependencyProperty FocusedApplicationProperty = DependencyProperty.Register(nameof(FocusedApplication),
-        typeof(Application), typeof(Control_ProfileManager), new PropertyMetadata(null, FocusedProfileChanged));
-
     private readonly Dictionary<Application, ApplicationProfile> _lastSelectedProfile = new();
 
-    public Application? FocusedApplication
-    {
-        get => (Application)GetValue(FocusedApplicationProperty);
-        set => SetValue(FocusedApplicationProperty, value);
-    }
+    private Application? FocusedApplication => DataContext as Application;
 
     public Control_ProfileManager()
     {
@@ -51,6 +44,7 @@ public partial class Control_ProfileManager
             FocusedApplication.ProfileChanged -= UpdateProfiles;
             FocusedApplication.ProfileChanged += UpdateProfiles;
         }
+        UpdateProfiles();
     }
 
     private void Control_ProfileManager_OnUnloaded(object? sender, RoutedEventArgs e)
@@ -63,25 +57,25 @@ public partial class Control_ProfileManager
         }
     }
 
-    private static void FocusedProfileChanged(DependencyObject source, DependencyPropertyChangedEventArgs e)
+    private void OnApplicationChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        var self = (Control_ProfileManager)source;
-        if (e.OldValue != null)
+        if (!IsLoaded)
+            return;
+
+        if (e.OldValue is Application previous)
         {
-            var prof = (Application)e.OldValue;
-            prof.ProfileChanged -= self.UpdateProfiles;
-
-            self._lastSelectedProfile.Remove(prof);
-            self._lastSelectedProfile.Add(prof, (ApplicationProfile)self.lstProfiles.SelectedItem);
+            previous.ProfileChanged -= UpdateProfiles;
+            if (lstProfiles.SelectedItem is ApplicationProfile selected)
+                _lastSelectedProfile[previous] = selected;
         }
-        self.UpdateProfiles();
-        if (e.NewValue == null || !self.IsLoaded) return;
-        
-        var profile = (Application)e.NewValue;
-        profile.ProfileChanged += self.UpdateProfiles;
 
-        if (self._lastSelectedProfile.TryGetValue(profile, out var selectedProfile))
-            self.lstProfiles.SelectedItem = selectedProfile;
+        UpdateProfiles();
+        if (e.NewValue is not Application current)
+            return;
+
+        current.ProfileChanged += UpdateProfiles;
+        if (_lastSelectedProfile.TryGetValue(current, out var remembered) && current.Profiles.Contains(remembered))
+            lstProfiles.SelectedItem = remembered;
     }
 
     private void UpdateProfiles()
@@ -92,7 +86,8 @@ public partial class Control_ProfileManager
     private void UpdateProfiles(object? sender, EventArgs e)
     {
         lstProfiles.ItemsSource = FocusedApplication?.Profiles;
-        lstProfiles.Items.SortDescriptions.Add(new SortDescription("ProfileName", ListSortDirection.Ascending));
+        if (lstProfiles.Items.SortDescriptions.Count == 0)
+            lstProfiles.Items.SortDescriptions.Add(new SortDescription(nameof(ApplicationProfile.ProfileName), ListSortDirection.Ascending));
         lstProfiles.SelectedItem = FocusedApplication?.Profiles
             .FirstOrDefault(profile => Path.GetFileNameWithoutExtension(profile.ProfileFilepath).Equals(FocusedApplication?.Settings?.SelectedProfile));
     }
@@ -105,8 +100,7 @@ public partial class Control_ProfileManager
             if (lstProfiles.SelectedItem is not ApplicationProfile profile)
                 throw new ArgumentException($"Items contained in the ListView must be of type 'ProfileSettings', not '{lstProfiles.SelectedItem.GetType()}'");
 
-            if (FocusedApplication != null)
-                FocusedApplication?.SwitchToProfile(profile);
+            FocusedApplication?.SwitchToProfile(profile);
 
             ProfileSelected?.Invoke(profile);
             btnDeleteProfile.IsEnabled = true;

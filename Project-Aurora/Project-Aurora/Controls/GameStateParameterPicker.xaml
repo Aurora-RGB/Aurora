@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              xmlns:controls="clr-namespace:AuroraRgb.Controls"
+             x:Name="Picker"
              Loaded="GameStateParameterPicker_OnLoaded"
              mc:Ignorable="d"
              Height="22" MinWidth="60">
@@ -20,17 +21,18 @@
 
     <Grid>
         <!-- Main dropdown toggle button -->
-        <ToggleButton HorizontalContentAlignment="Left" Padding="4,1,25,1" Content="{Binding SelectedPath.GsiPath, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type controls:GameStateParameterPicker}}}"
-                      IsChecked="{Binding IsOpen, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type controls:GameStateParameterPicker}}}" />
+        <ToggleButton x:Name="OpenPickerButton" HorizontalContentAlignment="Left" Padding="4,1,25,1"
+                      Content="{Binding SelectedPath.GsiPath, ElementName=Picker}"
+                      IsChecked="{Binding IsOpen, ElementName=Picker}" />
         <Path Width="10" Height="6" HorizontalAlignment="Right" Margin="0,0,9,0" Fill="#FF858585" Data="F1 M 301.14,-189.041L 311.57,-189.041L 306.355,-182.942L 301.14,-189.041 Z " Stretch="Fill" IsHitTestVisible="False" />
 
         <!-- Dropdown content -->
-        <Popup Name="Popup" StaysOpen="False" IsOpen="{Binding IsOpen, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type controls:GameStateParameterPicker}}}">
+        <Popup Name="Popup" StaysOpen="False" IsOpen="{Binding IsOpen, ElementName=Picker}" Opened="Popup_OnOpened">
             <Grid x:Name="PopupContent" Background="#1A1A1A" Height="460" Width="450">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="1*" />
-                    <RowDefinition Height="{Binding PropertyType, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type controls:GameStateParameterPicker}}, Converter={StaticResource PropTypeToHeightConv}}" />
+                    <RowDefinition Height="{Binding PropertyType, ElementName=Picker, Converter={StaticResource PropTypeToHeightConv}}" />
                 </Grid.RowDefinitions>
 
                 <!-- Up button and current "directory" -->
@@ -43,22 +45,35 @@
                         <RowDefinition />
                         <RowDefinition />
                         <RowDefinition />
+                        <RowDefinition />
                     </Grid.RowDefinitions>
                     
-                    <Button Content="⬅ Previous" IsEnabled="{Binding WorkingPath,
-                         RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type controls:GameStateParameterPicker}},
+                    <Button Content="⬅ Previous" IsEnabled="{Binding WorkingPath.GsiPath, ElementName=Picker,
                          Converter={StaticResource IsStringNotNullConv}}" Margin="6" Padding="6,2" Click="BackBtn_Click" />
                     <Button Grid.Row="0" Name="PinButton" Grid.Column="1" Content="📌" Margin="6" Width="16" Height="16" Click="PinButton_Click"/>
                     
                     <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
-                               Text="{Binding WorkingPath.GsiPath, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type controls:GameStateParameterPicker}}}"
+                               Text="{Binding WorkingPath.GsiPath, ElementName=Picker}"
                                Margin="6,0,6,6" VerticalAlignment="Center" />
-                    <TextBlock Name="DescriptionTextBlock" Grid.Row="2" Grid.Column="0" Text="Description here" Padding="4,1" Margin="0,0,16,0" FontSize="12" Foreground="#FF888888" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Margin="6,0,6,6"
+                               Text="{Binding SelectedPath.GsiPath, ElementName=Picker, StringFormat='Selected: {0}'}"
+                               TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedPath.GsiPath, ElementName=Picker}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Name="DescriptionTextBlock" Grid.Row="3" Grid.Column="0" Padding="4,1" Margin="0,0,16,0" FontSize="12" Foreground="#FF888888" TextWrapping="Wrap" />
                 </Grid>
 
                 <!-- List boxes (aux is for animation) -->
                 <ListBox x:Name="MainListBox" Grid.Row="1"
-                         ItemsSource="{Binding CurrentParameterListItems, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type controls:GameStateParameterPicker}}}"
+                         ItemsSource="{Binding CurrentParameterListItems, ElementName=Picker}"
                          ItemTemplate="{StaticResource ListItemTemplate}" SelectedValuePath="Path" Width="{Binding ActualWidth, ElementName=PopupContent}" HorizontalAlignment="Left"
                          controls:GameStateParameterPicker.TransformRelativeOffset="0" RenderTransform="{controls:DoubleToRelativeTransformOffset}" PreviewMouseLeftButtonDown="MainListBox_PreviewMouseLeftButtonDown" />
                 <ListBox x:Name="AuxillaryListbox" Grid.Row="1" ItemTemplate="{StaticResource ListItemTemplate}" Width="{Binding ActualWidth, ElementName=PopupContent}"

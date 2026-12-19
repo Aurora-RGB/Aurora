@@ -1,5 +1,4 @@
-﻿using System;
-using System.ComponentModel;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -13,57 +12,47 @@ namespace AuroraRgb.Controls;
 /// </summary>
 public partial class Control_VariableItem
 {
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    public static readonly DependencyProperty VariableTitleProperty = DependencyProperty.Register(nameof(VariableTitle), typeof(string), typeof(Control_VariableItem));
+    private object? _variableObject;
 
-    public string VariableTitle
+    public string? VariableTitle
     {
-        get => (string)GetValue(VariableTitleProperty);
+        get;
         init
         {
-            SetValue(VariableTitleProperty, value);
-
+            field = value;
             UpdateControls();
         }
     }
-
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    public static readonly DependencyProperty VariableDefaultObjectProperty = DependencyProperty.Register(nameof(VariableDefaultObject), typeof(object), typeof(Control_VariableItem));
 
     public object? VariableDefaultObject
     {
-        get => GetValue(VariableDefaultObjectProperty);
-        init => SetValue(VariableDefaultObjectProperty, value);
+        get;
+        init
+        {
+            field = value;
+            btn_reset.Visibility = value == null ? Visibility.Collapsed : Visibility.Visible;
+        }
     }
-
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    public static readonly DependencyProperty VariableObjectProperty = DependencyProperty.Register(nameof(VariableObject), typeof(object), typeof(Control_VariableItem));
 
     public object? VariableObject
     {
-        get => GetValue(VariableObjectProperty);
+        get => _variableObject;
         set
         {
-            SetValue(VariableObjectProperty, value);
-
+            _variableObject = value;
             UpdateControls();
         }
     }
 
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    public static readonly DependencyProperty VariableRemarkProperty = DependencyProperty.Register(nameof(VariableRemark), typeof(string), typeof(Control_VariableItem));
-
-    public string VariableRemark
+    public string? VariableRemark
     {
-        get => (string)GetValue(VariableRemarkProperty);
+        get;
         init
         {
-            SetValue(VariableRemarkProperty, value);
-
+            field = value;
             UpdateControls();
         }
     }
-
     public delegate void VariableItemArgs(object? sender, object? newVariable);
 
     public event VariableItemArgs? VariableUpdated;
@@ -246,7 +235,7 @@ public partial class Control_VariableItem
     private void CmbbxEnum_control_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (sender is not ComboBox comboBox) return;
-        SetValue(VariableObjectProperty, comboBox.SelectedValue);
+        _variableObject = comboBox.SelectedValue;
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
@@ -261,7 +250,7 @@ public partial class Control_VariableItem
     private void keySequenceControlValueChanged(object? sender, EventArgs e)
     {
         if (sender is not KeySequence keySequence) return;
-        SetValue(VariableObjectProperty, keySequence.Sequence);
+        _variableObject = keySequence.Sequence;
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
@@ -269,7 +258,7 @@ public partial class Control_VariableItem
     private void ColorPickerMedia_control_SelectedColorChanged(object? sender, RoutedPropertyChangedEventArgs<Color?> e)
     {
         if (e.NewValue is not { } color) return;
-        SetValue(VariableObjectProperty, color);
+        _variableObject = color;
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
@@ -279,7 +268,7 @@ public partial class Control_VariableItem
         if (sender is not ColorPicker picker) return;
         var color = picker.SelectedColor ?? Color.FromArgb(0, 0, 0, 0);
         picker.SelectedColor ??= color;
-        SetValue(VariableObjectProperty, ColorUtils.MediaColorToDrawingColor(color));
+        _variableObject = ColorUtils.MediaColorToDrawingColor(color);
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
@@ -287,7 +276,7 @@ public partial class Control_VariableItem
     private void DoubleUpDown_control_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
     {
         if (sender is not DoubleUpDown input) return;
-        SetValue(VariableObjectProperty, input.Value ?? 0.0);
+        _variableObject = input.Value ?? 0.0;
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
@@ -295,7 +284,7 @@ public partial class Control_VariableItem
     private void FloatUpDown_control_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
     {
         if (sender is not DoubleUpDown input) return;
-        SetValue(VariableObjectProperty, (float)(input.Value ?? 0.0));
+        _variableObject = (float)(input.Value ?? 0.0);
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
@@ -303,7 +292,7 @@ public partial class Control_VariableItem
     private void LongUpDown_control_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
     {
         if (sender is not LongUpDown input) return;
-        SetValue(VariableObjectProperty, input.Value ?? 0L);
+        _variableObject = input.Value ?? 0L;
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
@@ -311,7 +300,7 @@ public partial class Control_VariableItem
     private void IntUpDown_control_ValueChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
     {
         if (sender is not IntegerUpDown input) return;
-        SetValue(VariableObjectProperty, input.Value ?? 0);
+        _variableObject = input.Value ?? 0;
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
@@ -319,7 +308,7 @@ public partial class Control_VariableItem
     private void Txtbx_control_TextChanged(object? sender, TextChangedEventArgs e)
     {
         if (sender is not TextBox textBox) return;
-        SetValue(VariableObjectProperty, textBox.Text);
+        _variableObject = textBox.Text;
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
@@ -327,7 +316,7 @@ public partial class Control_VariableItem
     private void Chkbx_control_VarChanged(object? sender, RoutedEventArgs e)
     {
         if (sender is not CheckBox { IsChecked: { } isChecked }) return;
-        SetValue(VariableObjectProperty, isChecked);
+        _variableObject = isChecked;
 
         VariableUpdated?.Invoke(this, VariableObject);
     }
@@ -336,16 +325,11 @@ public partial class Control_VariableItem
     {
         InitializeComponent();
 
-        VariableTitle = null;
-        VariableDefaultObject = null;
-        VariableObject = null;
-        VariableRemark = null;
+        UpdateControls();
     }
 
     private void btn_reset_Click(object? sender, RoutedEventArgs e)
     {
         VariableObject = VariableDefaultObject;
-
-        UpdateControls();
     }
 }

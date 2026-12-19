@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using AuroraRgb.EffectsEngine;
+using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Overrides;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using PropertyChanged;
+
+namespace AuroraRgb.Settings.Controls;
+
+[DoNotNotify]
+internal sealed partial class LayerEditorViewModel : ObservableObject
+{
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ResetLayerCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ToggleSettingsCommand), nameof(ToggleOverridesCommand))]
+    public partial Layer? Layer { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HandlerType), nameof(ExclusionEnabled), nameof(ExclusionMask))]
+    [NotifyPropertyChangedFor(nameof(OpacityPercent), nameof(OpacityText))]
+    public partial ILayerHandler? Handler { get; private set; }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<LayerHandlerMeta> AvailableLayerTypes { get; private set; } = [];
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ResetLayerCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ToggleSettingsCommand), nameof(ToggleOverridesCommand))]
+    public partial bool IsLoadingEditor { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowSettings), nameof(ShowOverrides), nameof(HeaderInteractive))]
+    [NotifyPropertyChangedFor(nameof(SettingsButtonVisible), nameof(OverridesButtonVisible))]
+    private partial Panel ActivePanel { get; set; }
+
+    public Type? HandlerType => Handler?.GetType();
+    public OverridesEditorViewModel Overrides { get; } = new();
+    public bool ShowSettings => ActivePanel == Panel.Settings;
+    public bool ShowOverrides => ActivePanel == Panel.Overrides;
+    public bool HeaderInteractive => ActivePanel == Panel.None;
+    public bool SettingsButtonVisible => !ShowOverrides;
+    public bool OverridesButtonVisible => !ShowSettings;
+
+    public bool ExclusionEnabled
+    {
+        get => Handler?._EnableExclusionMask ?? false;
+        set
+        {
+            if (Handler is { } handler)
+                SetProperty(ExclusionEnabled, value, handler, static (target, enabled) => target._EnableExclusionMask = enabled);
+        }
+    }
+
+    public KeySequence? ExclusionMask
+    {
+        get => Handler?._ExclusionMask;
+        set
+        {
+            if (Handler is { } handler && value != null)
+                SetProperty<ILayerHandler, KeySequence>(handler._ExclusionMask, value, ReferenceEqualityComparer.Instance, handler,
+                    static (target, mask) => target._ExclusionMask = mask);
+        }
+    }
+
+    public double OpacityPercent
+    {
+        get => (Handler?._Opacity ?? 1d) * 100;
+        set
+        {
+            if (Handler is { } handler
+                && SetProperty(handler._Opacity, (float)value / 100f, handler, static (target, opacity) => target._Opacity = opacity))
+            {
+                OnPropertyChanged(nameof(OpacityText));
+            }
+        }
+    }
+
+    public string OpacityText => $"{(int)Math.Round(OpacityPercent)} %";
+
+    partial void OnLayerChanged(Layer? oldValue, Layer? newValue)
+    {
+        if (oldValue != null)
+            oldValue.PropertyChanged -= LayerPropertyChanged;
+        if (newValue != null)
+            newValue.PropertyChanged += LayerPropertyChanged;
+
+        ActivePanel = Panel.None;
+        Overrides.Layer = newValue;
+        AvailableLayerTypes = newValue?.AssociatedApplication?.AllowedLayers
+            .OrderBy(layer => layer.Order).ThenBy(layer => layer.Name).ToArray() ?? [];
+        Handler = newValue?.Handler;
+    }
+
+    private void LayerPropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(Layer.Handler))
+        {
+            ActivePanel = Panel.None;
+            Handler = Layer?.Handler;
+        }
+    }
+
+    private bool CanEditLayer() => Layer != null && !IsLoadingEditor;
+
+    private bool CanResetLayer(LayerHandlerMeta? metadata) => metadata != null && CanEditLayer();
+
+    [RelayCommand(CanExecute = nameof(CanResetLayer))]
+    private void ResetLayer(LayerHandlerMeta? metadata)
+    {
+        if (Layer is not { } layer || !CanResetLayer(metadata))
+            return;
+
+        var previousHandler = layer.Handler;
+        layer.Handler = metadata!.Create();
+        previousHandler.Dispose();
+        layer.AssociatedApplication?.SaveProfiles();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanEditLayer))]
+    private void ToggleSettings() => ActivePanel = ShowSettings ? Panel.None : Panel.Settings;
+
+    [RelayCommand(CanExecute = nameof(CanEditLayer))]
+    private void ToggleOverrides() => ActivePanel = ShowOverrides ? Panel.None : Panel.Overrides;
+
+    private enum Panel
+    {
+        None,
+        Settings,
+        Overrides,
+    }
+}

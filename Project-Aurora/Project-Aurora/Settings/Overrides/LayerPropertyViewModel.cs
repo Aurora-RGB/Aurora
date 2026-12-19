@@ -4,34 +4,25 @@ using System.Linq;
 using System.Reflection;
 using AuroraRgb.Settings.Layers;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
+using PropertyChanged;
 
 namespace AuroraRgb.Settings.Overrides;
 
-public partial class LayerPropertyViewModel : INotifyPropertyChanged
+[DoNotNotify]
+public partial class LayerPropertyViewModel : ObservableObject, IDisposable
 {
+    private readonly Layer? _layer;
+
     public string PropertyName { get; }
     public string DisplayName { get; }
     public Type PropertyType { get; }
-    public Type? OverrideType { get; set; }
+    [ObservableProperty]
+    public partial Type? OverrideType { get; set; }
 
     public LayerPropertyViewModel(PropertyInfo layerPropertyPropertyInfo, Layer layer)
     {
-        // handle change of porperty's override type from layer 
-        layer.PropertyChanged += (sender, args) =>
-        {
-            if (args.PropertyName != nameof(Layer.OverrideLogic)) return;
-            if (layer.OverrideLogic.TryGetValue(layerPropertyPropertyInfo.Name, out var value))
-            {
-                if (OverrideType == value.GetType()) return;
-                OverrideType = value.GetType();
-            }
-            else
-            {
-                OverrideType = null;
-            }
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OverrideType)));
-        };
-        
+        _layer = layer;
         PropertyName = layerPropertyPropertyInfo.Name;
         DisplayName =
             layerPropertyPropertyInfo.GetCustomAttributes<LogicOverridableAttribute>(true).FirstOrDefault()
@@ -39,6 +30,8 @@ public partial class LayerPropertyViewModel : INotifyPropertyChanged
             ?? layerPropertyPropertyInfo.Name.TrimStart('_').CamelCaseToSpaceCase(); //  but if one wasn't provided, pretty-print the code name
         PropertyType = Nullable.GetUnderlyingType(layerPropertyPropertyInfo.PropertyType) ??
                        layerPropertyPropertyInfo.PropertyType; // If the property is a nullable type (e.g. bool?), will instead return the non-nullable type (bool)
+        UpdateOverrideType();
+        layer.PropertyChanged += LayerPropertyChanged;
     }
 
     public LayerPropertyViewModel(string propertyName, string displayName, Type propertyType)
@@ -46,5 +39,22 @@ public partial class LayerPropertyViewModel : INotifyPropertyChanged
         PropertyName = propertyName;
         DisplayName = displayName;
         PropertyType = propertyType;
+    }
+
+    private void LayerPropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(Layer.OverrideLogic))
+            UpdateOverrideType();
+    }
+
+    private void UpdateOverrideType() =>
+        OverrideType = _layer?.OverrideLogic?.TryGetValue(PropertyName, out var value) == true
+            ? value?.GetType()
+            : null;
+
+    public void Dispose()
+    {
+        if (_layer != null)
+            _layer.PropertyChanged -= LayerPropertyChanged;
     }
 }

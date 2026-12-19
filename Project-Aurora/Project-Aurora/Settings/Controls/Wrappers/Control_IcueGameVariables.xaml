@@ -5,6 +5,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:icue="clr-namespace:AuroraRgb.Modules.Icue"
              mc:Ignorable="d"
+             Loaded="OnLoaded"
+             DataContextChanged="OnGameStorageChanged"
              Unloaded="Control_IcueGameVariables_OnUnloaded"
              d:DesignHeight="300" d:DesignWidth="300" d:DataContext="{d:DesignInstance icue:IcueGsiStateStore }">
     <StackPanel>

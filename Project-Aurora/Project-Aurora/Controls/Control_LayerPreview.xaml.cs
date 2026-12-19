@@ -13,44 +13,35 @@ namespace AuroraRgb.Controls;
 /// </summary>
 public partial class Control_LayerPreview
 {
-    private bool _eventsAttached;
+    private INotifyRender? _targetLayer;
 
     public Control_LayerPreview() {
         InitializeComponent();
+        DataContextChanged += OnTargetLayerChanged;
     }
 
-    #region Target Layer Property
-    public INotifyRender? TargetLayer {
-        get => (INotifyRender)GetValue(TargetLayerProperty);
-        set => SetValue(TargetLayerProperty, value);
-    }
-    public static readonly DependencyProperty TargetLayerProperty =
-        DependencyProperty.Register(nameof(TargetLayer), typeof(INotifyRender), typeof(Control_LayerPreview), new PropertyMetadata(null, TargetLayerChanged));
-
-    private static void TargetLayerChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
-        var control = (Control_LayerPreview)d;
-        // If the events are currently attached (I.E. a preview is currently running, then remove the handler from the old target and add to the new one)
-        if (!control._eventsAttached) return;
-
-        if (e.OldValue is INotifyRender old)
-            old.LayerRender -= control.RenderLayerPreview;
-        if (e.NewValue is INotifyRender @new)
-            @new.LayerRender += control.RenderLayerPreview;
-    }
-    #endregion
-
-    // Start listening for when the particle layer is rendered so we can update the preview
-    private void UserControl_Loaded(object? sender, RoutedEventArgs e) {
-        if (TargetLayer != null)
-            TargetLayer.LayerRender += RenderLayerPreview;
-        _eventsAttached = true;
+    private void OnTargetLayerChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (IsLoaded)
+            SetTargetLayer(e.NewValue as INotifyRender);
     }
 
-    // Stop listening for when the particle layer is rendered (since you can't see the image now anyways)
-    private void UserControl_Unloaded(object? sender, RoutedEventArgs e) {
-        if (TargetLayer != null)
-            TargetLayer.LayerRender -= RenderLayerPreview;
-        _eventsAttached = false;
+    private void UserControl_Loaded(object? sender, RoutedEventArgs e) => SetTargetLayer(DataContext as INotifyRender);
+
+    private void UserControl_Unloaded(object? sender, RoutedEventArgs e) => SetTargetLayer(null);
+
+    private void SetTargetLayer(INotifyRender? layer)
+    {
+        if (ReferenceEquals(_targetLayer, layer))
+            return;
+
+        if (_targetLayer != null)
+            _targetLayer.LayerRender -= RenderLayerPreview;
+
+        _targetLayer = layer;
+        imagePreview.Source = null;
+        if (layer != null)
+            layer.LayerRender += RenderLayerPreview;
     }
 
     // Take the bitmap from the layer and transform it into a format that can be used by WPF

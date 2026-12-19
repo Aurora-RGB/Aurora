@@ -27,7 +27,7 @@ public sealed class AuroraApp
     private readonly ProcessesModule _processesModule = new();
     private readonly DevicesModule _devicesModule;
     private readonly LayoutsModule _layoutsModule;
-    private readonly FirstTimeWizardModule _firstTimeWizardModule = new();
+    private readonly FirstTimeWizardModule _firstTimeWizardModule = new(ShowFirstTimeSetup);
 
     private readonly List<AuroraModule> _modules;
 
@@ -77,6 +77,15 @@ public sealed class AuroraApp
             new AutomaticGsiPatcher(_firstTimeWizardModule.AutoGsiValueTask),
         ];
     }
+
+    private static Task ShowFirstTimeSetup() => Application.Current.Dispatcher.InvokeAsync(async () =>
+    {
+        using var window = new WindowFirstTime();
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        window.Closed += (_, _) => closed.TrySetResult();
+        window.Show();
+        await closed.Task;
+    }).Task.Unwrap();
 
     public async Task OnStartup()
     {

@@ -1,10 +1,13 @@
 ﻿using System.Text.Json.Serialization;
 using AuroraRgb.Settings;
+using CommunityToolkit.Mvvm.ComponentModel;
+using PropertyChanged;
 
 namespace AuroraRgb.Profiles.EliteDangerous;
 
 
-public class EliteDangerousSettings : FirstTimeApplicationSettings
+[DoNotNotify]
+public partial class EliteDangerousSettings : FirstTimeApplicationSettings
 {
     public EliteDangerousSettings()
     {
@@ -15,5 +18,6 @@ public class EliteDangerousSettings : FirstTimeApplicationSettings
     {
     }
 
-    public string GamePath { get; set; } = "";
+    [ObservableProperty]
+    public partial string GamePath { get; set; } = "";
 }

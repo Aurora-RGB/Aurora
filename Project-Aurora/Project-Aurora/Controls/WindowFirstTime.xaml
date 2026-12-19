@@ -11,10 +11,8 @@
                          Closing="WindowFirstTime_OnClosing"
                          Height="600"
                          Width="800">
-    <fluentWpf:AcrylicWindow.DataContext>
-        <controls:WindowFirstTimeViewModel />
-    </fluentWpf:AcrylicWindow.DataContext>
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -36,13 +34,12 @@
 
     <ScrollViewer>
         <StackPanel Orientation="Vertical" Margin="10">
-            <StackPanel Name="FirstTimePanel" Margin="2,0,2,5">
+            <StackPanel Margin="2,0,2,5" Visibility="{Binding SetupRequired, Converter={StaticResource BooleanToVisibility}}">
                 <TextBlock>
                     You seem to be new around here...
                 </TextBlock>
                 <StackPanel>
-                    <CheckBox Name="AutoUpdateCheckBox" Click="AutoUpdate_OnClick"
-                              IsChecked="{Binding AutoUpdateEnabled, Mode=OneWay}">
+                    <CheckBox IsChecked="{Binding AutoUpdateEnabled, Mode=TwoWay}">
                         Enable automatic background updates
                     </CheckBox>
                 </StackPanel>
@@ -55,7 +52,7 @@
                 </TextBlock>
                 <Separator Height="10"/>
             </StackPanel>
-            <StackPanel Name="PawnIoPanel" Margin="2,0,2,5">
+            <StackPanel Margin="2,0,2,5" Visibility="{Binding ShowPawnIo, Converter={StaticResource BooleanToVisibility}}">
                 <TextBlock>
                     You need PawnIO for Aurora to read system sensors (CPU, GPU, RAM, etc.)
                     <LineBreak/>
@@ -64,7 +61,7 @@
                 <controls:ControlPawnIo />
                 <Separator Height="10"/>
             </StackPanel>
-            <StackPanel Name="UnsafeDriversPanel" Margin="2,0,2,5">
+            <StackPanel Margin="2,0,2,5" Visibility="{Binding ShowUnsafeDrivers, Converter={StaticResource BooleanToVisibility}}">
                 <TextBlock>
                     These infamous drivers were used in the past by Aurora for system sensors.
                     <LineBreak/>
@@ -75,22 +72,20 @@
                 <controls:Control_UnsecureDrivers />
                 <Separator Height="10"/>
             </StackPanel>
-            <StackPanel Name="IntegrationsPanel" Margin="2,0,2,10">
+            <StackPanel Margin="2,0,2,10" Visibility="{Binding SetupRequired, Converter={StaticResource BooleanToVisibility}}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Margin="0,0,10,0">
                         Enable automatically installing game integrations: 
                     </TextBlock>
                     <ToggleButton
                         IsChecked="{Binding AutoGsiYes, Mode=OneWay}"
-                        Command="{Binding SetAutoGsiYesCommand}"
-                        CommandParameter="true">
+                        Command="{Binding SetAutoGsiYesCommand}">
                         Yes
                     </ToggleButton>
 
                     <ToggleButton
                         IsChecked="{Binding AutoGsiNo, Mode=OneWay}"
-                        Command="{Binding SetAutoGsiNoCommand}"
-                        CommandParameter="false">
+                        Command="{Binding SetAutoGsiNoCommand}">
                         No
                     </ToggleButton>
                 </StackPanel>
@@ -99,7 +94,7 @@
                 </TextBlock>
                 <Separator Height="10"/>
             </StackPanel>
-            <StackPanel Margin="2,0,2,5" Visibility="{Binding CanContinueVisibility}">
+            <StackPanel Margin="2,0,2,5" Visibility="{Binding CanContinue, Converter={StaticResource BooleanToVisibility}}">
                 <TextBlock>Close this window to continue with Aurora-RGB</TextBlock>
             </StackPanel>
         </StackPanel>
