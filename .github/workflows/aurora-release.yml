@@ -50,9 +50,18 @@ jobs:
       - name: Build
         run: dotnet build $env:Solution_Name --configuration $env:Configuration --no-restore
         env:
+          AuroraDeviceManagerOutputPath: ${{ runner.temp }}/AuroraDeviceManager-build/
           APPVEYOR_BUILD_VERSION: v${{steps.buildnumber.outputs.build_number}}
           OWNER: ${{ steps.split.outputs._0 }}
           REPOSITORY: ${{ steps.split.outputs._1 }}
+
+      - name: Publish Aurora Device Manager
+        run: dotnet publish Project-Aurora/AuroraDeviceManager/AuroraDeviceManager.csproj --configuration $env:Configuration -p:Platform=x64 --no-build --output Build/Release/win10-x64/AuroraDeviceManager
+        env:
+          AuroraDeviceManagerOutputPath: ${{ runner.temp }}/AuroraDeviceManager-build/
+
+      - name: Publish Aurora Tray
+        run: dotnet publish Project-Aurora/AuroraTray/AuroraTray.csproj --configuration $env:Configuration -p:Platform=x64 --output Build/Release/win10-x64
 
       - name: Upload build output
         uses: actions/upload-artifact@v7
@@ -109,15 +118,7 @@ jobs:
             Copy-Item "$publish/$_" "$staging/" -Force
           }
 
-          # AuroraDeviceManager files
-          @(
-            "AuroraCommon.dll"
-            "AuroraDeviceManager.dll"
-            "AuroraDeviceManager.exe"
-            "Aurora.Ipc.dll"
-          ) | ForEach-Object {
-            Copy-Item "$publish/AuroraDeviceManager/$_" "$staging/AuroraDeviceManager/" -Force
-          }
+          Copy-Item "$publish/AuroraDeviceManager/AuroraDeviceManager.exe" "$staging/AuroraDeviceManager/" -Force
 
       - name: Upload unsigned binaries
         id: upload-unsigned-artifact
@@ -173,11 +174,35 @@ jobs:
           $uninstaller = $uninstallers[0]
           $artifactPath = Join-Path $uninstallerDir "Aurora-setup-v$env:BUILD_NUMBER-uninstaller.exe"
           Copy-Item -LiteralPath $uninstaller.FullName -Destination $artifactPath
+          $unsignedHash = (Get-FileHash -LiteralPath $uninstaller.FullName -Algorithm SHA256).Hash
           "uninstaller-path=$($uninstaller.FullName)" >> $env:GITHUB_OUTPUT
           "artifact-path=$artifactPath" >> $env:GITHUB_OUTPUT
+          "unsigned-sha256=$unsignedHash" >> $env:GITHUB_OUTPUT
+
+      - name: Cache signed uninstaller
+        id: uninstaller-cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.stage-uninstaller.outputs.uninstaller-path }}
+          key: aurora-signed-uninstaller-v1-${{ vars.SIGNPATH_ORG_ID }}-${{ vars.SIGNPATH_PROJ_SLUG }}-${{ vars.SIGNPATH_POLICY_SLUG }}-${{ steps.stage-uninstaller.outputs.unsigned-sha256 }}
+
+      - name: Verify cached uninstaller
+        id: verify-uninstaller-cache
+        if: steps.uninstaller-cache.outputs.cache-hit == 'true'
+        shell: pwsh
+        env:
+          UNINSTALLER_PATH: ${{ steps.stage-uninstaller.outputs.uninstaller-path }}
+        run: |
+          $signature = Get-AuthenticodeSignature -LiteralPath $env:UNINSTALLER_PATH
+          if ($signature.Status -eq 'Valid') {
+            "valid=true" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Warning "Cached uninstaller signature failed verification. Requesting a fresh signature."
+          }
 
       - name: Upload unsigned uninstaller
         id: upload-unsigned-uninstaller
+        if: steps.verify-uninstaller-cache.outputs.valid != 'true'
         uses: actions/upload-artifact@v7
         with:
           path: ${{ steps.stage-uninstaller.outputs.artifact-path }}
@@ -186,6 +211,7 @@ jobs:
           overwrite: true
 
       - name: Sign uninstaller
+        if: steps.verify-uninstaller-cache.outputs.valid != 'true'
         uses: signpath/github-action-submit-signing-request@v2
         with:
           api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
@@ -199,6 +225,7 @@ jobs:
           output-artifact-directory: '${{ runner.temp }}/aurora-uninstaller-signed'
 
       - name: Restore signed uninstaller
+        if: steps.verify-uninstaller-cache.outputs.valid != 'true'
         shell: pwsh
         env:
           UNINSTALLER_PATH: ${{ steps.stage-uninstaller.outputs.uninstaller-path }}

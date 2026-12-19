@@ -1,4 +1,5 @@
-#define public Version "0.8.0"
+#define public BaseVersion "1.0.0"
+#define public Version BaseVersion
 
 #ifdef EXTERNAL_VERSION
  #if len(EXTERNAL_VERSION)>0
@@ -26,6 +27,8 @@ UninstallDisplayIcon={app}\AuroraRgb.exe
 #ifdef SIGNED_UNINSTALLER_DIR
 SignedUninstaller=yes
 SignedUninstallerDir={#SIGNED_UNINSTALLER_DIR}
+; Keep the shared executable's product version independent of the release build number.
+VersionInfoProductTextVersion={#BaseVersion}
 #endif
 SetupIconFile=Aurora_updater.ico
 WizardImageFile=Aurora-wizard.bmp

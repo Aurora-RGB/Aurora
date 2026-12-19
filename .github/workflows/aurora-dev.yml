@@ -30,16 +30,16 @@ jobs:
           split-by: '/'
 
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
           submodules: true
         
         # Install the .NET Core workload
       - name: Install .NET Core
-        uses: actions/setup-dotnet@v2
+        uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 6.0.x
+          dotnet-version: 11.0.x
         
         # Restore the application to populate the obj folder with RuntimeIdentifiers
       - name: Restore the application
@@ -55,6 +55,11 @@ jobs:
           REPOSITORY: ${{ steps.split.outputs._1 }}
           Configuration: ${{ matrix.configuration }}
       
+      - name: Publish Aurora Tray
+        run: dotnet publish Project-Aurora/AuroraTray/AuroraTray.csproj --configuration $env:Configuration -p:Platform=x64 --output Build/Release/win10-x64
+        env:
+          Configuration: ${{ matrix.configuration }}
+
       # Create the app package by building and packaging the Windows Application Packaging project
       - name: Building the installer
         uses: Minionguyjpro/Inno-Setup-Action@v1.2.2
@@ -68,7 +73,7 @@ jobs:
           Compress-Archive .\Build\Release\win10-x64\* Aurora-v${{steps.buildnumber.outputs.build_number}}.zip
 
       - name: Installer Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           target_commitish: dev
@@ -77,6 +82,6 @@ jobs:
             Aurora-setup-v${{steps.buildnumber.outputs.build_number}}.exe
             Aurora-v${{steps.buildnumber.outputs.build_number}}.zip
           tag_name: v${{steps.buildnumber.outputs.build_number}}
-          allow_override: false
+          overwrite_files: false
           prerelease: true
 

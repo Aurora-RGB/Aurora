@@ -126,7 +126,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\AuroraTray\AuroraTray.csproj" ReferenceOutputAssembly="false" Private="false" />
         <ProjectReference Include="..\AuroraSourceGenerator\AuroraSourceGenerator\AuroraSourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
         <ProjectReference Include="..\AuroraCommon\AuroraCommon.csproj" />
         <ProjectReference Include="..\ColorBox\ColorBox.csproj" />
@@ -177,15 +176,4 @@
         <Resource Include="Resources\*.png" />
         <Resource Include="Resources\aurora_icon.ico" />
     </ItemGroup>
-    <Target Name="PublishAuroraTray" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
-        <MSBuild Projects="..\AuroraTray\AuroraTray.csproj" Targets="Publish"
-                 Properties="Configuration=$(Configuration);Platform=$(Platform);NoBuild=true;PublishDir=$(TargetDir)" />
-    </Target>
-
-    <Target Name="IncludeAuroraTrayInPublish" AfterTargets="ComputeFilesToPublish">
-        <ItemGroup>
-            <ResolvedFileToPublish Include="$(TargetDir)AuroraTray.exe" RelativePath="AuroraTray.exe"
-                                   CopyToPublishDirectory="PreserveNewest" />
-        </ItemGroup>
-    </Target>
 </Project>
