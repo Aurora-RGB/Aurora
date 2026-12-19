@@ -13,6 +13,7 @@ namespace AuroraRgb.Profiles.Chroma;
 
 public partial class Control_Chroma : INotifyPropertyChanged
 {
+    private bool _refreshingPrograms;
     public ObservableCollection<string> EnabledPrograms { get; } = [];
     public ObservableCollection<string> ExcludedPrograms { get; } = [];
     public string SelectedEnabledProgram { get; set; } = "";
@@ -34,28 +35,33 @@ public partial class Control_Chroma : INotifyPropertyChanged
 
     private void ProfileOnChromaAppsChanged(object? sender, EventArgs e)
     {
-        RefreshEnabledPrograms();
+        Dispatcher.InvokeAsync(RefreshEnabledPrograms, DispatcherPriority.Input);
     }
 
     private void ExcludedProgramsOnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        ChromaRegistrySettings().SetExcludedPrograms(ExcludedPrograms.ToList());
+        if (!_refreshingPrograms)
+            ChromaRegistrySettings().SetExcludedPrograms(ExcludedPrograms.ToList());
     }
 
     private void RefreshEnabledPrograms()
     {
-        Dispatcher.Invoke(() =>
-        {
-            var enabledApps = ChromaRegistrySettings().AllChromaApps
-                .Except(ChromaRegistrySettings().ExcludedPrograms);
+        var settings = ChromaRegistrySettings();
+        var disabledApps = settings.ExcludedPrograms;
+        var enabledApps = settings.AllChromaApps.Except(disabledApps);
 
+        _refreshingPrograms = true;
+        try
+        {
             EnabledPrograms.Clear();
             EnabledPrograms.AddRange(enabledApps);
-        }, DispatcherPriority.Input);
-
-        var disabledApps = ChromaRegistrySettings().ExcludedPrograms;
-        ExcludedPrograms.Clear();
-        ExcludedPrograms.AddRange(disabledApps);
+            ExcludedPrograms.Clear();
+            ExcludedPrograms.AddRange(disabledApps);
+        }
+        finally
+        {
+            _refreshingPrograms = false;
+        }
     }
 
     private void ExcludedAdd_Click(object? sender, RoutedEventArgs e)

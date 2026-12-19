@@ -1,9 +1,10 @@
 ﻿using System;
 using System.ComponentModel;
+using System.Threading;
 using System.Threading.Tasks;
-using System.Windows;
 using AuroraRgb.Modules.AudioCapture;
 using AuroraRgb.Settings;
+using AuroraRgb.Utils;
 using NAudio.CoreAudioApi;
 
 namespace AuroraRgb.Modules;
@@ -13,118 +14,104 @@ public sealed class AudioCaptureModule : AuroraModule
     private AudioDevices? _audioDevices;
     private AudioDeviceProxy? _renderProxy;
     private AudioDeviceProxy? _captureProxy;
+    private readonly Lock _stateLock = new();
+    private Configuration? _configuration;
 
-    protected override async Task Initialize()
+    protected override Task Initialize()
     {
-        Global.Configuration.PropertyChanged += ConfigurationOnAudioCaptureChanged;
+        lock (_stateLock)
+        {
+            var configuration = Global.Configuration;
+            _configuration = configuration;
+            configuration.PropertyChanged += ConfigurationOnAudioCaptureChanged;
 
-        await InitializeLocalInfoProxies();
+            RunAudioOperation(() => UpdateEnumerationState(configuration), "Audio device enumeration could not start");
+            RunAudioOperation(() =>
+            {
+                _renderProxy = new AudioDeviceProxy(configuration.GsiAudioRenderDevice, DataFlow.Render);
+                Global.RenderProxy = _renderProxy;
+            }, "Audio playback capture could not start");
+            RunAudioOperation(() => UpdateCaptureState(configuration), "Microphone capture could not start");
+        }
+
+        return Task.CompletedTask;
     }
 
-    private async Task InitializeLocalInfoProxies()
+    private static void RunAudioOperation(Action action, string errorMessage)
     {
-        await UpdateEnumerationStateOnMain();
         try
         {
-            InitRender();
+            action();
         }
         catch (Exception e)
         {
-            MessageBox.Show("Audio device could not be loaded.\n" +
-                            "Audio information such as output level won't be updated.\n" +
-                            "Cause of this could be bad drivers or bad implementation from Aurora",
-                "Aurora - Warning");
-            Global.logger.Error(e, "AudioCapture error");
-        }
-
-        if (!Global.Configuration.EnableAudioCapture2) return;
-        try
-        {
-            InitCapture();
-        }
-        catch (Exception e)
-        {
-            MessageBox.Show("Input audio device could not be loaded.\n" +
-                            "Audio capture information such as microphone level won't be updated.\n" +
-                            "Cause of this could be bad drivers or bad implementation",
-                "Aurora - Warning");
-            Global.logger.Error(e, "AudioCapture error");
+            Global.logger.Error(e, "{AudioError}", errorMessage);
+            _ = TrayNotifications.ShowErrorAsync(errorMessage);
         }
     }
 
     private void ConfigurationOnAudioCaptureChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(Global.Configuration.EnableAudioCapture2))
+        lock (_stateLock)
         {
+            if (_configuration is not { } configuration)
+                return;
+
+            switch (e.PropertyName)
+            {
+                case nameof(Configuration.EnableAudioEnumeration):
+                    RunAudioOperation(() => UpdateEnumerationState(configuration), "Audio device enumeration could not start");
+                    break;
+                case nameof(Configuration.EnableAudioCapture2):
+                    RunAudioOperation(() => UpdateCaptureState(configuration), "Microphone capture could not start");
+                    break;
+                case nameof(Configuration.GsiAudioRenderDevice) when _renderProxy != null:
+                    _renderProxy.DeviceId = configuration.GsiAudioRenderDevice;
+                    break;
+                case nameof(Configuration.GsiAudioCaptureDevice) when _captureProxy != null:
+                    _captureProxy.DeviceId = configuration.GsiAudioCaptureDevice;
+                    break;
+            }
+        }
+    }
+
+    private void UpdateEnumerationState(Configuration configuration)
+    {
+        if (configuration.EnableAudioEnumeration)
+        {
+            _audioDevices ??= new AudioDevices();
             return;
         }
 
-        UpdateCaptureState();
+        _audioDevices?.Dispose();
+        _audioDevices = null;
     }
 
-    private void UpdateEnumerationState()
+    private void UpdateCaptureState(Configuration configuration)
     {
-        if (Global.Configuration.EnableAudioEnumeration)
-        {
-            _audioDevices ??= new AudioDevices();
-        }
-        else
-        {
-            _audioDevices?.Dispose();
-            _audioDevices = null;
-        }
-    }
-
-    private async Task UpdateEnumerationStateOnMain()
-    {
-        await Application.Current.Dispatcher.InvokeAsync(UpdateEnumerationState);
-    }
-
-    private void UpdateCaptureState()
-    {
-        if (Global.Configuration.EnableAudioCapture2)
-        {
-            InitCapture();
-        }
-        else
+        if (!configuration.EnableAudioCapture2)
         {
             DisposeCapture();
+            return;
         }
-    }
 
-    private void InitRender()
-    {
-        _renderProxy = new AudioDeviceProxy(Global.Configuration.GsiAudioRenderDevice, DataFlow.Render);
-        Global.Configuration.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(Configuration.GsiAudioRenderDevice))
-                _renderProxy.DeviceId = Global.Configuration.GsiAudioRenderDevice;
-        };
-        Global.RenderProxy = _renderProxy;
-    }
-
-    private void InitCapture()
-    {
-        _captureProxy?.Dispose();
-        _captureProxy = new AudioDeviceProxy(Global.Configuration.GsiAudioCaptureDevice, DataFlow.Capture);
-        Global.Configuration.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(Configuration.GsiAudioCaptureDevice))
-                _captureProxy.DeviceId = Global.Configuration.GsiAudioCaptureDevice;
-        };
+        _captureProxy ??= new AudioDeviceProxy(configuration.GsiAudioCaptureDevice, DataFlow.Capture);
         Global.CaptureProxy = _captureProxy;
     }
 
     public override ValueTask DisposeAsync()
     {
-        Global.Configuration.PropertyChanged -= ConfigurationOnAudioCaptureChanged;
+        lock (_stateLock)
+        {
+            if (_configuration != null)
+                _configuration.PropertyChanged -= ConfigurationOnAudioCaptureChanged;
+            _configuration = null;
 
-        DisposeRender();
-        DisposeCapture();
-
-        _audioDevices?.Dispose();
-        _audioDevices = null;
-
+            DisposeRender();
+            DisposeCapture();
+            _audioDevices?.Dispose();
+            _audioDevices = null;
+        }
         AudioDeviceProxy.DisposeStatic();
         return ValueTask.CompletedTask;
     }

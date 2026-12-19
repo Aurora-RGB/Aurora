@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,27 +18,23 @@ public sealed class AudioDeviceProxy : IDisposable
     // Windows audio notifications must be able to queue work without blocking.
     private static readonly BlockingCollection<Action> ThreadTasks = new();
 
-    private static readonly CancellationTokenSource ThreadCancelSource = new();
     private static readonly Thread NAudioThread = new(() =>
     {
-        if (ThreadCancelSource.IsCancellationRequested)
-            return;
-        var cancellationToken = ThreadCancelSource.Token;
-        while (!ThreadCancelSource.IsCancellationRequested)
+        foreach (var action in ThreadTasks.GetConsumingEnumerable())
         {
             try
             {
-                ThreadTasks.Take(cancellationToken).Invoke();
-            }
-            catch (OperationCanceledException)
-            {
-                return;
+                action();
             }
             catch (Exception e)
             {
                 Global.logger.Error(e, "Unexpected error in NAudio thread");
             }
         }
+
+        DisposeInstances();
+
+        _deviceEnumerator?.Dispose();
     })
     {
         Name = "NAudioThread",
@@ -53,8 +48,9 @@ public sealed class AudioDeviceProxy : IDisposable
         NAudioThread.Start();
     }
 
-    private static List<AudioDeviceProxy> Instances { get; } = [];
-    private static readonly MMDeviceEnumerator DeviceEnumerator = new();
+    private static readonly ConcurrentDictionary<AudioDeviceProxy, byte> Instances = new();
+    private static MMDeviceEnumerator? _deviceEnumerator;
+    private static MMDeviceEnumerator DeviceEnumerator => _deviceEnumerator ??= new();
     private MMDeviceNotificationClient? _notifications;
 
     public event EventHandler<EventArgs>? DeviceChanged;
@@ -75,8 +71,11 @@ public sealed class AudioDeviceProxy : IDisposable
     /// <summary>Creates a new reference to the audio device with the given ID with the given flow direction.</summary>
     public AudioDeviceProxy(string? deviceId, DataFlow flow)
     {
-        ThreadTasks.Add(() =>
+        QueueOnAudioThread(() =>
         {
+            if (_disposed) return;
+            Instances.TryAdd(this, 0);
+
             // device DCOM objects need to be accessed from the same thread
             _notifications = DeviceEnumerator.CreateNotificationClient(useSynchronizationContext: false);
             _notifications.DeviceAdded += (_, e) => RunOnNaudioThread(() => OnDeviceAdded(e.DeviceId));
@@ -87,8 +86,6 @@ public sealed class AudioDeviceProxy : IDisposable
         });
         Flow = flow;
         DeviceId = deviceId ?? AudioDevices.DefaultDeviceId;
-        
-        Instances.Add(this);
     }
 
     /// <summary>Indicates recorded data is available on the selected device.</summary>
@@ -136,19 +133,12 @@ public sealed class AudioDeviceProxy : IDisposable
     {
         get
         {
-            TaskCompletionSource<float> tcs = new();
-            ThreadTasks.Add(() =>
-            {
-                tcs.TrySetResult(Device?.AudioMeterInformation.MasterPeakValue ?? 0);
-            });
-            try
-            {
-                return tcs.Task.Result;
-            }
-            catch (OperationCanceledException)
-            {
-                return default;
-            }
+            float peak = 0;
+            var read = InvokeOnAudioThreadAsync(() => peak = Device?.AudioMeterInformation.MasterPeakValue ?? 0);
+            if (!read.IsCanceled)
+                read.GetAwaiter().GetResult();
+
+            return peak;
         }
     }
 
@@ -170,6 +160,21 @@ public sealed class AudioDeviceProxy : IDisposable
         }
     }
 
+    private static void DisposeInstances()
+    {
+        foreach (var proxy in Instances.Keys)
+        {
+            try
+            {
+                proxy.Dispose();
+            }
+            catch (Exception e)
+            {
+                Global.logger.Error(e, "Error disposing audio device");
+            }
+        }
+    }
+
     private static void RunOnNaudioThread(Action action)
     {
         if (Thread.CurrentThread == NAudioThread)
@@ -178,12 +183,49 @@ public sealed class AudioDeviceProxy : IDisposable
             return;
         }
 
-        if (!NAudioThread.IsAlive)
+        QueueOnAudioThread(action);
+    }
+
+    internal static bool QueueOnAudioThread(Action action)
+    {
+        if (ThreadTasks.IsAddingCompleted)
+            return false;
+
+        try
         {
-            return;
+            return ThreadTasks.TryAdd(action);
+        }
+        catch (InvalidOperationException) when (ThreadTasks.IsAddingCompleted)
+        {
+            return false;
+        }
+    }
+
+    internal static Task InvokeOnAudioThreadAsync(Action action)
+    {
+        if (Thread.CurrentThread == NAudioThread)
+        {
+            action();
+            return Task.CompletedTask;
         }
 
-        ThreadTasks.Add(action);
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var queued = QueueOnAudioThread(() =>
+        {
+            try
+            {
+                action();
+                completion.SetResult();
+            }
+            catch (Exception e)
+            {
+                completion.SetException(e);
+            }
+        });
+        if (!queued)
+            completion.SetCanceled();
+
+        return completion.Task;
     }
 
     private void UpdateDevice()
@@ -379,39 +421,33 @@ public sealed class AudioDeviceProxy : IDisposable
         SetDevice(defaultDeviceId);
     }
 
-    public void OnPropertyValueChanged(string pwstrDeviceId, PropertyKey key)
-    {
-        //unused
-    }
-
     public static void DisposeStatic()
     {
-        ThreadCancelSource.Cancel();
-        foreach (var audioDeviceProxy in Instances.ToArray())
-        {
-            audioDeviceProxy.Dispose();
-        }
-        DeviceEnumerator.Dispose();
-        ThreadCancelSource.Dispose();
+        ThreadTasks.CompleteAdding();
+        if (Thread.CurrentThread != NAudioThread)
+            NAudioThread.Join();
     }
 
     #region IDisposable Implementation
 
-    private bool _disposed;
+    private volatile bool _disposed;
 
     public void Dispose()
     {
-        if (_disposed) return;
-        _disposed = true;
-        
-        Instances.Remove(this);
-        RunOnNaudioThread(DisposeCurrentDeviceOnThread);
-        RunOnNaudioThread(DisposeOnThread);
-    }
-
-    private void DisposeOnThread()
-    {
-        _notifications?.Dispose();
+        RunOnNaudioThread(() =>
+        {
+            if (_disposed) return;
+            _disposed = true;
+            Instances.TryRemove(this, out _);
+            try
+            {
+                DisposeCurrentDeviceOnThread();
+            }
+            finally
+            {
+                _notifications?.Dispose();
+            }
+        });
     }
 
     #endregion

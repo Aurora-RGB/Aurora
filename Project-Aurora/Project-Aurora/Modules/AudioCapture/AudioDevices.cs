@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using AuroraRgb.Utils;
 using NAudio.CoreAudioApi;
 
@@ -8,167 +7,130 @@ namespace AuroraRgb.Modules.AudioCapture;
 
 public sealed class AudioDevices : IDisposable
 {
-    public const string DefaultDeviceId = ""; // special ID to indicate the default device
+    public const string DefaultDeviceId = "";
+    internal static readonly object DevicesLock = new();
 
-    private readonly MMDeviceEnumerator _deviceEnumerator = new();
-    private readonly MMDeviceNotificationClient _notifications;
+    public static ObservableConcurrentDictionary<string, string> AllDevices { get; } = new(static notify => notify());
+    public static ObservableConcurrentDictionary<string, string> PlaybackDevices { get; } = new(static notify => notify());
+    public static ObservableConcurrentDictionary<string, string> RecordingDevices { get; } = new(static notify => notify());
 
-    #region Init
+    private MMDeviceEnumerator? _deviceEnumerator;
+    private MMDeviceNotificationClient? _notifications;
 
     public AudioDevices()
     {
-        _notifications = _deviceEnumerator.CreateNotificationClient();
-        _notifications.DeviceAdded += (_, e) => OnDeviceAdded(e.DeviceId);
-        _notifications.DeviceRemoved += (_, e) => OnDeviceRemoved(e.DeviceId);
-        _notifications.DeviceStateChanged += (_, e) => OnDeviceStateChanged(e.DeviceId, e.NewState);
-        RefreshDeviceLists();
+        AudioDeviceProxy.InvokeOnAudioThreadAsync(Initialize).GetAwaiter().GetResult();
     }
 
-    // Refreshes both playback and recording devices lists.
-    private void RefreshDeviceLists()
+    private void Initialize()
     {
-        RefreshDeviceList(AllDevices, DataFlow.All);
-        RefreshDeviceList(PlaybackDevices, DataFlow.Render);
-        RefreshDeviceList(RecordingDevices, DataFlow.Capture);
-    }
-
-    // Updates the target list with the devices of the given dataflow type.
-    private void RefreshDeviceList(ObservableConcurrentDictionary<string, string> target, DataFlow flow)
-    {
-        // Note: clear the target then repopulate it to make it easier for data binding. If we re-created this, we could not use {x:Static}.
-        foreach (var key in target.Keys)
+        _deviceEnumerator = new MMDeviceEnumerator();
+        try
         {
-            target.Remove(key);
+            _notifications = _deviceEnumerator.CreateNotificationClient(useSynchronizationContext: false);
+            _notifications.DeviceAdded += (_, e) => OnDeviceAdded(e.DeviceId);
+            _notifications.DeviceRemoved += (_, e) => OnDeviceRemoved(e.DeviceId);
+            _notifications.DeviceStateChanged += (_, e) => OnDeviceStateChanged(e.DeviceId, e.NewState);
+
+            var all = new List<KeyValuePair<string, string>> { new(DefaultDeviceId, "Default") };
+            var playback = new List<KeyValuePair<string, string>>(all);
+            var recording = new List<KeyValuePair<string, string>>(all);
+            foreach (var device in _deviceEnumerator.EnumerateAudioEndPoints(DataFlow.All, DeviceState.Active))
+            {
+                using (device)
+                {
+                    var entry = new KeyValuePair<string, string>(device.ID, device.FriendlyName);
+                    all.Add(entry);
+                    switch (device.DataFlow)
+                    {
+                        case DataFlow.Render:
+                            playback.Add(entry);
+                            break;
+                        case DataFlow.Capture:
+                            recording.Add(entry);
+                            break;
+                    }
+                }
+            }
+
+            lock (DevicesLock)
+            {
+                AllDevices.ReplaceAll(all);
+                PlaybackDevices.ReplaceAll(playback);
+                RecordingDevices.ReplaceAll(recording);
+            }
         }
-        target.Add(DefaultDeviceId, "Default"); // Add default device to to the top of the list
-        foreach (var device in _deviceEnumerator.EnumerateAudioEndPoints(flow, DeviceState.Active)
-                     .OrderBy(d => d.DeviceFriendlyName))
-            target.Add(device.ID, device.FriendlyName);
-    }
-
-    #endregion
-
-    #region Device Enumeration
-
-    public static ObservableConcurrentDictionary<string, string> AllDevices { get; } = new();
-    public static ObservableConcurrentDictionary<string, string> PlaybackDevices { get; } = new();
-    public static ObservableConcurrentDictionary<string, string> RecordingDevices { get; } = new();
-
-    public void OnDeviceAdded(string pwstrDeviceId)
-    {
-        var device = _deviceEnumerator.GetDevice(pwstrDeviceId);
-        switch (device.DataFlow)
+        catch
         {
-            case DataFlow.Render:
-                AddPlaybackDevice(device);
-                break;
-            case DataFlow.Capture:
-                AddRecordingDevice(device);
-                break;
+            DisposeOnAudioThread();
+            throw;
         }
     }
 
-    public void OnDeviceRemoved(string deviceId)
+    private void OnDeviceAdded(string deviceId)
     {
-        AllDevices.Remove(deviceId);
-        PlaybackDevices.Remove(deviceId);
-        RecordingDevices.Remove(deviceId);
+        AudioDeviceProxy.QueueOnAudioThread(() => AddDevice(deviceId));
     }
 
-    public void OnDeviceStateChanged(string deviceId, DeviceState newState)
+    private void OnDeviceRemoved(string deviceId)
     {
-        switch (newState)
+        AudioDeviceProxy.QueueOnAudioThread(() =>
         {
-            case DeviceState.Active:
-                var addedDevice = _deviceEnumerator.GetDevice(deviceId);
-                switch (addedDevice?.DataFlow)
-                {
-                    case DataFlow.Render:
-                        AddPlaybackDevice(addedDevice);
-                        break;
-                    case DataFlow.Capture:
-                        AddRecordingDevice(addedDevice);
-                        break;
-                }
-                addedDevice?.Dispose();
-                break;
-            case DeviceState.Disabled:
-            case DeviceState.Unplugged:
-                var removedDevice = _deviceEnumerator.GetDevice(deviceId);
-                switch (removedDevice?.DataFlow)
-                {
-                    case DataFlow.Render:
-                        RemovePlaybackDevice(removedDevice);
-                        break;
-                    case DataFlow.Capture:
-                        RemoveRecordingDevice(removedDevice);
-                        break;
-                }
-                removedDevice?.Dispose();
-                break;
-            case DeviceState.NotPresent:
+            if (_deviceEnumerator == null)
+                return;
+
+            lock (DevicesLock)
+            {
                 AllDevices.Remove(deviceId);
-                RecordingDevices.Remove(deviceId);
                 PlaybackDevices.Remove(deviceId);
-                break;
+                RecordingDevices.Remove(deviceId);
+            }
+        });
+    }
+
+    private void OnDeviceStateChanged(string deviceId, DeviceState newState)
+    {
+        if (newState == DeviceState.Active)
+            OnDeviceAdded(deviceId);
+        else
+            OnDeviceRemoved(deviceId);
+    }
+
+    private void AddDevice(string deviceId)
+    {
+        if (_deviceEnumerator == null)
+            return;
+
+        try
+        {
+            using var device = _deviceEnumerator.GetDevice(deviceId);
+            if (device.State != DeviceState.Active)
+                return;
+
+            var name = device.FriendlyName;
+            var devices = device.DataFlow == DataFlow.Render ? PlaybackDevices : RecordingDevices;
+            lock (DevicesLock)
+            {
+                AllDevices.TryAdd(deviceId, name);
+                devices.TryAdd(deviceId, name);
+            }
+        }
+        catch (Exception e) when (e.HResult == unchecked((int)0x80070490))
+        {
+            // The endpoint may have disappeared while its notification was queued.
         }
     }
-
-    #endregion
-
-    #region unused
-
-    public void OnDefaultDeviceChanged(DataFlow flow, Role role, string? defaultDeviceId)
-    {
-        //unused
-    }
-
-    public void OnPropertyValueChanged(string pwstrDeviceId, PropertyKey key)
-    {
-        //unused
-    }
-
-    #endregion
-
-    #region List Manipulation
-
-    private void AddPlaybackDevice(MMDevice device)
-    {
-        AllDevices.TryAdd(device.ID, device.FriendlyName);
-        PlaybackDevices.TryAdd(device.ID, device.FriendlyName);
-    }
-
-    private void RemovePlaybackDevice(MMDevice device)
-    {
-        AllDevices.Remove(device.ID);
-        PlaybackDevices.Remove(device.ID);
-    }
-
-    private void AddRecordingDevice(MMDevice device)
-    {
-        AllDevices.TryAdd(device.ID, device.FriendlyName);
-        RecordingDevices.TryAdd(device.ID, device.FriendlyName);
-    }
-
-    private void RemoveRecordingDevice(MMDevice device)
-    {
-        AllDevices.Remove(device.ID);
-        RecordingDevices.Remove(device.ID);
-    }
-
-    #endregion
-
-    #region IDisposable Implementation
-
-    private bool _disposed;
 
     public void Dispose()
     {
-        if (_disposed) return;
-        _notifications.Dispose();
-        _deviceEnumerator.Dispose();
-        _disposed = true;
+        AudioDeviceProxy.InvokeOnAudioThreadAsync(DisposeOnAudioThread).GetAwaiter().GetResult();
     }
 
-    #endregion
+    private void DisposeOnAudioThread()
+    {
+        _notifications?.Dispose();
+        _notifications = null;
+        _deviceEnumerator?.Dispose();
+        _deviceEnumerator = null;
+    }
 }

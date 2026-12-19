@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 namespace AuroraRgb.Modules.Razer;
 
-public class ChromaRegistrySettings
+public class ChromaRegistrySettings : IDisposable
 {
     public event EventHandler<EventArgs>? ChromaAppsChanged;
 
@@ -37,6 +37,12 @@ public class ChromaRegistrySettings
     {
         _registryWatcher.RegistryChanged += RegistryWatcherOnRegistryChanged;
         _registryWatcher.StartWatching();
+    }
+
+    public void Dispose()
+    {
+        _registryWatcher.RegistryChanged -= RegistryWatcherOnRegistryChanged;
+        _registryWatcher.Dispose();
     }
 
     public void SetExcludedPrograms(List<string> excludedPrograms)

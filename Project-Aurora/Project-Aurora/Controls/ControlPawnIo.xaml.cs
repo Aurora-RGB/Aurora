@@ -37,7 +37,11 @@ public partial class ControlPawnIo
 
     private void RegistryWatcherOnRegistryChanged(object? sender, RegistryChangedEventArgs e)
     {
-        UpdateInpOutStatus();
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (IsLoaded)
+                UpdateInpOutStatus();
+        });
     }
 
     private void PawnIoLink_RequestNavigate(object? sender, RequestNavigateEventArgs e)

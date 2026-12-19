@@ -6,6 +6,7 @@
 //
 //--------------------------------------------------------------------------
 
+using System;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -13,7 +14,6 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
-using System.Threading;
 using JetBrains.Annotations;
 using PropertyChanged;
 
@@ -31,14 +31,21 @@ namespace AuroraRgb.Utils;
 public class ObservableConcurrentDictionary<TKey, TValue> : IDictionary<TKey, TValue>,
     INotifyCollectionChanged, INotifyPropertyChanged where TKey : notnull
 {
-    private readonly SynchronizationContext _context;
-    private readonly ConcurrentDictionary<TKey, TValue> _dictionary;
+    private readonly Action<Action> _notify;
+    private volatile ConcurrentDictionary<TKey, TValue> _dictionary;
+
+    public int Count => _dictionary.Count;
 
     /// <summary>
     /// Initializes an instance of the ObservableConcurrentDictionary class.
     /// </summary>
-    public ObservableConcurrentDictionary()
+    public ObservableConcurrentDictionary() : this(notify => Global.WpfSyncContext.Post(_ => notify(), null))
     {
+    }
+
+    internal ObservableConcurrentDictionary(Action<Action> notify)
+    {
+        _notify = notify;
         _dictionary = new ConcurrentDictionary<TKey, TValue>();
     }
 
@@ -55,13 +62,19 @@ public class ObservableConcurrentDictionary<TKey, TValue> : IDictionary<TKey, TV
         var propertyHandler = PropertyChanged;
         if (collectionHandler == null && propertyHandler == null) return;
 
-        Global.WpfSyncContext.Post(_ => {
+        _notify(() => {
             collectionHandler?.Invoke(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
             if (propertyHandler == null) return;
             propertyHandler(this, new PropertyChangedEventArgs("Count"));
             propertyHandler(this, new PropertyChangedEventArgs(nameof(Keys)));
             propertyHandler(this, new PropertyChangedEventArgs(nameof(Values)));
-        }, null);
+        });
+    }
+
+    internal void ReplaceAll(IEnumerable<KeyValuePair<TKey, TValue>> items)
+    {
+        _dictionary = new ConcurrentDictionary<TKey, TValue>(items);
+        NotifyObserversOfChange();
     }
 
     /// <summary>Attempts to add an item to the dictionary, notifying observers of any changes.</summary>

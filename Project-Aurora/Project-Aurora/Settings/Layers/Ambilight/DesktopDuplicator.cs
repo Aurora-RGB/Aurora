@@ -3,11 +3,8 @@
 using System;
 using System.Drawing;
 using System.Drawing.Imaging;
-using System.Windows;
-using AuroraRgb.Utils;
 using Common.Utils;
 using SharpDX;
-using SharpDX.Direct3D;
 using SharpDX.Direct3D11;
 using SharpDX.DXGI;
 using Device = SharpDX.Direct3D11.Device;
@@ -21,18 +18,16 @@ public sealed class DesktopDuplicator : IDisposable
 
     private readonly Device _device;
     private readonly Texture2D _desktopImageTexture;
-    private readonly Temporary<OutputDuplication> _deskDupl;
+    private OutputDuplication? _duplication;
     private readonly Output5 _output;
+    private readonly bool _ownsOutput;
 
-    public DesktopDuplicator(Output5 output)
+    internal DesktopDuplicator(Output5 output, bool ownsOutput)
     {
         _output = output;
-
-        WeakEventManager<Output5, EventArgs>.AddHandler(output, nameof(output.Disposing), (_, _) =>
-        {
-            Dispose();
-        });
-        _device = new Device(DriverType.Hardware, DeviceCreationFlags.SingleThreaded);
+        _ownsOutput = ownsOutput;
+        using var adapter = output.GetParent<Adapter>();
+        _device = new Device(adapter);
         
         Global.logger.Information("Starting desktop duplicator");
         if (Global.isDebug)
@@ -53,19 +48,36 @@ public sealed class DesktopDuplicator : IDisposable
             Usage = ResourceUsage.Staging,
         };
 
-        _deskDupl = new Temporary<OutputDuplication>( () =>
+        try
+        {
+            _desktopImageTexture = new Texture2D(_device, textureDesc);
+            _output.Disposing += OutputDisposing;
+        }
+        catch
+        {
+            _device.Dispose();
+            throw;
+        }
+    }
+
+    private OutputDuplication CreateDuplication()
+    {
+        try
         {
             try
             {
-                return output.DuplicateOutput1(_device, 0, 1, [Format.B8G8R8A8_UNorm]);
+                return _output.DuplicateOutput1(_device, 0, 1, [Format.B8G8R8A8_UNorm]);
             }
-            catch
+            catch (SharpDXException e) when (e.Descriptor == SharpDX.DXGI.ResultCode.Unsupported)
             {
-                DesktopUtils.ResetDpiAwareness();
-                throw;
+                return _output.DuplicateOutput(_device);
             }
-        });
-        _desktopImageTexture = new Texture2D(_device, textureDesc);
+        }
+        catch
+        {
+            DesktopUtils.ResetDpiAwareness();
+            throw;
+        }
     }
 
     public Bitmap? Capture(Rectangle desktopRegion, Bitmap screenBitmap, int timeout)
@@ -73,29 +85,38 @@ public sealed class DesktopDuplicator : IDisposable
         if (IsDisposed || _device.IsDisposed) 
             return null;
 
-        var deskDupl = _deskDupl.Value;
-        if (deskDupl is { IsDisposed: true })
-        {
-            return null;
-        }
-        var tryAcquireNextFrame = deskDupl.TryAcquireNextFrame(timeout, out var frameInformation, out var desktopResource);
-        deskDupl.ReleaseFrame();
-        if (tryAcquireNextFrame.Failure || frameInformation.LastPresentTime == 0)
-        {
-            // failure or no update
-            return null;
-        }
         try
         {
-            tryAcquireNextFrame.CheckError();
-            using var tempTexture = desktopResource.QueryInterface<Texture2D>();
-            var device = tempTexture.Device;
-            var sourceRegion = new ResourceRegion(desktopRegion.Left, desktopRegion.Top, 0, desktopRegion.Right, desktopRegion.Bottom, 1);
-            device.ImmediateContext.CopySubresourceRegion(tempTexture, 0, sourceRegion, _desktopImageTexture, 0);
-            desktopResource.Dispose();
-            
-            var mapSource = device.ImmediateContext.MapSubresource(_desktopImageTexture, 0, MapMode.Read, MapFlags.None);
-            return mapSource.IsEmpty ? null : ProcessFrame(mapSource, desktopRegion, screenBitmap);
+            var duplication = _duplication ??= CreateDuplication();
+            var result = duplication.TryAcquireNextFrame(timeout, out var frameInformation, out var desktopResource);
+            result.CheckError();
+            try
+            {
+                using (desktopResource)
+                {
+                    if (frameInformation.LastPresentTime == 0)
+                        return null;
+
+                    using var texture = desktopResource.QueryInterface<Texture2D>();
+                    var context = _device.ImmediateContext;
+                    var sourceRegion = new ResourceRegion(desktopRegion.Left, desktopRegion.Top, 0, desktopRegion.Right, desktopRegion.Bottom, 1);
+                    context.CopySubresourceRegion(texture, 0, sourceRegion, _desktopImageTexture, 0);
+
+                    var mapped = context.MapSubresource(_desktopImageTexture, 0, MapMode.Read, MapFlags.None);
+                    try
+                    {
+                        return mapped.IsEmpty ? null : ProcessFrame(mapped, desktopRegion, screenBitmap);
+                    }
+                    finally
+                    {
+                        context.UnmapSubresource(_desktopImageTexture, 0);
+                    }
+                }
+            }
+            finally
+            {
+                duplication.ReleaseFrame();
+            }
         }
         catch (SharpDXException e) when (e.Descriptor == SharpDX.DXGI.ResultCode.WaitTimeout)
         {
@@ -106,6 +127,8 @@ public sealed class DesktopDuplicator : IDisposable
         {
             // Can happen when going fullscreen / exiting fullscreen
             Global.logger.Information(e, "DesktopDuplicator access lost");
+            _duplication?.Dispose();
+            _duplication = null;
             return null;
         }
         catch (SharpDXException e) when (e.Descriptor == SharpDX.DXGI.ResultCode.AccessDenied)
@@ -123,17 +146,6 @@ public sealed class DesktopDuplicator : IDisposable
             Global.logger.Warning(e, "SharpDX exception in DesktopDuplicator");
             return null;
         }
-        finally
-        {
-            if (_device is { IsDisposed: false, ImmediateContext.IsDisposed: false } && !_desktopImageTexture.IsDisposed)
-            {
-                _device.ImmediateContext.UnmapSubresource(_desktopImageTexture, 0);
-            }
-            else
-            {
-                Global.logger.Information("Not unmapping desktop texture");
-            }
-        }
     }
 
     private static Bitmap ProcessFrame(DataBox mapSource, Rectangle rect, Bitmap frame)
@@ -147,41 +159,47 @@ public sealed class DesktopDuplicator : IDisposable
         var destPtr = mapDest.Scan0;
         var stride = mapDest.Stride;
         
-        for (var y = 0; y < rect.Height; y++)
+        try
         {
-            // Copy a single line 
-            Utilities.CopyMemory(destPtr, sourcePtr, stride);
-
-            // Advance pointers
-            sourcePtr = IntPtr.Add(sourcePtr, sourceRowPitch);
-            destPtr = IntPtr.Add(destPtr, stride);
+            for (var y = 0; y < rect.Height; y++)
+            {
+                Utilities.CopyMemory(destPtr, sourcePtr, stride);
+                sourcePtr = IntPtr.Add(sourcePtr, sourceRowPitch);
+                destPtr = IntPtr.Add(destPtr, stride);
+            }
         }
-        // Release source and dest locks
-        frame.UnlockBits(mapDest);
+        finally
+        {
+            frame.UnlockBits(mapDest);
+        }
 
         return frame;
+    }
+
+    private void OutputDisposing(object? sender, EventArgs e)
+    {
+        DisposeCaptureResources();
     }
 
     public void Dispose()
     {
         if (IsDisposed)
-        {
             return;
-        }
-        IsDisposed = true;
 
-        _output.Dispose();
-        if (_deskDupl.HasValue)
-        {
-            var outputDuplication = _deskDupl.Value;
-            if (!outputDuplication.IsDisposed)
-            {
-                outputDuplication.Dispose();
-            }
-        }
-        if (!_desktopImageTexture.IsDisposed)
-        {
-            _desktopImageTexture.Dispose();
-        }
+        DisposeCaptureResources();
+        if (_ownsOutput)
+            _output.Dispose();
+    }
+
+    private void DisposeCaptureResources()
+    {
+        if (IsDisposed)
+            return;
+
+        IsDisposed = true;
+        _output.Disposing -= OutputDisposing;
+        _duplication?.Dispose();
+        _desktopImageTexture.Dispose();
+        _device.Dispose();
     }
 }

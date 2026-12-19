@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Threading;
-using System.Windows;
-using AuroraRgb.Modules.ProcessMonitor;
 using SharpDX.DXGI;
 using SharpDX.Mathematics.Interop;
 
@@ -15,20 +13,30 @@ internal sealed class DxScreenCapture : IScreenCapture
     public event EventHandler<Bitmap>? ScreenshotTaken;
     
     private static readonly Dictionary<Output5, DesktopDuplicator> Duplicators = new();
-    private static readonly object Lock = new();
+    private static readonly Lock Lock = new();
+    private static readonly List<Output5> Outputs = [];
+    private static Factory1? _factory;
+    private static int _captureCount;
     
     private Rectangle _currentBounds = Rectangle.Empty;
+    private Output5? _currentOutput;
     private DesktopDuplicator? _desktopDuplicator;
-    private readonly WindowListener.WindowListenerReference _windowListenerReference = new();
+    private bool _disposed;
 
-    public WindowListener WindowListener => _windowListenerReference.WindowListener;
+    public DxScreenCapture()
+    {
+        lock (Lock)
+            _captureCount++;
+    }
 
     public void Capture(Rectangle desktopRegion, Bitmap bitmap)
     {
-        SetTarget(desktopRegion);
-
         lock (Lock)
         {
+            if (_disposed)
+                return;
+
+            SetTarget(desktopRegion);
             CaptureLocked(bitmap);
         }
     }
@@ -55,11 +63,6 @@ internal sealed class DxScreenCapture : IScreenCapture
         catch(Exception e)
         {
             Global.logger.Error(e, "DX Screenshot Error");
-            //if (!_desktopDuplicator?.IsDisposed ?? false)
-            //{
-            //    _desktopDuplicator.Dispose(); 
-            //    _desktopDuplicator = null;
-            //}
             Thread.Sleep(2000);
         }
     }
@@ -71,6 +74,9 @@ internal sealed class DxScreenCapture : IScreenCapture
 
         if (currentOutput == null)
         {
+            _currentBounds = Rectangle.Empty;
+            _currentOutput = null;
+            _desktopDuplicator = null;
             return;
         }
 
@@ -84,66 +90,80 @@ internal sealed class DxScreenCapture : IScreenCapture
             Math.Min(captureRegion.Height, captureRegion.Height - captureRegion.Bottom + desktopBounds.Bottom)
         );
 
-        if (screenWindowRectangle == _currentBounds && _desktopDuplicator != null)
+        if (ReferenceEquals(currentOutput, _currentOutput) && screenWindowRectangle == _currentBounds &&
+            _desktopDuplicator is { IsDisposed: false })
         {
             return;
+        }
+
+        if (!Duplicators.TryGetValue(currentOutput, out var duplicator))
+        {
+            duplicator = new DesktopDuplicator(currentOutput, ownsOutput: false);
+            Duplicators.Add(currentOutput, duplicator);
         }
 
         _currentBounds = screenWindowRectangle;
+        _currentOutput = currentOutput;
+        _desktopDuplicator = duplicator;
+    }
 
-        
+    public IEnumerable<string> GetDisplays()
+    {
         lock (Lock)
         {
-            if (Duplicators.TryGetValue(currentOutput, out _desktopDuplicator)) return;
-            _desktopDuplicator = new DesktopDuplicator(currentOutput);
-            Duplicators.Add(currentOutput, _desktopDuplicator);
+            if (_disposed)
+                return [];
+
+            return GetOutputs().Select((output, index) =>
+            {
+                var b = output.Description.DesktopBounds;
+                return $"Display {index + 1}: X:{b.Left}, Y:{b.Top}, W:{b.Right - b.Left}, H:{b.Bottom - b.Top}";
+            }).ToArray();
         }
     }
 
-    public IEnumerable<string> GetDisplays() => GetOutputs().Select((s, index) =>
-    {
-        var b = s.Description.DesktopBounds;
-
-        return $"Display {index + 1}: X:{b.Left}, Y:{b.Top}, W:{b.Right - b.Left}, H:{b.Bottom - b.Top}";
-    });
-
-    private static Factory1? _factory1;
-    private static List<Output5>? _outputs;
     private static List<Output5> GetOutputs()
     {
-        if (_factory1 != null && _factory1.IsCurrent && _outputs != null) return _outputs;
-        _factory1?.Dispose();
-        _factory1 = new Factory1();
-        WeakEventManager<Factory1, EventArgs>.AddHandler(_factory1, nameof(_factory1.Disposing), FactoryDisposed);
-        _outputs = _factory1.Adapters1
-            .SelectMany(m => m.Outputs.Select(n =>
+        if (_factory != null && _factory.IsCurrent)
+            return Outputs;
+
+        DisposeOutputs();
+        _factory = new Factory1();
+        try
+        {
+            foreach (var adapter in _factory.Adapters1)
             {
-                var o = n.QueryInterface<Output5>();
-                WeakEventManager<Output5, EventArgs>.AddHandler(o, nameof(o.Disposing), OutputDisposed);
-                return o;
-            }))
-            .ToList();
+                using (adapter)
+                {
+                    foreach (var output in adapter.Outputs)
+                    {
+                        using (output)
+                            Outputs.Add(output.QueryInterface<Output5>());
+                    }
+                }
+            }
+        }
+        catch
+        {
+            DisposeOutputs();
+            throw;
+        }
 
-        return _outputs;
+        return Outputs;
     }
 
-    private static void FactoryDisposed(object? sender, EventArgs e)
+    private static void DisposeOutputs()
     {
-        lock (Lock)
-        {
-            _outputs = null;
-            Duplicators.Clear();
-        }
-    }
+        foreach (var duplicator in Duplicators.Values)
+            duplicator.Dispose();
+        Duplicators.Clear();
 
-    private static void OutputDisposed(object? sender, EventArgs e)
-    {
-        if (sender is not Output5 output)
-        {
-            return;
-        }
-        Duplicators.Remove(output);
-        _outputs = null;
+        foreach (var output in Outputs)
+            output.Dispose();
+        Outputs.Clear();
+
+        _factory?.Dispose();
+        _factory = null;
     }
 
     private static bool RectangleContains(RawRectangle containingRectangle, Rectangle rec)
@@ -157,8 +177,14 @@ internal sealed class DxScreenCapture : IScreenCapture
     {
         lock (Lock)
         {
+            if (_disposed)
+                return;
+
+            _disposed = true;
             _desktopDuplicator = null;
+            _currentOutput = null;
+            if (--_captureCount == 0)
+                DisposeOutputs();
         }
-        _windowListenerReference.Dispose();
     }
 }

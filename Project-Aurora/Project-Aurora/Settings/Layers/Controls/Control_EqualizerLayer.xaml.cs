@@ -28,10 +28,8 @@ public partial class ControlEqualizerLayer
         InitializeComponent();
     }
 
-    public ControlEqualizerLayer(EqualizerLayerHandler dataContext)
+    public ControlEqualizerLayer(EqualizerLayerHandler dataContext) : this()
     {
-        InitializeComponent();
-
         DataContext = dataContext;
     }
 

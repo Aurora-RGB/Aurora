@@ -94,6 +94,7 @@ public sealed class ChromaSdkManager(AuroraChromaSettings auroraChromaSettings) 
 
     public void Dispose()
     {
+        ChromaRegistrySettings.Dispose();
         if (ChromaReader == null)
         {
             return;

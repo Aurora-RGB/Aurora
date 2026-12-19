@@ -41,13 +41,13 @@ public static partial class DwmApi
     internal static Rect GetWindowRectangle(IntPtr hWnd)
     {
         var size = Marshal.SizeOf<Rect>();
-        DwmGetWindowAttribute(hWnd, (int)DwmWindowAttribute.DWMWA_EXTENDED_FRAME_BOUNDS, out var rect, size);
-
-        return rect;
+        return DwmGetWindowAttribute(hWnd, (int)DwmWindowAttribute.DWMWA_EXTENDED_FRAME_BOUNDS, out var rect, size) == 0
+            ? rect
+            : default;
     }
 
     [LibraryImport(LibraryName)]
-    private static partial void DwmGetWindowAttribute(IntPtr hwnd, int dwAttribute, out Rect pvAttribute, int cbAttribute);
+    private static partial int DwmGetWindowAttribute(IntPtr hwnd, int dwAttribute, out Rect pvAttribute, int cbAttribute);
 
     [StructLayout(LayoutKind.Sequential)]
     internal struct Rect

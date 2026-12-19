@@ -4,7 +4,6 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
-using AuroraRgb.Modules.ProcessMonitor;
 
 namespace AuroraRgb.Settings.Layers.Ambilight;
 
@@ -16,9 +15,6 @@ internal sealed class GdiScreenCapture : IScreenCapture
 
     private Bitmap? _lastBitmap;
     private Graphics _graphics = Graphics.FromImage(DefaultBitmap);
-    private readonly WindowListener.WindowListenerReference _windowListenerReference = new();
-
-    public WindowListener WindowListener => _windowListenerReference.WindowListener;
 
     public void Capture(Rectangle desktopRegion, Bitmap bitmap)
     {
@@ -47,6 +43,5 @@ internal sealed class GdiScreenCapture : IScreenCapture
     {
         _graphics.Dispose();
         _lastBitmap = null;
-        _windowListenerReference.Dispose();
     }
 }

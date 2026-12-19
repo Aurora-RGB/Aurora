@@ -11,8 +11,6 @@ using System.Threading;
 using System.Windows.Forms;
 using Amib.Threading;
 using AuroraRgb.EffectsEngine;
-using AuroraRgb.Modules;
-using AuroraRgb.Modules.ProcessMonitor;
 using AuroraRgb.Profiles;
 using AuroraRgb.Settings.Layers.Ambilight;
 using AuroraRgb.Settings.Layers.Editor;
@@ -234,7 +232,7 @@ public sealed class AmbilightLayerHandler : LayerHandler<AmbilightLayerHandlerPr
     private bool _brushChanged = true;
 
     private readonly Stopwatch _captureStopwatch = new();
-    private DateTime _lastProcessDetectTry = DateTime.UtcNow;
+    private DateTime _lastProcessDetectTry;
 
     [JsonIgnore]
     public IEnumerable<string> Displays => _screenCapture.Value.GetDisplays();
@@ -272,25 +270,9 @@ public sealed class AmbilightLayerHandler : LayerHandler<AmbilightLayerHandlerPr
             _captureWorker.QueueWorkItem(_screenshotWork);
         }
 
-        //This is needed to prevent the layer from disappearing
-        //for a frame when the user alt-tabs with the foregroundapp option selected
-        if (!TryGetCropRegion(out _))
-        {
-            if (DateTime.UtcNow - _lastProcessDetectTry > TimeSpan.FromSeconds(2))
-            {
-                UpdateSpecificProcessHandle(Properties.SpecificProcess);
-                _lastProcessDetectTry = DateTime.UtcNow;
-            }
-        }
-
         var effectLayer = EffectLayer;
-        if (_cropRegion.IsEmpty)
+        if (_cropRegion.IsEmpty || !_brushChanged)
             return effectLayer;
-
-        if (!_brushChanged)
-        {
-            return effectLayer;
-        }
 
         if (Invalidated)
         {
@@ -373,7 +355,16 @@ public sealed class AmbilightLayerHandler : LayerHandler<AmbilightLayerHandlerPr
 
     private void TryTakeScreenshot()
     {
-        if (TryGetCropRegion(out var newCropRegion))
+        var hasCropRegion = TryGetCropRegion(out var newCropRegion);
+        if (!hasCropRegion && Properties.AmbilightCaptureType == AmbilightCaptureType.SpecificProcess &&
+            DateTime.UtcNow - _lastProcessDetectTry > TimeSpan.FromSeconds(2))
+        {
+            _lastProcessDetectTry = DateTime.UtcNow;
+            UpdateSpecificProcessHandle(Properties.SpecificProcess);
+            hasCropRegion = TryGetCropRegion(out newCropRegion);
+        }
+
+        if (hasCropRegion)
         {
             if (_screenBitmaps[_screenshotBitmapIndex].size != newCropRegion.Size)
             {
@@ -389,8 +380,9 @@ public sealed class AmbilightLayerHandler : LayerHandler<AmbilightLayerHandlerPr
             }
             _cropRegion = newCropRegion;
         }
-        
-        _screenCapture.Value.Capture(_cropRegion, _screenBitmaps[_screenshotBitmapIndex].bitmap);
+
+        if (!_cropRegion.IsEmpty)
+            _screenCapture.Value.Capture(_cropRegion, _screenBitmaps[_screenshotBitmapIndex].bitmap);
         WaitTimer(_captureStopwatch.Elapsed);
         _captureStopwatch.Restart();
     }
@@ -467,65 +459,13 @@ public sealed class AmbilightLayerHandler : LayerHandler<AmbilightLayerHandlerPr
         switch (args.PropertyName)
         {
             case nameof(Properties.AmbilightCaptureType):
-            {
-                var activeProcessMonitor = ProcessesModule.ActiveProcessMonitor.Result;
-                activeProcessMonitor.ActiveProcessChanged -= ProcessChanged;
-                _screenCapture.Value.WindowListener.WindowCreated -= WindowsChanged;
-                _screenCapture.Value.WindowListener.WindowDestroyed -= WindowsChanged;
-                switch (Properties.AmbilightCaptureType)
-                {
-                    case AmbilightCaptureType.SpecificProcess when !string.IsNullOrWhiteSpace(Properties.SpecificProcess):
-                        UpdateSpecificProcessHandle(Properties.SpecificProcess);
-                
-                        _screenCapture.Value.WindowListener.WindowCreated += WindowsChanged;
-                        _screenCapture.Value.WindowListener.WindowDestroyed += WindowsChanged;
-                        break;
-                    case AmbilightCaptureType.ForegroundApp:
-                        _specificProcessHandle = User32.GetForegroundWindow();
-                        activeProcessMonitor.ActiveProcessChanged += ProcessChanged;
-                        break;
-                    case AmbilightCaptureType.Coordinates:
-                    case AmbilightCaptureType.EntireMonitor:
-                    default:
-                        break;
-                }
-            
-                // the instance will be recreated
-                _screenCapture.Dispose();
+            case nameof(Properties.SpecificProcess):
+                _specificProcessHandle = IntPtr.Zero;
+                _lastProcessDetectTry = default;
                 break;
-            }
             case nameof(Properties.ExperimentalMode):
-                // the instance will be recreated
                 _screenCapture.Dispose();
                 break;
-        }
-    }
-
-    private void ProcessChanged(object? sender, EventArgs e)
-    {
-        _specificProcessHandle = User32.GetForegroundWindow();
-    }
-
-    private void WindowsChanged(object? sender, WindowEventArgs e)
-    {
-        if (e.Opened && (IsSelectedProcess() || CaptureForeground()))
-        {
-            _specificProcessHandle = new IntPtr(e.WindowHandle);
-        }
-
-        if (!_screenCapture.Value.WindowListener.ProcessWindowsMap.TryGetValue(Properties.SpecificProcess, out var windows)) return;
-
-        var targetWindow = windows.First();
-        _specificProcessHandle = new IntPtr(targetWindow.WindowHandle);
-
-        bool IsSelectedProcess()
-        {
-            return e.ProcessName == Properties.SpecificProcess;
-        }
-
-        bool CaptureForeground()
-        {
-            return Properties.AmbilightCaptureType == AmbilightCaptureType.ForegroundApp;
         }
     }
 
@@ -555,7 +495,9 @@ public sealed class AmbilightLayerHandler : LayerHandler<AmbilightLayerHandlerPr
                 break;
             case AmbilightCaptureType.SpecificProcess:
             case AmbilightCaptureType.ForegroundApp:
-                var handle = _specificProcessHandle;
+                var handle = Properties.AmbilightCaptureType == AmbilightCaptureType.ForegroundApp
+                    ? User32.GetForegroundWindow()
+                    : _specificProcessHandle;
                 if (handle == IntPtr.Zero)
                     return false;//happens when alt tabbing
 
@@ -587,6 +529,10 @@ public sealed class AmbilightLayerHandler : LayerHandler<AmbilightLayerHandlerPr
     /// <param name="process"></param>
     public void UpdateSpecificProcessHandle(string process)
     {
+        _specificProcessHandle = IntPtr.Zero;
+        if (string.IsNullOrWhiteSpace(process))
+            return;
+
         var processes = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(process));
         try
         {
