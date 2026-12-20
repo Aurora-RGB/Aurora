@@ -5,11 +5,9 @@ using AuroraRgb.Profiles;
 using AuroraRgb.Settings.Layers;
 using AuroraRgb.Settings.Overrides.Logic;
 using CommunityToolkit.Mvvm.ComponentModel;
-using PropertyChanged;
 
 namespace AuroraRgb.Settings.Overrides;
 
-[DoNotNotify]
 internal sealed partial class OverridesEditorViewModel : ObservableObject
 {
     [ObservableProperty]

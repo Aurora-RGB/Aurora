@@ -7,6 +7,7 @@ using AuroraRgb.Controls;
 using AuroraRgb.Modules;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Keys = System.Windows.Forms.Keys;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
@@ -15,7 +16,7 @@ namespace AuroraRgb.Settings.Overrides.Logic;
 /// Condition that is true when a specific keyboard button is held down.
 /// </summary>
 [Evaluatable("Key Held", category: EvaluatableCategory.Input)]
-public class BooleanKeyDown : BoolEvaluatable {
+public partial class BooleanKeyDown : BoolEvaluatable {
 
     /// <summary>Creates a new key held condition with the default key (Space) as the trigger key.</summary>
     public BooleanKeyDown() { }
@@ -23,7 +24,8 @@ public class BooleanKeyDown : BoolEvaluatable {
     public BooleanKeyDown(Keys target) { TargetKey = target; }
 
     /// <summary>The key to be checked to see if it is held down.</summary>
-    public Keys TargetKey { get; set; } = Keys.Space;
+    [ObservableProperty]
+    public partial Keys TargetKey { get; set; } = Keys.Space;
 
     /// <summary>Create a control where the user can select the key they wish to detect.</summary>
     public override Visual GetControl() => new StackPanel { Orientation = Orientation.Horizontal }
@@ -58,7 +60,7 @@ public class BooleanAnyKeyDown : BoolEvaluatable {
 /// Condition that is true when a specific keyboard button is held down.
 /// </summary>
 [Evaluatable("Key Press (Retain for duration)", category: EvaluatableCategory.Input)]
-public class BooleanKeyDownWithTimer : BoolEvaluatable {
+public partial class BooleanKeyDownWithTimer : BoolEvaluatable {
     private readonly Stopwatch _watch = new();
 
     /// <summary>Creates a new key held condition with the default key (Space) as the trigger key.</summary>
@@ -67,8 +69,10 @@ public class BooleanKeyDownWithTimer : BoolEvaluatable {
     public BooleanKeyDownWithTimer(Keys target, float seconds) : this() { TargetKey = target; Seconds = seconds; }
 
     /// <summary>The key to be checked to see if it is held down.</summary>
-    public Keys TargetKey { get; set; } = Keys.Space;
-    public float Seconds { get; set; } = 1;
+    [ObservableProperty]
+    public partial Keys TargetKey { get; set; } = Keys.Space;
+    [ObservableProperty]
+    public partial float Seconds { get; set; } = 1;
 
     /// <summary>Create a control where the user can select the key they wish to detect.</summary>
     public override Visual GetControl() => new StackPanel()
@@ -106,7 +110,7 @@ public class BooleanKeyDownWithTimer : BoolEvaluatable {
 /// Condition that is true when a specific mouse button is held down.
 /// </summary>
 [Evaluatable("Mouse Button Held", category: EvaluatableCategory.Input)]
-public class BooleanMouseDown : BoolEvaluatable {
+public partial class BooleanMouseDown : BoolEvaluatable {
 
     /// <summary>Creates a new key held condition with the default mouse button (Left) as the trigger button.</summary>
     public BooleanMouseDown() { }
@@ -114,7 +118,8 @@ public class BooleanMouseDown : BoolEvaluatable {
     public BooleanMouseDown(System.Windows.Forms.MouseButtons target) { TargetButton = target; }
 
     /// <summary>The mouse button to be checked to see if it is held down.</summary>
-    public System.Windows.Forms.MouseButtons TargetButton { get; set; } = System.Windows.Forms.MouseButtons.Left;
+    [ObservableProperty]
+    public partial System.Windows.Forms.MouseButtons TargetButton { get; set; } = System.Windows.Forms.MouseButtons.Left;
 
     /// <summary>Create a control where the user can select the mouse button they wish to detect.</summary>
     public override Visual GetControl() => new StackPanel { Orientation = Orientation.Horizontal }
@@ -134,14 +139,15 @@ public class BooleanMouseDown : BoolEvaluatable {
 /// Condition that is true when the specified lock key (e.g. caps lock) is active.
 /// </summary>
 [Evaluatable("Lock Key Active", category: EvaluatableCategory.Input)]
-public class BooleanLockKeyActive : BoolEvaluatable {
+public partial class BooleanLockKeyActive : BoolEvaluatable {
 
     /// <summary>Creates a new key held condition with the default lock type (CapsLock) as the lock type.</summary>
     public BooleanLockKeyActive() { }
     /// <summary>Creates a new key held condition with the given button as the lock type button.</summary>
     public BooleanLockKeyActive(Keys target) { TargetKey = target; }
 
-    public Keys TargetKey { get; set; } = Keys.CapsLock;
+    [ObservableProperty]
+    public partial Keys TargetKey { get; set; } = Keys.CapsLock;
 
     /// <summary>Create a control allowing the user to specify which lock key to check.</summary>
     public override Visual GetControl() => new StackPanel { Orientation = Orientation.Horizontal }
@@ -160,12 +166,14 @@ public class BooleanLockKeyActive : BoolEvaluatable {
 /// An evaluatable that returns true when the specified time has elapsed without the user pressing a keyboard button or clicking the mouse.
 /// </summary>
 [Evaluatable("Away Timer", category: EvaluatableCategory.Input)]
-public class BooleanAwayTimer : BoolEvaluatable {
+public partial class BooleanAwayTimer : BoolEvaluatable {
 
     /// <summary>Gets or sets the time before this timer starts returning true after there has been no user input.</summary>
-    public double InactiveTime { get; set; }
+    [ObservableProperty]
+    public partial double InactiveTime { get; set; }
     /// <summary>Gets or sets the time unit that is being used to measure the AFK time.</summary>
-    public TimeUnit TimeUnit { get; set; }
+    [ObservableProperty]
+    public partial TimeUnit TimeUnit { get; set; }
 
     #region ctors
     /// <summary>Create a new away timer condition with the default time (60 seconds).</summary>

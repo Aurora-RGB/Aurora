@@ -3,6 +3,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
 
@@ -10,7 +11,7 @@ namespace AuroraRgb.Settings.Overrides.Logic;
 /// A special operator that takes the given (x) input (between 0 and 1) and converts it to a waveform (y) between 0 and 1.
 /// </summary>
 [Evaluatable("Wave Function", category: EvaluatableCategory.Maths)]
-public class NumberWaveFunction : DoubleEvaluatable {
+public partial class NumberWaveFunction : DoubleEvaluatable {
 
     /// <summary>Creates a new wave function evaluatable with the default parameters.</summary>
     public NumberWaveFunction() { }
@@ -20,9 +21,11 @@ public class NumberWaveFunction : DoubleEvaluatable {
     public NumberWaveFunction(Evaluatable<double> operand, WaveFunctionType type) { Operand = operand; WaveFunc = type; }
 
     /// <summary>The number that will be used as a basis (sometimes the x value) for the wave function.</summary>
-    public Evaluatable<double> Operand { get; set; } = new NumberConstant();
+    [ObservableProperty]
+    public partial Evaluatable<double> Operand { get; set; } = new NumberConstant();
     /// <summary>The type of wave to generate.</summary>
-    public WaveFunctionType WaveFunc { get; set; } = WaveFunctionType.Sine;
+    [ObservableProperty]
+    public partial WaveFunctionType WaveFunc { get; set; } = WaveFunctionType.Sine;
 
     public override Visual GetControl() => new Control_NumericUnaryOpHolder(typeof(WaveFunctionType))
         .WithBinding(Control_NumericUnaryOpHolder.OperandProperty, new Binding("Operand") { Source = this, Mode = BindingMode.TwoWay })

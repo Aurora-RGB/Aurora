@@ -10,23 +10,14 @@ namespace AuroraRgb.Profiles.EliteDangerous.Layers;
 
 public partial class EliteDangerousBackgroundHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _combatModeColor;
 
     [JsonProperty("_CombatModeColor")]
-    public Color CombatModeColor
-    {
-        get => Logic?._CombatModeColor ?? _combatModeColor ?? Color.Empty;
-        set => _combatModeColor = value;
-    }
-
-    private Color? _discoveryModeColor;
+    [LayerProperty]
+    public partial Color CombatModeColor { get; set; }
 
     [JsonProperty("_DiscoveryModeColor")]
-    public Color DiscoveryModeColor
-    {
-        get => Logic?._DiscoveryModeColor ?? _discoveryModeColor ?? Color.Empty;
-        set => _discoveryModeColor = value;
-    }
+    [LayerProperty]
+    public partial Color DiscoveryModeColor { get; set; }
 
     public override void Default()
     {

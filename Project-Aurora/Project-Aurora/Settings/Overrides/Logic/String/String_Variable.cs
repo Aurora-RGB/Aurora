@@ -6,14 +6,17 @@ using System.Windows.Media;
 using AuroraRgb.Nodes;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
 
 [Evaluatable("String Global Variable", category: EvaluatableCategory.Global)]
-public class String_Variable : StringEvaluatable
+public partial class String_Variable : StringEvaluatable
 {
-    public Evaluatable<string> DefaultValue { get; set; } = new StringConstant();
-    public Evaluatable<string> VariableName { get; set; } = new StringConstant();
+    [ObservableProperty]
+    public partial Evaluatable<string> DefaultValue { get; set; } = new StringConstant();
+    [ObservableProperty]
+    public partial Evaluatable<string> VariableName { get; set; } = new StringConstant();
     
     public String_Variable() { }
 

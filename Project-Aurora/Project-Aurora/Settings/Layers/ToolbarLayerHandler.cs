@@ -12,21 +12,13 @@ namespace AuroraRgb.Settings.Layers;
 
 public sealed partial class ToolbarLayerHandlerProperties : LayerHandlerProperties2Color {
 
-    private bool? _enableScroll;
     [JsonProperty("_EnableScroll")]
-    public bool EnableScroll
-    {
-        get => Logic?._enableScroll ?? _enableScroll ?? false;
-        set => _enableScroll = value;
-    }
+    [LayerProperty]
+    public partial bool EnableScroll { get; set; }
 
-    private bool? _scrollLoop;
     [JsonProperty("_ScrollLoop")]
-    public bool ScrollLoop
-    {
-        get => Logic?._scrollLoop ?? _scrollLoop ?? true;
-        set => _scrollLoop = value;
-    }
+    [LayerProperty(true)]
+    public partial bool ScrollLoop { get; set; }
 
     public override void Default() {
         base.Default();
@@ -63,12 +55,12 @@ public sealed class ToolbarLayerHandler() : LayerHandler<ToolbarLayerHandlerProp
 
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
-            LayerEditorField.For("Default Color", (ToolbarLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Default Color", (ToolbarLayerHandlerProperties properties) => properties.StoredPrimaryColor),
             LayerEditorField.For("Active Color", (ToolbarLayerHandlerProperties properties) => properties.SecondaryColor),
             LayerEditorField.For("Enable Scroll", (ToolbarLayerHandlerProperties properties) => properties.EnableScroll),
             LayerEditorField.For("Scroll Loop", (ToolbarLayerHandlerProperties properties) => properties.ScrollLoop)),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (ToolbarLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (ToolbarLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "ToggleKeyLayer" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

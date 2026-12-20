@@ -15,38 +15,24 @@ namespace AuroraRgb.Profiles.CSGO.Layers;
 
 public partial class CSGOBombLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _flashColor;
 
     [JsonProperty("_FlashColor")]
-    public Color FlashColor
-    {
-        get => Logic?._flashColor ?? _flashColor ?? Color.Empty;
-        set => _flashColor = value;
-    }
-
-    private Color? _primedColor;
+    [LayerProperty]
+    public partial Color FlashColor { get; set; }
 
     [JsonProperty("_PrimedColor")]
-    public Color PrimedColor
-    {
-        get => Logic?._primedColor ?? _primedColor ?? Color.Empty;
-        set => _primedColor = value;
-    }
-
-    private bool? _gradualEffect;
+    [LayerProperty]
+    public partial Color PrimedColor { get; set; }
 
     [JsonProperty("_GradualEffect")]
-    public bool GradualEffect
-    {
-        get => Logic?._gradualEffect ?? _gradualEffect ?? false;
-        set => _gradualEffect = value;
-    }
+    [LayerProperty]
+    public partial bool GradualEffect { get; set; }
 
     public override void Default()
     {
         base.Default();
 
-        _Sequence = new KeySequence(
+        StoredSequence = new KeySequence(
         [
             DeviceKeys.NUM_LOCK, DeviceKeys.NUM_SLASH, DeviceKeys.NUM_ASTERISK, DeviceKeys.NUM_MINUS, DeviceKeys.NUM_SEVEN,
             DeviceKeys.NUM_EIGHT, DeviceKeys.NUM_NINE, DeviceKeys.NUM_PLUS, DeviceKeys.NUM_FOUR, DeviceKeys.NUM_FIVE, DeviceKeys.NUM_SIX,
@@ -74,7 +60,7 @@ public class CSGOBombLayerHandler() : LayerHandler<CSGOBombLayerHandlerPropertie
             LayerEditorField.For("Bomb Primed Color", (CSGOBombLayerHandlerProperties properties) => properties.PrimedColor),
             LayerEditorField.For("Use gradual effect", (CSGOBombLayerHandlerProperties properties) => properties.GradualEffect)),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (CSGOBombLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (CSGOBombLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "CSGO - Bomb Effect" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

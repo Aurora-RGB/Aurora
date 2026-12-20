@@ -15,15 +15,8 @@ public partial class ImageLayerHandlerProperties : LayerHandlerProperties2Color
     private string _imagePath = string.Empty;
 
     [JsonProperty("_ImagePath")]
-    public string ImagePath
-    {
-        get => Logic?._imagePath ?? _imagePath;
-        set
-        {
-            _imagePath = value;
-            OnPropertiesChanged(this, new PropertyChangedEventArgs(nameof(ImagePath)));
-        }
-    }
+    [LayerProperty]
+    public partial string ImagePath { get; set; }
 
     public override void Default()
     {
@@ -32,7 +25,7 @@ public partial class ImageLayerHandlerProperties : LayerHandlerProperties2Color
     }
 }
 
-[LogicOverrideIgnoreProperty("_PrimaryColor")]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredPrimaryColor))]
 [LogicOverrideIgnoreProperty("SecondaryColor")]
 public class ImageLayerHandler() : LayerHandler<ImageLayerHandlerProperties, BitmapEffectLayer>("ImageLayer"), ILayerEditorSource
 {
@@ -45,7 +38,7 @@ public class ImageLayerHandler() : LayerHandler<ImageLayerHandlerProperties, Bit
             LayerEditorField.For("Image", (ImageLayerHandlerProperties properties) => properties.ImagePath)
                 with { ImageFile = true }),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (ImageLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (ImageLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "SolidColorLayer" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

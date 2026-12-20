@@ -22,10 +22,10 @@ public class ResidentEvil2Profile : ApplicationProfile
             new Layer("Poison Indicator", new SolidColorLayerHandler{
                 Properties = new LayerHandlerProperties
                 {
-                    _PrimaryColor = Color.FromArgb(255, 128, 0, 128),
-                    _Sequence = new KeySequence(new FreeFormObject(0, 140, 840, 80))
+                    StoredPrimaryColor = Color.FromArgb(255, 128, 0, 128),
+                    StoredSequence = new KeySequence(new FreeFormObject(0, 140, 840, 80))
                 }
-            }, new OverrideLogicBuilder().SetDynamicBoolean("_Enabled", new BooleanGSIBoolean("Player/Poison"))),
+            }, new OverrideLogicBuilder().SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanGSIBoolean("Player/Poison"))),
             new Layer("Status Indicator", new Layers.ResidentEvil2HealthLayerHandler())
         };
     }

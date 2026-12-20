@@ -10,53 +10,29 @@ namespace AuroraRgb.Settings.Layers;
 
 public partial class PercentLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private PercentEffectType? _percentType;
     [JsonProperty("_PercentType")]
-    public PercentEffectType PercentType
-    {
-        get => Logic?._percentType ?? _percentType ?? PercentEffectType.Progressive_Gradual;
-        set => _percentType = value;
-    }
+    [LayerProperty(PercentEffectType.Progressive_Gradual)]
+    public partial PercentEffectType PercentType { get; set; }
 
-    private double? _blinkThreshold;
     [JsonProperty("_BlinkThreshold")]
-    public double BlinkThreshold
-    {
-        get => Logic?._blinkThreshold ?? _blinkThreshold ?? 0.0;
-        set => _blinkThreshold = value;
-    }
+    [LayerProperty]
+    public partial double BlinkThreshold { get; set; }
 
-    private bool? _blinkDirection;
     [JsonProperty("_BlinkDirection")]
-    public bool BlinkDirection
-    {
-        get => Logic?._blinkDirection ?? _blinkDirection ?? false;
-        set => _blinkDirection = value;
-    }
+    [LayerProperty]
+    public partial bool BlinkDirection { get; set; }
 
-    private bool? _blinkBackground;
     [JsonProperty("_BlinkBackground")]
-    public bool BlinkBackground
-    {
-        get => Logic?._blinkBackground ?? _blinkBackground ?? false;
-        set => _blinkBackground = value;
-    }
+    [LayerProperty]
+    public partial bool BlinkBackground { get; set; }
 
-    private VariablePath? _variablePath;
     [JsonProperty("_VariablePath")]
-    public VariablePath VariablePath
-    {
-        get => Logic?._variablePath ?? _variablePath ?? VariablePath.Empty;
-        set => _variablePath = value;
-    }
+    [LayerProperty(FallbackMember = nameof(VariablePath.Empty))]
+    public partial VariablePath VariablePath { get; set; }
 
-    private VariablePath? _maxVariablePath;
     [JsonProperty("_MaxVariablePath")]
-    public VariablePath MaxVariablePath
-    {
-        get => Logic?._maxVariablePath ?? _maxVariablePath ?? VariablePath.Empty;
-        set => _maxVariablePath = value;
-    }
+    [LayerProperty(FallbackMember = nameof(VariablePath.Empty))]
+    public partial VariablePath MaxVariablePath { get; set; }
 
     // These two properties work slightly differently to the others. These are special properties that allow for
     // override the value using the overrides system. These are not displayed/directly editable by the user and 
@@ -65,16 +41,18 @@ public partial class PercentLayerHandlerProperties : LayerHandlerProperties2Colo
     // _MaxVariablePaths will be resolved.
     [JsonIgnore]
     [LogicOverridable("Value")]
-    public double? _Value { get; set; }
+    [LayerProperty(Stored = true)]
+    public partial double? Value { get; set; }
 
     [JsonIgnore]
     [LogicOverridable("Max Value")]
-    public double? _MaxValue { get; set; }
+    [LayerProperty(Stored = true)]
+    public partial double? MaxValue { get; set; }
 
     public override void Default()
     {
         base.Default();
-        _PrimaryColor = CommonColorUtils.GenerateRandomColor();
+        StoredPrimaryColor = CommonColorUtils.GenerateRandomColor();
         SecondaryColor = CommonColorUtils.GenerateRandomColor();
         _percentType = PercentEffectType.Progressive_Gradual;
         _blinkThreshold = 0.0;
@@ -104,14 +82,14 @@ public class PercentLayerHandler<TProperty> : LayerHandler<TProperty>
             _value = -1;
             _percentDrawer = new ZoneKeyPercentDrawer(EffectLayer);
         }
-        var value = Properties.Logic?._Value ?? gameState.GetNumber(Properties.VariablePath);
+        var value = Properties.Logic?.Value ?? gameState.GetNumber(Properties.VariablePath);
         if (MathUtils.NearlyEqual(_value, value, 0.0001) && !Invalidated)
         {
             return EffectLayer;
         }
         _value = value;
 
-        var maxvalue = Properties.Logic?._MaxValue ?? gameState.GetNumber(Properties.MaxVariablePath);
+        var maxvalue = Properties.Logic?.MaxValue ?? gameState.GetNumber(Properties.MaxVariablePath);
 
         EffectLayer.Clear();
         _percentDrawer.PercentEffect(Properties.PrimaryColor, Properties.SecondaryColor, keySequence, value, maxvalue,
@@ -148,7 +126,7 @@ public class PercentLayerHandler : PercentLayerHandler<PercentLayerHandlerProper
         new LayerEditorColumn(
             LayerEditorField.For("Current Value", (PercentLayerHandlerProperties properties) => properties.VariablePath),
             LayerEditorField.For("Maximum Value", (PercentLayerHandlerProperties properties) => properties.MaxVariablePath),
-            LayerEditorField.For("Progress Color", (PercentLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Progress Color", (PercentLayerHandlerProperties properties) => properties.StoredPrimaryColor),
             LayerEditorField.For("Background Color", (PercentLayerHandlerProperties properties) => properties.SecondaryColor),
             LayerEditorField.For("Effect Type", (PercentLayerHandlerProperties properties) => properties.PercentType),
             LayerEditorField.For("Blink threshold (%)", (PercentLayerHandlerProperties properties) => properties.BlinkThreshold)
@@ -156,7 +134,7 @@ public class PercentLayerHandler : PercentLayerHandler<PercentLayerHandlerProper
             LayerEditorField.For("Reverse blink threshold", (PercentLayerHandlerProperties properties) => properties.BlinkDirection),
             LayerEditorField.For("Blink background instead", (PercentLayerHandlerProperties properties) => properties.BlinkBackground)),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (PercentLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (PercentLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "PercentLayer" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

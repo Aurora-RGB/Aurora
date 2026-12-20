@@ -15,7 +15,7 @@ public partial class ResidentEvil2RankLayerHandlerProperties : LayerHandlerPrope
     public override void Default()
     {
         base.Default();
-        _Sequence = new KeySequence(new[] {
+        StoredSequence = new KeySequence(new[] {
             DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE, DeviceKeys.FOUR, DeviceKeys.FIVE,
             DeviceKeys.SIX, DeviceKeys.SEVEN, DeviceKeys.EIGHT, DeviceKeys.NINE
         });

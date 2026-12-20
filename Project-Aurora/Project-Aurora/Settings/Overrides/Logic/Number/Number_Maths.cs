@@ -6,6 +6,7 @@ using AuroraRgb.Profiles;
 using AuroraRgb.Settings.Overrides.Logic.Number;
 using AuroraRgb.Utils;
 using Common.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
 
@@ -13,7 +14,7 @@ namespace AuroraRgb.Settings.Overrides.Logic;
 /// Evaluatable that performs a binary mathematical operation on two operands.
 /// </summary>
 [Evaluatable("Arithmetic Operation", category: EvaluatableCategory.Maths)]
-public class NumberMathsOperation : DoubleEvaluatable
+public partial class NumberMathsOperation : DoubleEvaluatable
 {
 
     /// <summary>Creates a new maths operation that has no values pre-set.</summary>
@@ -32,18 +33,15 @@ public class NumberMathsOperation : DoubleEvaluatable
     public NumberMathsOperation(Evaluatable<double> eval1, MathsOperator op, Evaluatable<double> eval2) { Operand1 = eval1; Operand2 = eval2; Operator = op; }
 
     // The operands and the operator
-    public Evaluatable<double> Operand1 { get; set; } = new NumberConstant();
-    public Evaluatable<double> Operand2 { get; set; } = new NumberConstant();
+    [ObservableProperty]
+    public partial Evaluatable<double> Operand1 { get; set; } = new NumberConstant();
+    [ObservableProperty]
+    public partial Evaluatable<double> Operand2 { get; set; } = new NumberConstant();
 
-    public MathsOperator Operator
-    {
-        get;
-        set
-        {
-            Invalidate();
-            field = value;
-        }
-    } = MathsOperator.Add;
+    [ObservableProperty]
+    public partial MathsOperator Operator { get; set; } = MathsOperator.Add;
+
+    partial void OnOperatorChanging(MathsOperator value) => Invalidate();
 
     public override Visual GetControl() => new Control_BinaryOperationHolder(typeof(double), typeof(MathsOperator))
         .WithBinding(Control_BinaryOperationHolder.Operand1Property, new Binding("Operand1") { Source = this, Mode = BindingMode.TwoWay })
@@ -74,7 +72,7 @@ public class NumberMathsOperation : DoubleEvaluatable
 /// Returns the absolute value of the given evaluatable.
 /// </summary>
 [Evaluatable("Absolute", category: EvaluatableCategory.Maths)]
-public class NumberAbsValue : DoubleEvaluatable
+public partial class NumberAbsValue : DoubleEvaluatable
 {
     /// <summary>Creates a new absolute operation with the default operand.</summary>
     public NumberAbsValue()
@@ -88,7 +86,8 @@ public class NumberAbsValue : DoubleEvaluatable
     }
 
     /// <summary>The operand to absolute.</summary>
-    public Evaluatable<double> Operand { get; set; } = new NumberConstant();
+    [ObservableProperty]
+    public partial Evaluatable<double> Operand { get; set; } = new NumberConstant();
 
     // Get the control allowing the user to set the operand
     public override Visual GetControl() => new Control_NumericUnaryOpHolder("Absolute")
@@ -107,7 +106,7 @@ public class NumberAbsValue : DoubleEvaluatable
 /// Evaluatable that compares two numerical evaluatables and returns a boolean depending on the comparison.
 /// </summary>
 [Evaluatable("Arithmetic Comparison", category: EvaluatableCategory.Maths)]
-public class BooleanMathsComparison : BoolEvaluatable {
+public partial class BooleanMathsComparison : BoolEvaluatable {
 
     /// <summary>Creates a new maths comparison that has no values pre-set.</summary>
     public BooleanMathsComparison() { }
@@ -125,18 +124,15 @@ public class BooleanMathsComparison : BoolEvaluatable {
     public BooleanMathsComparison(Evaluatable<double> eval1, ComparisonOperator op, Evaluatable<double> eval2) { Operand1 = eval1; Operand2 = eval2; Operator = op; }
 
     // The operands and the operator
-    public Evaluatable<double> Operand1 { get; set; } = new NumberConstant();
-    public Evaluatable<double> Operand2 { get; set; } = new NumberConstant();
+    [ObservableProperty]
+    public partial Evaluatable<double> Operand1 { get; set; } = new NumberConstant();
+    [ObservableProperty]
+    public partial Evaluatable<double> Operand2 { get; set; } = new NumberConstant();
 
-    public ComparisonOperator Operator
-    {
-        get;
-        set
-        {
-            Invalidate();
-            field = value;
-        }
-    } = ComparisonOperator.EQ;
+    [ObservableProperty]
+    public partial ComparisonOperator Operator { get; set; } = ComparisonOperator.EQ;
+
+    partial void OnOperatorChanging(ComparisonOperator value) => Invalidate();
 
     // The control allowing the user to edit the evaluatable
     public override Visual GetControl() => new Control_BinaryOperationHolder(typeof(double), typeof(ComparisonOperator))
@@ -171,7 +167,7 @@ public class BooleanMathsComparison : BoolEvaluatable {
 /// Evaluatable that takes a number in a given range and linearly interpolates it onto another range.
 /// </summary>
 [Evaluatable("Lerp", category: EvaluatableCategory.Maths)]
-public class NumberMap : DoubleEvaluatable {
+public partial class NumberMap : DoubleEvaluatable {
 
     /// <summary>Creates a new numeric map with the default constant parameters.</summary>
     public NumberMap() { }
@@ -187,13 +183,18 @@ public class NumberMap : DoubleEvaluatable {
     public NumberMap(Evaluatable<double> value, Evaluatable<double> fromMin, Evaluatable<double> fromMax, Evaluatable<double> toMin, Evaluatable<double> toMax) { Value = value; FromMin = fromMin; FromMax = fromMax; ToMin = toMin; ToMax = toMax; }
 
     // The value to run through the map
-    public Evaluatable<double> Value { get; set; } = new NumberConstant(25);
+    [ObservableProperty]
+    public partial Evaluatable<double> Value { get; set; } = new NumberConstant(25);
     // The values representing the starting range of the map
-    public Evaluatable<double> FromMin { get; set; } = new NumberConstant(0);
-    public Evaluatable<double> FromMax { get; set; } = new NumberConstant(100);
+    [ObservableProperty]
+    public partial Evaluatable<double> FromMin { get; set; } = new NumberConstant(0);
+    [ObservableProperty]
+    public partial Evaluatable<double> FromMax { get; set; } = new NumberConstant(100);
     // The values representing the end range of the map
-    public Evaluatable<double> ToMin { get; set; } = new NumberConstant(0);
-    public Evaluatable<double> ToMax { get; set; } = new NumberConstant(1);
+    [ObservableProperty]
+    public partial Evaluatable<double> ToMin { get; set; } = new NumberConstant(0);
+    [ObservableProperty]
+    public partial Evaluatable<double> ToMax { get; set; } = new NumberConstant(1);
 
     // The control to edit the map parameters
     public override Visual GetControl() => new Control_NumericMap(this);
@@ -221,17 +222,20 @@ public class NumberMap : DoubleEvaluatable {
 }
 
 [Evaluatable("Random Number", category: EvaluatableCategory.Maths)]
-public class NumberRandom : DoubleEvaluatable
+public partial class NumberRandom : DoubleEvaluatable
 {
     private readonly Random _random = new();
 
     private double _value;
 
-    public Evaluatable<bool> Condition { get; set; } = new BooleanConstant(true);
+    [ObservableProperty]
+    public partial Evaluatable<bool> Condition { get; set; } = new BooleanConstant(true);
 
-    public Evaluatable<double> Maximum { get; set; } = new NumberConstant(0);
+    [ObservableProperty]
+    public partial Evaluatable<double> Maximum { get; set; } = new NumberConstant(0);
 
-    public Evaluatable<double> Minimum { get; set; } = new NumberConstant(1);
+    [ObservableProperty]
+    public partial Evaluatable<double> Minimum { get; set; } = new NumberConstant(1);
 
     public override Visual GetControl() => new StackPanel { Orientation = Orientation.Vertical }
         .WithChild(new TextBlock { Text = "Randomize:" })

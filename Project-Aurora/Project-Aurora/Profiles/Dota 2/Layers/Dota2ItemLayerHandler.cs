@@ -13,50 +13,26 @@ namespace AuroraRgb.Profiles.Dota_2.Layers;
 
 public partial class Dota2ItemLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _emptyItemColor;
 
     [JsonProperty("_EmptyItemColor")]
-    public Color EmptyItemColor
-    {
-        get => Logic?._EmptyItemColor ?? _emptyItemColor ?? Color.Empty;
-        set => _emptyItemColor = value;
-    }
-
-    private Color? _itemsColor;
+    [LayerProperty]
+    public partial Color EmptyItemColor { get; set; }
 
     [JsonProperty("_ItemsColor")]
-    public Color ItemsColor
-    {
-        get => Logic?._ItemsColor ?? _itemsColor ?? Color.Empty;
-        set => _itemsColor = value;
-    }
-
-    private bool? _useItemColors;
+    [LayerProperty]
+    public partial Color ItemsColor { get; set; }
 
     [JsonProperty("_UseItemColors")]
-    public bool UseItemColors
-    {
-        get => Logic?._UseItemColors ?? _useItemColors ?? false;
-        set => _useItemColors = value;
-    }
-
-    private Color? _itemCooldownColor;
+    [LayerProperty]
+    public partial bool UseItemColors { get; set; }
 
     [JsonProperty("_ItemCooldownColor")]
-    public Color ItemCooldownColor
-    {
-        get => Logic?._ItemCooldownColor ?? _itemCooldownColor ?? Color.Empty;
-        set => _itemCooldownColor = value;
-    }
-
-    private Color? _itemNoChargersColor;
+    [LayerProperty]
+    public partial Color ItemCooldownColor { get; set; }
 
     [JsonProperty("_ItemNoChargersColor")]
-    public Color ItemNoChargersColor
-    {
-        get => Logic?._ItemNoChargersColor ?? _itemNoChargersColor ?? Color.Empty;
-        set => _itemNoChargersColor = value;
-    }
+    [LayerProperty]
+    public partial Color ItemNoChargersColor { get; set; }
 
     private List<DeviceKeys>? _itemKeys;
 

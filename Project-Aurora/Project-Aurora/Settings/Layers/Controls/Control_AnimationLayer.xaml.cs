@@ -53,12 +53,12 @@ namespace AuroraRgb.Settings.Layers.Controls
         public void SetSettings() {
             if (DataContext is AnimationLayerHandler && !settingsset) {
                 triggerModeCb.SelectedValue = Context.Properties.TriggerMode;
-                triggerAnyKey.IsChecked = Context.Properties._TriggerAnyKey;
+                triggerAnyKey.IsChecked = Context.Properties.StoredTriggerAnyKey;
                 triggerPath.Text = Context.Properties.TriggerPath.GsiPath;
-                triggerKeys.Sequence = Context.Properties._TriggerKeySequence;
-                translateToKey.IsChecked = Context.Properties._KeyTriggerTranslate;
+                triggerKeys.Sequence = Context.Properties.StoredTriggerKeySequence;
+                translateToKey.IsChecked = Context.Properties.StoredKeyTriggerTranslate;
                 stackModeCb.SelectedValue = Context.Properties.StackMode;
-                whileKeyHeldTerminate.IsChecked = Context.Properties._WhileKeyHeldTerminateRunning;
+                whileKeyHeldTerminate.IsChecked = Context.Properties.StoredWhileKeyHeldTerminateRunning;
                 settingsset = true;
             }
         }
@@ -105,7 +105,7 @@ namespace AuroraRgb.Settings.Layers.Controls
 
                 windowAnimationEditor.Title = "Animation Editor";
 
-                Control_AnimationEditor animEditor = new Control_AnimationEditor { AnimationMix = Context.Properties._AnimationMix };
+                Control_AnimationEditor animEditor = new Control_AnimationEditor { AnimationMix = Context.Properties.StoredAnimationMix };
                 animEditor.AnimationMixUpdated += AnimEditor_AnimationMixUpdated;
 
                 windowAnimationEditor.Content = animEditor;
@@ -125,25 +125,25 @@ namespace AuroraRgb.Settings.Layers.Controls
 
         private void AnimEditor_AnimationMixUpdated(object? sender, EffectsEngine.Animations.AnimationMix mix) {
             if (CanSet && sender is Control_AnimationEditor)
-                (this.DataContext as AnimationLayerHandler).Properties._AnimationMix = mix;
+                (this.DataContext as AnimationLayerHandler).Properties.StoredAnimationMix = mix;
         }
 
         private void triggerMode_SelectionChanged(object? sender, SelectionChangedEventArgs e) {
             if (sender is not ComboBox { SelectedValue: AnimationTriggerMode selectedItem }) return;
             if (CanSet)
-                Context.Properties._TriggerMode = selectedItem;
+                Context.Properties.StoredTriggerMode = selectedItem;
 
             UpdateUI();
 
             // If the evaluatable is not the correct type or it is null, then create the default Evaluatable for it
-            if (AnimationLayerHandler.IsTriggerEvaluatableNumericValueBased(selectedItem) && !typeof(Evaluatable<double>).IsAssignableFrom(Context.Properties._EvaluatableTrigger?.GetType()))
-                Context.Properties._EvaluatableTrigger = EvaluatableDefaults.Get<double>();
-            else if (AnimationLayerHandler.IsTriggerEvaluatableBooleanValueBased(selectedItem) && !typeof(Evaluatable<bool>).IsAssignableFrom(Context.Properties._EvaluatableTrigger?.GetType()))
-                Context.Properties._EvaluatableTrigger = EvaluatableDefaults.Get<bool>();
+            if (AnimationLayerHandler.IsTriggerEvaluatableNumericValueBased(selectedItem) && !typeof(Evaluatable<double>).IsAssignableFrom(Context.Properties.StoredEvaluatableTrigger?.GetType()))
+                Context.Properties.StoredEvaluatableTrigger = EvaluatableDefaults.Get<double>();
+            else if (AnimationLayerHandler.IsTriggerEvaluatableBooleanValueBased(selectedItem) && !typeof(Evaluatable<bool>).IsAssignableFrom(Context.Properties.StoredEvaluatableTrigger?.GetType()))
+                Context.Properties.StoredEvaluatableTrigger = EvaluatableDefaults.Get<bool>();
 
             // Update the evaluatable control
             triggerEvaluatable.EvalType = AnimationLayerHandler.IsTriggerEvaluatableNumericValueBased(selectedItem) ? typeof(double) : typeof(bool);
-            triggerEvaluatable.Expression = Context.Properties._EvaluatableTrigger;
+            triggerEvaluatable.Expression = Context.Properties.StoredEvaluatableTrigger;
         }
 
         private void UpdateUI() {
@@ -179,7 +179,7 @@ namespace AuroraRgb.Settings.Layers.Controls
             if (sender is not CheckBox checkBox) return;
             bool val = checkBox.IsChecked ?? false;
             if (CanSet)
-                Context.Properties._TriggerAnyKey = val;
+                Context.Properties.StoredTriggerAnyKey = val;
 
             // Disable keybind box if allow on any keys
             triggerKeys.IsEnabled = !val;
@@ -189,17 +189,17 @@ namespace AuroraRgb.Settings.Layers.Controls
             if (e.NewValue is not { } sequence) return;
 
             if (CanSet)
-                Context.Properties._TriggerKeySequence = sequence;
+                Context.Properties.StoredTriggerKeySequence = sequence;
         }
 
         private void translateToKey_Checked(object? sender, RoutedEventArgs e) {
             if (CanSet && sender is CheckBox checkBox)
-                Context.Properties._KeyTriggerTranslate = checkBox.IsChecked;
+                Context.Properties.StoredKeyTriggerTranslate = checkBox.IsChecked;
         }
 
         private void stackModeCb_SelectionChanged(object? sender, SelectionChangedEventArgs e) {
             if (CanSet && sender is ComboBox { SelectedValue: AnimationStackMode stackMode })
-                Context.Properties._StackMode = stackMode;
+                Context.Properties.StoredStackMode = stackMode;
         }
 
         private void btnInfo_Click(object? sender, RoutedEventArgs e) {
@@ -209,12 +209,12 @@ namespace AuroraRgb.Settings.Layers.Controls
 
         private void whileKeyHeldTerminate_Checked(object? sender, RoutedEventArgs e) {
             if (CanSet && sender is CheckBox checkBox)
-                Context.Properties._WhileKeyHeldTerminateRunning = checkBox.IsChecked;
+                Context.Properties.StoredWhileKeyHeldTerminateRunning = checkBox.IsChecked;
         }
 
         private void triggerEvaluatable_ExpressionChanged(object? sender, ExpressionChangeEventArgs e) {
             if (CanSet && e.NewExpression is { } expression)
-                Context.Properties._EvaluatableTrigger = expression;
+                Context.Properties.StoredEvaluatableTrigger = expression;
         }
     }
 }

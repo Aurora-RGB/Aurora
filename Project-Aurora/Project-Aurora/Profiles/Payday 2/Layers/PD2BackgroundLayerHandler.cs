@@ -14,113 +14,54 @@ namespace AuroraRgb.Profiles.Payday_2.Layers;
 
 public partial class PD2BackgroundLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _ambientColor;
 
     [JsonProperty("_AmbientColor")]
-    public Color AmbientColor
-    {
-        get => Logic?._AmbientColor ?? _ambientColor ?? Color.Empty;
-        set => _ambientColor = value;
-    }
-
-    private Color? _assaultColor;
+    [LayerProperty]
+    public partial Color AmbientColor { get; set; }
 
     [JsonProperty("_AssaultColor")]
-    public Color AssaultColor
-    {
-        get => Logic?._AssaultColor ?? _assaultColor ?? Color.Empty;
-        set => _assaultColor = value;
-    }
-
-    private Color? _wintersColor;
+    [LayerProperty]
+    public partial Color AssaultColor { get; set; }
 
     [JsonProperty("_WintersColor")]
-    public Color WintersColor
-    {
-        get => Logic?._WintersColor ?? _wintersColor ?? Color.Empty;
-        set => _wintersColor = value;
-    }
-
-    private float? _assaultSpeedMultiplier;
+    [LayerProperty]
+    public partial Color WintersColor { get; set; }
 
     [JsonProperty("_AssaultSpeedMultiplier")]
-    public float AssaultSpeedMultiplier
-    {
-        get => Logic?._AssaultSpeedMultiplier ?? _assaultSpeedMultiplier ?? 0.0F;
-        set => _assaultSpeedMultiplier = value;
-    }
-
-    private Color? _assaultFadeColor;
+    [LayerProperty]
+    public partial float AssaultSpeedMultiplier { get; set; }
 
     [JsonProperty("_AssaultFadeColor")]
-    public Color AssaultFadeColor
-    {
-        get => Logic?._AssaultFadeColor ?? _assaultFadeColor ?? Color.Empty;
-        set => _assaultFadeColor = value;
-    }
-
-    private bool? _assaultAnimationEnabled;
+    [LayerProperty]
+    public partial Color AssaultFadeColor { get; set; }
 
     [JsonProperty("_AssaultAnimationEnabled")]
-    public bool AssaultAnimationEnabled
-    {
-        get => Logic?._AssaultAnimationEnabled ?? _assaultAnimationEnabled ?? false;
-        set => _assaultAnimationEnabled = value;
-    }
-
-    private Color? _lowSuspicionColor;
+    [LayerProperty]
+    public partial bool AssaultAnimationEnabled { get; set; }
 
     [JsonProperty("_LowSuspicionColor")]
-    public Color LowSuspicionColor
-    {
-        get => Logic?._LowSuspicionColor ?? _lowSuspicionColor ?? Color.Empty;
-        set => _lowSuspicionColor = value;
-    }
-
-    private Color? _mediumSuspicionColor;
+    [LayerProperty]
+    public partial Color LowSuspicionColor { get; set; }
 
     [JsonProperty("_MediumSuspicionColor")]
-    public Color MediumSuspicionColor
-    {
-        get => Logic?._MediumSuspicionColor ?? _mediumSuspicionColor ?? Color.Empty;
-        set => _mediumSuspicionColor = value;
-    }
-
-    private Color? _highSuspicionColor;
+    [LayerProperty]
+    public partial Color MediumSuspicionColor { get; set; }
 
     [JsonProperty("_HighSuspicionColor")]
-    public Color HighSuspicionColor
-    {
-        get => Logic?._HighSuspicionColor ?? _highSuspicionColor ?? Color.Empty;
-        set => _highSuspicionColor = value;
-    }
-
-    private bool? _showSuspicion;
+    [LayerProperty]
+    public partial Color HighSuspicionColor { get; set; }
 
     [JsonProperty("_ShowSuspicion")]
-    public bool ShowSuspicion
-    {
-        get => Logic?._ShowSuspicion ?? _showSuspicion ?? false;
-        set => _showSuspicion = value;
-    }
-
-    private PercentEffectType? _suspicionEffectType;
+    [LayerProperty]
+    public partial bool ShowSuspicion { get; set; }
 
     [JsonProperty("_SuspicionEffectType")]
-    public PercentEffectType SuspicionEffectType
-    {
-        get => Logic?._SuspicionEffectType ?? _suspicionEffectType ?? PercentEffectType.AllAtOnce;
-        set => _suspicionEffectType = value;
-    }
-
-    private bool? _peripheralUse;
+    [LayerProperty(PercentEffectType.AllAtOnce)]
+    public partial PercentEffectType SuspicionEffectType { get; set; }
 
     [JsonProperty("_PeripheralUse")]
-    public bool PeripheralUse
-    {
-        get => Logic?._PeripheralUse ?? _peripheralUse ?? false;
-        set => _peripheralUse = value;
-    }
+    [LayerProperty]
+    public partial bool PeripheralUse { get; set; }
 
     public override void Default()
     {

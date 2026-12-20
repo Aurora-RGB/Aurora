@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Drawing;
+using CommunityToolkit.Mvvm.ComponentModel;
 using DrawingColor = System.Drawing.Color;
 using System.Windows.Media;
 using AuroraRgb.Profiles;
@@ -13,13 +13,15 @@ using Color = System.Windows.Media.Color;
 namespace AuroraRgb.Settings.Overrides.Logic;
 
 [JsonObject]
-public class OverrideLookupTable : IOverrideLogic {
+public partial class OverrideLookupTable : ObservableObject, IOverrideLogic {
 
     /// <summary>The type of variable that the user can set as the output when editing entries.</summary>
-    public Type VarType { get; set; }
+    [ObservableProperty]
+    public partial Type VarType { get; set; }
 
     /// <summary>The collection of entries that make up this LookupTable.</summary>
-    public ObservableCollection<LookupTableEntry> LookupTable { get; set; }
+    [ObservableProperty]
+    public partial ObservableCollection<LookupTableEntry> LookupTable { get; set; }
 
     /// <summary>
     /// Creates a new LookupTable.
@@ -36,13 +38,8 @@ public class OverrideLookupTable : IOverrideLogic {
     public OverrideLookupTable(Type type, IEnumerable<LookupTableEntry> lookupTable) {
         VarType = type;
         LookupTable = new ObservableCollection<LookupTableEntry>(lookupTable);
-        LookupTable.CollectionChanged += (_, _) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(LookupTable)));
+        LookupTable.CollectionChanged += (_, _) => OnPropertyChanged(nameof(LookupTable));
     }
-
-    /// <summary>
-    /// Event that fires when the table changes.
-    /// </summary>
-    public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>
     /// Adds a new entry to the LookupTable based on the current VarType

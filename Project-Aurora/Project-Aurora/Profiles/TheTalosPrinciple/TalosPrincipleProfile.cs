@@ -30,8 +30,8 @@ namespace AuroraRgb.Profiles.TheTalosPrinciple
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.LightBlue,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.W, DeviceKeys.A, DeviceKeys.S, DeviceKeys.D })
+                        StoredPrimaryColor = Color.LightBlue,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.W, DeviceKeys.A, DeviceKeys.S, DeviceKeys.D })
                     }
                 }
                 ),
@@ -39,8 +39,8 @@ namespace AuroraRgb.Profiles.TheTalosPrinciple
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.Purple,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.SPACE, DeviceKeys.LEFT_SHIFT, DeviceKeys.H, DeviceKeys.X, DeviceKeys.TAB })
+                        StoredPrimaryColor = Color.Purple,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.SPACE, DeviceKeys.LEFT_SHIFT, DeviceKeys.H, DeviceKeys.X, DeviceKeys.TAB })
                     }
                 }),
                 new Layer("Wrapper Lighting", new WrapperLightsLayerHandler()),

@@ -14,50 +14,26 @@ namespace AuroraRgb.Profiles.Payday_2.Layers;
 
 public partial class PD2StatesLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _downedColor;
 
     [JsonProperty("_DownedColor")]
-    public Color DownedColor
-    {
-        get => Logic?._DownedColor ?? _downedColor ?? Color.Empty;
-        set => _downedColor = value;
-    }
-
-    private Color? _arrestedColor;
+    [LayerProperty]
+    public partial Color DownedColor { get; set; }
 
     [JsonProperty("_ArrestedColor")]
-    public Color ArrestedColor
-    {
-        get => Logic?._ArrestedColor ?? _arrestedColor ?? Color.Empty;
-        set => _arrestedColor = value;
-    }
-
-    private Color? _swanSongColor;
+    [LayerProperty]
+    public partial Color ArrestedColor { get; set; }
 
     [JsonProperty("_SwanSongColor")]
-    public Color SwanSongColor
-    {
-        get => Logic?._SwanSongColor ?? _swanSongColor ?? Color.Empty;
-        set => _swanSongColor = value;
-    }
-
-    private bool? _showSwanSong;
+    [LayerProperty]
+    public partial Color SwanSongColor { get; set; }
 
     [JsonProperty("_ShowSwanSong")]
-    public bool ShowSwanSong
-    {
-        get => Logic?._ShowSwanSong ?? _showSwanSong ?? false;
-        set => _showSwanSong = value;
-    }
-
-    private float? _swanSongSpeedMultiplier;
+    [LayerProperty]
+    public partial bool ShowSwanSong { get; set; }
 
     [JsonProperty("_SwanSongSpeedMultiplier")]
-    public float SwanSongSpeedMultiplier
-    {
-        get => Logic?._SwanSongSpeedMultiplier ?? _swanSongSpeedMultiplier ?? 0.0F;
-        set => _swanSongSpeedMultiplier = value;
-    }
+    [LayerProperty]
+    public partial float SwanSongSpeedMultiplier { get; set; }
 
     public override void Default()
     {

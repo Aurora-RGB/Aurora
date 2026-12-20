@@ -24,7 +24,7 @@ namespace AuroraRgb.Profiles.LeagueOfLegends
                 {
                     Properties = new SolidFillLayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.FromArgb(200, 0, 0, 0)
+                        StoredPrimaryColor = Color.FromArgb(200, 0, 0, 0)
                     }
                 }, InGameAnd(new BooleanGSIBoolean("Player/IsDead"))),
                 GetSpellLayer("D", DK.D),
@@ -44,17 +44,17 @@ namespace AuroraRgb.Profiles.LeagueOfLegends
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.FromArgb(79, 234, 255),
-                        _Sequence = new KeySequence(new DK[] { DK.B })
+                        StoredPrimaryColor = Color.FromArgb(79, 234, 255),
+                        StoredSequence = new KeySequence(new DK[] { DK.B })
                     }
                 }, EnabledWhen(new BooleanGSIBoolean("Match/InGame"))),
                 new Layer("LowHealth", new BreathingLayerHandler()
                 {
                     Properties = new BreathingLayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.Red,
+                        StoredPrimaryColor = Color.Red,
                         SecondaryColor = Color.Black, 
-                        _Sequence = new KeySequence(new FreeFormObject(0f,0f,820f,215f)),
+                        StoredSequence = new KeySequence(new FreeFormObject(0f,0f,820f,215f)),
                         EffectSpeed = 6
                     }
                 }, EnabledWhen(new BooleanAnd( new Evaluatable <bool>[]{
@@ -65,9 +65,9 @@ namespace AuroraRgb.Profiles.LeagueOfLegends
                 {
                     Properties = new PercentLayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.Green,
+                        StoredPrimaryColor = Color.Green,
                         SecondaryColor = Color.Black,
-                        _Sequence = new KeySequence(new DK[] { DK.F1, DK.F2, DK.F3, DK.F4, DK.F5, DK.F6, DK.F7, DK.F8, DK.F9, DK.F10, DK.F11, DK.F12 }),
+                        StoredSequence = new KeySequence(new DK[] { DK.F1, DK.F2, DK.F3, DK.F4, DK.F5, DK.F6, DK.F7, DK.F8, DK.F9, DK.F10, DK.F11, DK.F12 }),
                         VariablePath = new VariablePath("Player/ChampionStats/HealthCurrent"),
                         MaxVariablePath = new VariablePath("Player/ChampionStats/HealthMax")
                     }
@@ -76,9 +76,9 @@ namespace AuroraRgb.Profiles.LeagueOfLegends
                 {
                     Properties = new PercentLayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.DarkBlue,
+                        StoredPrimaryColor = Color.DarkBlue,
                         SecondaryColor = Color.Black,
-                        _Sequence = new KeySequence(new DK[] { DK.Z, DK.X, DK.C, DK.V, DK.B, DK.N, DK.M, DK.COMMA, DK.PERIOD, DK.FORWARD_SLASH }),
+                        StoredSequence = new KeySequence(new DK[] { DK.Z, DK.X, DK.C, DK.V, DK.B, DK.N, DK.M, DK.COMMA, DK.PERIOD, DK.FORWARD_SLASH }),
                         VariablePath = new VariablePath("Player/ChampionStats/ResourceCurrent"),
                         MaxVariablePath = new VariablePath("Player/ChampionStats/ResourceMax")
                     }
@@ -89,7 +89,7 @@ namespace AuroraRgb.Profiles.LeagueOfLegends
 
         public static OverrideLogicBuilder InGameAnd(Evaluatable<bool> eval)
         {
-            return new OverrideLogicBuilder().SetDynamicBoolean("_Enabled",
+            return new OverrideLogicBuilder().SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled),
                 new BooleanAnd(
                     new Evaluatable<bool>[] {
                         new BooleanGSIBoolean("Match/InGame"),
@@ -101,7 +101,7 @@ namespace AuroraRgb.Profiles.LeagueOfLegends
 
         public static OverrideLogicBuilder EnabledWhen(Evaluatable<bool> condition)
         {
-            return new OverrideLogicBuilder().SetDynamicBoolean("_Enabled", condition);
+            return new OverrideLogicBuilder().SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), condition);
         }
 
         public static Layer GetItemLayer(string name, string item, DK key)
@@ -110,13 +110,13 @@ namespace AuroraRgb.Profiles.LeagueOfLegends
             {
                 Properties = new LayerHandlerProperties()
                 {
-                    _PrimaryColor = Color.Transparent,
-                    _Sequence = new KeySequence(new DK[] { key })
+                    StoredPrimaryColor = Color.Transparent,
+                    StoredSequence = new KeySequence(new DK[] { key })
                 }
             },
             new OverrideLogicBuilder()
-                .SetDynamicBoolean("_Enabled", new BooleanGSIBoolean("Match/InGame"))
-                .SetLookupTable("_PrimaryColor", new OverrideLookupTableBuilder<Color>()
+                .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanGSIBoolean("Match/InGame"))
+                .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor), new OverrideLookupTableBuilder<Color>()
                     .AddEntry(Color.White, new BooleanGSIBoolean(item + "/CanUse"))
                     .AddEntry(Color.FromArgb(75, 75, 75), new BooleanGSIBoolean(item + "/HasItem"))
                 )
@@ -129,8 +129,8 @@ namespace AuroraRgb.Profiles.LeagueOfLegends
             {
                 Properties = new LayerHandlerProperties()
                 {
-                    _PrimaryColor = Color.Orange,
-                    _Sequence = new KeySequence(new DK[] { key })
+                    StoredPrimaryColor = Color.Orange,
+                    StoredSequence = new KeySequence(new DK[] { key })
                 }
             }, EnabledWhen(new BooleanGSIBoolean("Player/Abilities/" + ability + "/Learned")));
         }
@@ -141,11 +141,11 @@ namespace AuroraRgb.Profiles.LeagueOfLegends
             {
                 Properties = new LayerHandlerProperties()
                 {
-                    _PrimaryColor = Color.Transparent,
-                    _Sequence = new KeySequence(new DK[] { key })
+                    StoredPrimaryColor = Color.Transparent,
+                    StoredSequence = new KeySequence(new DK[] { key })
                 }
             }, new OverrideLogicBuilder()
-                .SetLookupTable("_PrimaryColor", new OverrideLookupTableBuilder<Color>()
+                .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor), new OverrideLookupTableBuilder<Color>()
                         .AddEntry(Color.FromArgb(255, 204, 0), new BooleanGSIEnum("Player/Spell" + spell, SummonerSpell.Flash))
                         .AddEntry(Color.FromArgb(255, 0, 0), new BooleanGSIEnum("Player/Spell" + spell, SummonerSpell.Ignite))
                         .AddEntry(Color.FromArgb(0, 255, 0), new BooleanGSIEnum("Player/Spell" + spell, SummonerSpell.Heal))

@@ -69,10 +69,6 @@
         <PackageReference Include="Extended.Wpf.Toolkit" />
         <PackageReference Include="FastMember" />
         <PackageReference Include="FluentWPF" />
-        <PackageReference Include="Fody">
-          <PrivateAssets>all</PrivateAssets>
-          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-        </PackageReference>
         <PackageReference Include="iCUE-ReverseEngineeredServer" />
         <PackageReference Include="JetBrains.Annotations" />
         <PackageReference Include="JsonSubTypes" />
@@ -91,7 +87,6 @@
         <PackageReference Include="Nito.AsyncEx.Coordination" />
         <PackageReference Include="obs-websocket-dotnet" />
         <PackageReference Include="Octokit" />
-        <PackageReference Include="PropertyChanged.Fody" />
         <PackageReference Include="Raffinert.EmbeddedResourceAccessGenerator">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>build; contentfiles; analyzers; buildtransitive</IncludeAssets>

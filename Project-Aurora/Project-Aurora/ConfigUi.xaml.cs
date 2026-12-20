@@ -28,14 +28,12 @@ using AuroraRgb.Utils;
 using Common;
 using Common.Devices;
 using Common.Utils;
-using PropertyChanged;
 using Application = AuroraRgb.Profiles.Application;
 using Brushes = System.Windows.Media.Brushes;
 using MediaColor = System.Windows.Media.Color;
 
 namespace AuroraRgb;
 
-[DoNotNotify]
 sealed partial class ConfigUi : INotifyPropertyChanged, IDisposable
 {
     private readonly  Control_Settings _settingsControl;

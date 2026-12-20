@@ -39,117 +39,50 @@ public partial class EliteDangerousKeyBindsHandlerProperties : LayerHandlerPrope
 
     public Color OtherColor => Logic?._OtherColor ?? _otherColor ?? Color.Empty;
 
-    private Color? _hudModeCombatColor;
 
-    public Color HudModeCombatColor
-    {
-        get => Logic?._HudModeCombatColor ?? _hudModeCombatColor ?? Color.Empty;
-        set => _hudModeCombatColor = value;
-    }
+    [LayerProperty]
+    public partial Color HudModeCombatColor { get; set; }
 
-    private Color? _hudModeDiscoveryColor;
 
-    public Color HudModeDiscoveryColor
-    {
-        get => Logic?._HudModeDiscoveryColor ?? _hudModeDiscoveryColor ?? Color.Empty;
-        set => _hudModeCombatColor = value;
-    }
+    [LayerProperty]
+    public partial Color HudModeDiscoveryColor { get; set; }
 
-    private Color? _uiColor;
 
-    public Color UiColor
-    {
-        get => Logic?._UiColor ?? _uiColor ?? Color.Empty;
-        set => _uiColor = value;
-    }
+    [LayerProperty]
+    public partial Color UiColor { get; set; }
 
-    private Color? _uiAltColor;
+    [LayerProperty]
+    public partial Color UiAltColor { get; set; }
 
-    public Color UiAltColor
-    {
-        get => Logic?._UiAltColor ?? _uiAltColor ?? Color.Empty;
-        set => _uiAltColor = value;
-    }
+    [LayerProperty]
+    public partial Color ShipStuffColor { get; set; }
 
-    private Color? _shipStuffColor;
+    [LayerProperty]
+    public partial Color CameraColor { get; set; }
 
-    public Color ShipStuffColor
-    {
-        get => Logic?._ShipStuffColor ?? _shipStuffColor ?? Color.Empty;
-        set => _shipStuffColor = value;
-    }
+    [LayerProperty]
+    public partial Color DefenceColor { get; set; }
 
-    private Color? _cameraColor;
+    [LayerProperty]
+    public partial Color OffenceColor { get; set; }
 
-    public Color CameraColor
-    {
-        get => Logic?._CameraColor ?? _cameraColor ?? Color.Empty;
-        set => _cameraColor = value;
-    }
+    [LayerProperty]
+    public partial Color MovementSpeedColor { get; set; }
 
-    private Color? _defenceColor;
+    [LayerProperty]
+    public partial Color MovementSecondaryColor { get; set; }
 
-    public Color DefenceColor
-    {
-        get => Logic?._DefenceColor ?? _defenceColor ?? Color.Empty;
-        set => _defenceColor = value;
-    }
+    [LayerProperty]
+    public partial Color WingColor { get; set; }
 
-    private Color? _offenceColor;
+    [LayerProperty]
+    public partial Color NavigationColor { get; set; }
 
-    public Color OffenceColor
-    {
-        get => Logic?._OffenceColor ?? _offenceColor ?? Color.Empty;
-        set => _offenceColor = value;
-    }
+    [LayerProperty]
+    public partial Color ModeEnableColor { get; set; }
 
-    private Color? _movementSpeedColor;
-
-    public Color MovementSpeedColor
-    {
-        get => Logic?._MovementSpeedColor ?? _movementSpeedColor ?? Color.Empty;
-        set => _movementSpeedColor = value;
-    }
-
-    private Color? _movementSecondaryColor;
-
-    public Color MovementSecondaryColor
-    {
-        get => Logic?._MovementSecondaryColor ?? _movementSecondaryColor ?? Color.Empty;
-        set => _movementSecondaryColor = value;
-    }
-
-    private Color? _wingColor;
-
-    public Color WingColor
-    {
-        get => Logic?._WingColor ?? _wingColor ?? Color.Empty;
-        set => _wingColor = value;
-    }
-
-    private Color? _navigationColor;
-
-    public Color NavigationColor
-    {
-        get => Logic?._NavigationColor ?? _navigationColor ?? Color.Empty;
-        set => _navigationColor = value;
-    }
-
-    private Color? _modeEnableColor;
-
-    public Color ModeEnableColor
-    {
-        get => Logic?._ModeEnableColor ?? _modeEnableColor ?? Color.Empty;
-        set => _modeEnableColor = value;
-    }
-
-    private Color? _modeDisableColor;
-
-    public Color ModeDisableColor
-    {
-        get => Logic?._ModeDisableColor ?? _modeDisableColor ?? Color.Empty;
-        set => _modeDisableColor = value;
-    }
+    [LayerProperty]
+    public partial Color ModeDisableColor { get; set; }
     
     public EliteDangerousKeyBindsHandlerProperties(){}
 

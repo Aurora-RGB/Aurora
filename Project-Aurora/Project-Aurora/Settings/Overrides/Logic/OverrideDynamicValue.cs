@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
 using System.Windows.Controls;
 using System.Windows.Media;
 using AuroraRgb.Profiles;
 using Common.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
@@ -15,7 +15,7 @@ namespace AuroraRgb.Settings.Overrides.Logic;
 /// This differs from the lookup table as non-discrete values can be used instead.
 /// </summary>
 [JsonObject]
-public class OverrideDynamicValue : IOverrideLogic
+public partial class OverrideDynamicValue : ObservableObject, IOverrideLogic
 {
     private const string Value = "Value";
 
@@ -52,9 +52,6 @@ public class OverrideDynamicValue : IOverrideLogic
 
     #endregion
 
-    /// <summary>Event for when a property changes.</summary>
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     #region Properties
 
     /// <summary>The type of variable being handled by the dynamic value logic.</summary>
@@ -63,6 +60,9 @@ public class OverrideDynamicValue : IOverrideLogic
         get;
         set
         {
+            if (field == value)
+                return;
+
             if ((value.IsClass || value.IsValueType) && !value.IsPrimitive)
             {
                 _value = new Lazy<object>(() =>
@@ -75,12 +75,14 @@ public class OverrideDynamicValue : IOverrideLogic
             }
 
             field = value;
+            OnPropertyChanged();
         }
     }
 
     /// <summary>A dictionary of all parameters to be passed to the constructing method for this dynamic value property.
     /// The key is the name of the variable and the value is the IEvaluatable instance as specified in the typeDynamicDefMap.</summary>
-    public Dictionary<string, IEvaluatable> ConstructorParameters { get; set; }
+    [ObservableProperty]
+    public partial Dictionary<string, IEvaluatable> ConstructorParameters { get; set; }
 
     private Lazy<object> _value = new();
 

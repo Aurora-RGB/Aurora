@@ -10,26 +10,14 @@ namespace AuroraRgb.Profiles.Discord.Layers;
 
 public partial class DiscordVoiceActivityLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _defaultColor;
-    public Color DefaultColor
-    {
-        get => Logic?._DefaultColor ?? _defaultColor ?? Color.Empty;
-        set => _defaultColor = value;
-    }
+    [LayerProperty]
+    public partial Color DefaultColor { get; set; }
 
-    private Color? _speakingColor;
-    public Color SpeakingColor
-    {
-        get => Logic?.SpeakingColor ?? _speakingColor ?? Color.Empty;
-        set => _speakingColor = value;
-    }
+    [LayerProperty]
+    public partial Color SpeakingColor { get; set; }
 
-    private Color? _mutedColor;
-    public Color MutedColor
-    {
-        get => Logic?.MutedColor ?? _mutedColor ?? Color.Empty;
-        set => _mutedColor = value;
-    }
+    [LayerProperty]
+    public partial Color MutedColor { get; set; }
 
     public override void Default()
     {
@@ -52,7 +40,7 @@ public class DiscordVoiceActivityLayerHandler() : LayerHandler<DiscordVoiceActiv
             LayerEditorField.For("Speaking Color", (DiscordVoiceActivityLayerHandlerProperties properties) => properties.SpeakingColor),
             LayerEditorField.For("Default Color", (DiscordVoiceActivityLayerHandlerProperties properties) => properties.DefaultColor)),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (DiscordVoiceActivityLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (DiscordVoiceActivityLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "Discord - Voice Activity" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

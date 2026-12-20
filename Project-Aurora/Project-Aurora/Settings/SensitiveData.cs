@@ -1,10 +1,8 @@
 ﻿using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
-using PropertyChanged;
 
 namespace AuroraRgb.Settings;
 
-[DoNotNotify]
 public partial class SensitiveData : ObservableObject
 {
     public static readonly string ConfigFile = Path.Combine(Global.AppDataDirectory, "Sensitive.json");

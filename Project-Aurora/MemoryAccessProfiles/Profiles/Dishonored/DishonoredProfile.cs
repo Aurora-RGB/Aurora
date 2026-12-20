@@ -22,10 +22,10 @@ public class DishonoredProfile : ApplicationProfile
             {
                 Properties = new PercentLayerHandlerProperties()
                 {
-                    _PrimaryColor = Color.Red,
+                    StoredPrimaryColor = Color.Red,
                     SecondaryColor = Color.FromArgb(255,70,0,0),
                     PercentType = PercentEffectType.Progressive_Gradual,
-                    _Sequence = new KeySequence(new DeviceKeys[] {
+                    StoredSequence = new KeySequence(new DeviceKeys[] {
                         DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE, DeviceKeys.FOUR, DeviceKeys.FIVE,
                         DeviceKeys.SIX, DeviceKeys.SEVEN, DeviceKeys.EIGHT, DeviceKeys.NINE, DeviceKeys.ZERO,
                         DeviceKeys.MINUS, DeviceKeys.EQUALS
@@ -40,10 +40,10 @@ public class DishonoredProfile : ApplicationProfile
             {
                 Properties = new PercentLayerHandlerProperties()
                 {
-                    _PrimaryColor =  Color.Blue,
+                    StoredPrimaryColor =  Color.Blue,
                     SecondaryColor = Color.FromArgb(255,0,0,70),
                     PercentType = PercentEffectType.Progressive_Gradual,
-                    _Sequence = new KeySequence(new DeviceKeys[] {
+                    StoredSequence = new KeySequence(new DeviceKeys[] {
                         DeviceKeys.F1, DeviceKeys.F2, DeviceKeys.F3, DeviceKeys.F4,
                         DeviceKeys.F5, DeviceKeys.F6, DeviceKeys.F7, DeviceKeys.F8,
                         DeviceKeys.F9, DeviceKeys.F10, DeviceKeys.F11, DeviceKeys.F12
@@ -58,10 +58,10 @@ public class DishonoredProfile : ApplicationProfile
             {
                 Properties = new PercentLayerHandlerProperties()
                 {
-                    _PrimaryColor =  Color.Blue,
+                    StoredPrimaryColor =  Color.Blue,
                     SecondaryColor = Color.FromArgb(255,0,0,70),
                     PercentType = PercentEffectType.Progressive,
-                    _Sequence = new KeySequence(new DeviceKeys[] {
+                    StoredSequence = new KeySequence(new DeviceKeys[] {
                         DeviceKeys.DELETE, DeviceKeys.END, DeviceKeys.PAGE_DOWN,
                         DeviceKeys.INSERT, DeviceKeys.HOME, DeviceKeys.PAGE_UP,
                         DeviceKeys.PRINT_SCREEN, DeviceKeys.SCROLL_LOCK, DeviceKeys.PAUSE_BREAK
@@ -76,10 +76,10 @@ public class DishonoredProfile : ApplicationProfile
             {
                 Properties = new PercentLayerHandlerProperties()
                 {
-                    _PrimaryColor =  Color.Red,
+                    StoredPrimaryColor =  Color.Red,
                     SecondaryColor = Color.FromArgb(255,70,0,0),
                     PercentType = PercentEffectType.Progressive,
-                    _Sequence = new KeySequence(new DeviceKeys[] {
+                    StoredSequence = new KeySequence(new DeviceKeys[] {
                         DeviceKeys.NUM_ONE, DeviceKeys.NUM_TWO, DeviceKeys.NUM_THREE, DeviceKeys.NUM_FOUR,
                         DeviceKeys.NUM_FIVE, DeviceKeys.NUM_SIX, DeviceKeys.NUM_SEVEN, DeviceKeys.NUM_EIGHT,
                         DeviceKeys.NUM_NINE
@@ -93,7 +93,7 @@ public class DishonoredProfile : ApplicationProfile
             new Layer("Background", new SolidFillLayerHandler(){
                 Properties = new SolidFillLayerHandlerProperties()
                 {
-                    _PrimaryColor = Color.Gray
+                    StoredPrimaryColor = Color.Gray
                 }
             })
         };

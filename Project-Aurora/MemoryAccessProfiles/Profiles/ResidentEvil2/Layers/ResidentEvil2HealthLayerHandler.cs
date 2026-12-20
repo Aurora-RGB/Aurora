@@ -21,15 +21,17 @@ public partial class ResidentEvil2HealthLayerHandlerProperties : LayerHandlerPro
         Scanning = 1
     }
 
-    public HealthDisplayType? _DisplayType { get; set; }
+    [JsonProperty("_DisplayType")]
+    [LayerProperty(Stored = true, NotifyPropertyChangedFor = nameof(DisplayType))]
+    public partial HealthDisplayType? StoredDisplayType { get; set; }
 
     [JsonIgnore]
-    public HealthDisplayType DisplayType { get { return Logic?._DisplayType ?? _DisplayType ?? HealthDisplayType.Static; } }
+    public HealthDisplayType DisplayType => Logic?.DisplayType ?? StoredDisplayType ?? HealthDisplayType.Static;
 
     public override void Default()
     {
         base.Default();
-        this._DisplayType = HealthDisplayType.Static;
+        this.StoredDisplayType = HealthDisplayType.Static;
     }
 
 }

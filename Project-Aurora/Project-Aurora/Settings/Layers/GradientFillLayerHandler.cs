@@ -10,30 +10,28 @@ namespace AuroraRgb.Settings.Layers
 {
     public partial class GradientFillLayerHandlerProperties : LayerHandlerProperties2Color
     {
-        private LayerEffectConfig _gradientConfig;
 
         [JsonProperty("_GradientConfig")]
         [LogicOverridable("Gradient")]
-        public LayerEffectConfig GradientConfig
-        {
-            get => Logic?._GradientConfig ?? _gradientConfig;
-            set => _gradientConfig = value;
-        }
+        [LayerProperty]
+        public partial LayerEffectConfig GradientConfig { get; set; }
 
-        public bool? _FillEntireKeyboard { get; set; }
+        [JsonProperty("_FillEntireKeyboard")]
+        [LayerProperty(Stored = true, NotifyPropertyChangedFor = nameof(FillEntireKeyboard))]
+        public partial bool? StoredFillEntireKeyboard { get; set; }
 
         [JsonIgnore]
-        public bool FillEntireKeyboard => Logic?._FillEntireKeyboard ?? _FillEntireKeyboard ?? false;
+        public bool FillEntireKeyboard => Logic?.FillEntireKeyboard ?? StoredFillEntireKeyboard ?? false;
 
         public override void Default()
         {
             base.Default();
             _gradientConfig = new LayerEffectConfig(CommonColorUtils.GenerateRandomColor(), CommonColorUtils.GenerateRandomColor()) { AnimationType = AnimationType.None };
-            _FillEntireKeyboard = false;
+            StoredFillEntireKeyboard = false;
         }
     }
 
-    [LogicOverrideIgnoreProperty("_PrimaryColor")]
+    [LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredPrimaryColor))]
     [LogicOverrideIgnoreProperty("SecondaryColor")]
     public class GradientFillLayerHandler : LayerHandler<GradientFillLayerHandlerProperties>, ILayerEditorSource
     {
@@ -47,9 +45,9 @@ namespace AuroraRgb.Settings.Layers
                     with { GradientPresets = true },
                 LayerEditorField.For("Effect Speed", (GradientFillLayerHandlerProperties properties) => properties.GradientConfig.Speed)
                     with { Number = new(1, 10, 0.25) { Slider = true, Format = "x {0:0.##}" } },
-                LayerEditorField.For("Fill entire keyboard canvas", (GradientFillLayerHandlerProperties properties) => properties._FillEntireKeyboard)),
+                LayerEditorField.For("Fill entire keyboard canvas", (GradientFillLayerHandlerProperties properties) => properties.StoredFillEntireKeyboard)),
             new LayerEditorColumn(
-                LayerEditorField.For("Affected Keys", (GradientFillLayerHandlerProperties properties) => properties._Sequence)
+                LayerEditorField.For("Affected Keys", (GradientFillLayerHandlerProperties properties) => properties.StoredSequence)
                     with { RecordingTag = "SolidColorLayer" }));
 
         public LayerEditorDefinition GetEditorDefinition() => Definition;

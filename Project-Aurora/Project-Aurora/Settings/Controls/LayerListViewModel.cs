@@ -2,12 +2,10 @@ using System;
 using System.Collections.ObjectModel;
 using AuroraRgb.Settings.Layers;
 using CommunityToolkit.Mvvm.ComponentModel;
-using PropertyChanged;
 using Application = AuroraRgb.Profiles.Application;
 
 namespace AuroraRgb.Settings.Controls;
 
-[DoNotNotify]
 public sealed class LayerListViewModel(string title, string? hint = null) : ObservableObject
 {
     public string Title { get; } = title;

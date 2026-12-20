@@ -14,16 +14,16 @@ public partial class SolidFillLayerHandlerProperties : LayerHandlerProperties
     public override void Default()
     {
         base.Default();
-        _PrimaryColor = CommonColorUtils.GenerateRandomColor();
+        StoredPrimaryColor = CommonColorUtils.GenerateRandomColor();
     }
 }
 
-[LogicOverrideIgnoreProperty("_Sequence")]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredSequence))]
 public sealed class SolidFillLayerHandler() : LayerHandler<SolidFillLayerHandlerProperties>("SolidFillLayerHandler"), ILayerEditorSource
 {
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
-            LayerEditorField.For("Color", (SolidFillLayerHandlerProperties properties) => properties._PrimaryColor)));
+            LayerEditorField.For("Color", (SolidFillLayerHandlerProperties properties) => properties.StoredPrimaryColor)));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;
 

@@ -10,38 +10,22 @@ using Newtonsoft.Json;
 namespace AuroraRgb.Profiles.ETS2.Layers;
 
 public partial class Ets2BlinkerLayerHandlerProperties : LayerHandlerProperties2Color {
-    private Color? _blinkerOffColor;
 
     [JsonProperty("_BlinkerOffColor")]
-    public Color BlinkerOffColor
-    {
-        get => Logic?._BlinkerOffColor ?? _blinkerOffColor ?? Color.Empty;
-        set => _blinkerOffColor = value;
-    }
+    [LayerProperty]
+    public partial Color BlinkerOffColor { get; set; }
 
-    private Color? _blinkerOnColor;
     [JsonProperty("_BlinkerOnColor")]
-    public Color BlinkerOnColor
-    {
-        get => Logic?._BlinkerOnColor ?? _blinkerOnColor ?? Color.Empty;
-        set => _blinkerOnColor = value;
-    }
+    [LayerProperty]
+    public partial Color BlinkerOnColor { get; set; }
 
-    private KeySequence? _leftBlinkerSequence;
     [JsonProperty("_LeftBlinkerSequence")]
-    public KeySequence LeftBlinkerSequence
-    {
-        get => Logic?._LeftBlinkerSequence ?? _leftBlinkerSequence ?? new KeySequence();
-        set => _leftBlinkerSequence = value;
-    }
+    [LayerProperty(NewFallback = true)]
+    public partial KeySequence LeftBlinkerSequence { get; set; }
 
-    private KeySequence? _rightBlinkerSequence;
     [JsonProperty("_RightBlinkerSequence")]
-    public KeySequence RightBlinkerSequence
-    {
-        get => Logic?._RightBlinkerSequence ?? _rightBlinkerSequence ?? new KeySequence();
-        set => _rightBlinkerSequence = value;
-    }
+    [LayerProperty(NewFallback = true)]
+    public partial KeySequence RightBlinkerSequence { get; set; }
 
     public override void Default() {
         base.Default();

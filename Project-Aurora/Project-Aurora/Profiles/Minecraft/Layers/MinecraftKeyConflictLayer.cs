@@ -15,12 +15,11 @@ public partial class MinecraftKeyConflictLayerProperties : LayerHandlerPropertie
     // SecondaryColor -> Hard conflict
     // TertiaryColor -> Soft conflict
 
+    private Color _tertiaryColor;
+
     [JsonProperty("_TertiaryColor")]
-    public Color TertiaryColor
-    {
-        get => Logic?._tertiaryColor ?? field;
-        set;
-    }
+    [LayerProperty]
+    public partial Color TertiaryColor { get; set; }
 
     public override void Default() {
         base.Default();
@@ -37,7 +36,7 @@ public sealed class MinecraftKeyConflictLayerHandler() : LayerHandler<MinecraftK
 
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
-            LayerEditorField.For("No Conflict", (MinecraftKeyConflictLayerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("No Conflict", (MinecraftKeyConflictLayerProperties properties) => properties.StoredPrimaryColor),
             LayerEditorField.For("Hard Conflict", (MinecraftKeyConflictLayerProperties properties) => properties.SecondaryColor),
             LayerEditorField.For("Soft Conflict", (MinecraftKeyConflictLayerProperties properties) => properties.TertiaryColor)));
 

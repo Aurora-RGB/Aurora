@@ -42,17 +42,17 @@ public class DesktopProfile : ApplicationProfile
             {
                 Properties = new SolidFillLayerHandlerProperties
                 {
-                    _PrimaryColor = Color.FromArgb(127, 255, 255, 0),
+                    StoredPrimaryColor = Color.FromArgb(127, 255, 255, 0),
                 },
             }, new OverrideLogicBuilder()
-                .SetDynamicBoolean(nameof(LayerHandlerProperties._Enabled),
+                .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled),
                     new BooleanGSIBoolean("Desktop/NightLightEnabled")
                 )
                 .SetLookupTable(nameof(LayerHandlerProperties.RenderMode),
                     new OverrideLookupTableBuilder<RenderMode>()
                         .AddEntry(RenderMode.Multiply, new BooleanConstant(true))
                 )
-                .SetDynamicColor(nameof(LayerHandlerProperties._PrimaryColor),
+                .SetDynamicColor(nameof(LayerHandlerProperties.StoredPrimaryColor),
                     new NumberConstant(1),
                     new NumberConstant(1),
                     new NumberGSINumeric("Desktop/NightLightColorG"),
@@ -67,7 +67,7 @@ public class DesktopProfile : ApplicationProfile
         {
             Properties = new PercentGradientLayerHandlerProperties
             {
-                _Sequence = new KeySequence([
+                StoredSequence = new KeySequence([
                     DeviceKeys.VOLUME_MUTE, DeviceKeys.VOLUME_UP, DeviceKeys.VOLUME_DOWN
                 ]),
                 PercentType = PercentEffectType.AllAtOnce,
@@ -94,13 +94,13 @@ public class DesktopProfile : ApplicationProfile
         {
             Properties = new LayerHandlerProperties
             {
-                _PrimaryColor = Color.Yellow,
-                _Sequence = new KeySequence([
+                StoredPrimaryColor = Color.Yellow,
+                StoredSequence = new KeySequence([
                     DeviceKeys.MEDIA_PLAY, DeviceKeys.MEDIA_PLAY_PAUSE
                 ]),
             },
         }, new OverrideLogicBuilder()
-            .SetDynamicBoolean(nameof(LayerHandlerProperties._Enabled),
+            .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled),
                 new BooleanGSIBoolean("LocalPCInfo/Media/MediaPlaying")
             ));
     }
@@ -111,13 +111,13 @@ public class DesktopProfile : ApplicationProfile
         {
             Properties = new LayerHandlerProperties
             {
-                _PrimaryColor = Color.Lime,
-                _Sequence = new KeySequence([
+                StoredPrimaryColor = Color.Lime,
+                StoredSequence = new KeySequence([
                     DeviceKeys.MEDIA_PLAY, DeviceKeys.MEDIA_PLAY_PAUSE
                 ]),
             },
         }, new OverrideLogicBuilder()
-            .SetDynamicBoolean(nameof(LayerHandlerProperties._Enabled),
+            .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled),
                 new BooleanAnd(
                 [
                     new BooleanGSIBoolean("LocalPCInfo/Media/HasMedia"), new BooleanNot(new BooleanGSIBoolean("LocalPCInfo/Media/MediaPlaying"))
@@ -131,12 +131,12 @@ public class DesktopProfile : ApplicationProfile
         {
             Properties = new LayerHandlerProperties
             {
-                _PrimaryColor = Color.Lime,
-                _Sequence = new KeySequence([
+                StoredPrimaryColor = Color.Lime,
+                StoredSequence = new KeySequence([
                     DeviceKeys.MEDIA_NEXT
                 ]),
             },
-        }, new OverrideLogicBuilder().SetDynamicBoolean("_Enabled",
+        }, new OverrideLogicBuilder().SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled),
             new BooleanGSIBoolean("LocalPCInfo/Media/HasNextMedia")
         ));
     }
@@ -147,12 +147,12 @@ public class DesktopProfile : ApplicationProfile
         {
             Properties = new LayerHandlerProperties
             {
-                _PrimaryColor = Color.Lime,
-                _Sequence = new KeySequence([
+                StoredPrimaryColor = Color.Lime,
+                StoredSequence = new KeySequence([
                     DeviceKeys.MEDIA_PREVIOUS
                 ]),
             },
-        }, new OverrideLogicBuilder().SetDynamicBoolean("_Enabled",
+        }, new OverrideLogicBuilder().SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled),
             new BooleanGSIBoolean("LocalPCInfo/Media/HasPreviousMedia")
         ));
     }
@@ -163,8 +163,8 @@ public class DesktopProfile : ApplicationProfile
         {
             Properties = new LayerHandlerProperties
             {
-                _PrimaryColor = Color.Red,
-                _Sequence = new KeySequence([
+                StoredPrimaryColor = Color.Red,
+                StoredSequence = new KeySequence([
                     DeviceKeys.VOLUME_MUTE,
                     DeviceKeys.MEDIA_PREVIOUS,
                     DeviceKeys.MEDIA_PLAY, DeviceKeys.MEDIA_PLAY_PAUSE,
@@ -172,7 +172,7 @@ public class DesktopProfile : ApplicationProfile
                     DeviceKeys.MEDIA_NEXT
                 ]),
             },
-        }, new OverrideLogicBuilder().SetDynamicBoolean("_Enabled",
+        }, new OverrideLogicBuilder().SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled),
             new BooleanGSIBoolean("LocalPCInfo/Media/HasMedia")
         ));
     }
@@ -196,7 +196,7 @@ public class DesktopProfile : ApplicationProfile
         AddOverlays();
 
         var accentColorOverride = new OverrideLogicBuilder()
-            .SetDynamicColor(nameof(LayerHandlerProperties._PrimaryColor),
+            .SetDynamicColor(nameof(LayerHandlerProperties.StoredPrimaryColor),
                 new NumberMathsOperation(new NumberGSINumeric("LocalPCInfo/Desktop/AccentA"), MathsOperator.Div, new NumberConstant(255)),
                 new NumberMathsOperation(new NumberGSINumeric("LocalPCInfo/Desktop/AccentR"), MathsOperator.Div, new NumberConstant(255)),
                 new NumberMathsOperation(new NumberGSINumeric("LocalPCInfo/Desktop/AccentG"), MathsOperator.Div, new NumberConstant(255)),
@@ -209,10 +209,10 @@ public class DesktopProfile : ApplicationProfile
             {
                 Properties = new LockColourLayerHandlerProperties
                 {
-                    _ToggledKey = Keys.NumLock,
-                    _PrimaryColor = CommonColorUtils.FastColor(108, 20, 255),
+                    StoredToggledKey = Keys.NumLock,
+                    StoredPrimaryColor = CommonColorUtils.FastColor(108, 20, 255),
                     SecondaryColor = CommonColorUtils.FastColor(255, 0, 4, 120),
-                    _Sequence = new KeySequence([DeviceKeys.NUM_LOCK]),
+                    StoredSequence = new KeySequence([DeviceKeys.NUM_LOCK]),
                 }
             }),
 
@@ -220,10 +220,10 @@ public class DesktopProfile : ApplicationProfile
             {
                 Properties = new LockColourLayerHandlerProperties
                 {
-                    _ToggledKey = Keys.Capital,
-                    _PrimaryColor = CommonColorUtils.FastColor(164, 45, 69),
+                    StoredToggledKey = Keys.Capital,
+                    StoredPrimaryColor = CommonColorUtils.FastColor(164, 45, 69),
                     SecondaryColor = CommonColorUtils.FastColor(0, 0, 0, 0),
-                    _Sequence = new KeySequence([DeviceKeys.CAPS_LOCK]),
+                    StoredSequence = new KeySequence([DeviceKeys.CAPS_LOCK]),
                 }
             }),
 
@@ -231,7 +231,7 @@ public class DesktopProfile : ApplicationProfile
             {
                 Properties = new ShortcutAssistantLayerHandlerProperties
                 {
-                    _PrimaryColor = Color.Red,
+                    StoredPrimaryColor = Color.Red,
                     ShortcutKeys =
                     [
                         new([Keys.LControlKey, Keys.X]),
@@ -266,7 +266,7 @@ public class DesktopProfile : ApplicationProfile
             {
                 Properties = new ShortcutAssistantLayerHandlerProperties
                 {
-                    _PrimaryColor = Color.Blue,
+                    StoredPrimaryColor = Color.Blue,
                     ShortcutKeys =
                     [
                         new([Keys.LWin, Keys.L]),
@@ -296,7 +296,7 @@ public class DesktopProfile : ApplicationProfile
             {
                 Properties = new ShortcutAssistantLayerHandlerProperties
                 {
-                    _PrimaryColor = Color.Yellow,
+                    StoredPrimaryColor = Color.Yellow,
                     ShortcutKeys =
                     [
                         new([Keys.LMenu, Keys.Tab]),
@@ -316,7 +316,7 @@ public class DesktopProfile : ApplicationProfile
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _Sequence = new KeySequence([
+                        StoredSequence = new KeySequence([
                             DeviceKeys.ESC, DeviceKeys.TILDE, DeviceKeys.TAB, DeviceKeys.CAPS_LOCK, DeviceKeys.LEFT_SHIFT,
                             DeviceKeys.LEFT_CONTROL,
                             DeviceKeys.LEFT_WINDOWS, DeviceKeys.LEFT_ALT, DeviceKeys.RIGHT_ALT, DeviceKeys.FN_Key, DeviceKeys.LEFT_FN,
@@ -326,7 +326,7 @@ public class DesktopProfile : ApplicationProfile
                         ])
                     }
                 },
-                accentColorOverride.SetLookupTable(nameof(LayerHandlerProperties._Enabled),
+                accentColorOverride.SetLookupTable(nameof(LayerHandlerProperties.StoredEnabled),
                     new OverrideLookupTableBuilder<bool>()
                         .AddEntry(false, new BooleanKeyDown(Keys.LControlKey))
                         .AddEntry(false, new BooleanKeyDown(Keys.LWin))
@@ -341,10 +341,10 @@ public class DesktopProfile : ApplicationProfile
             {
                 Properties = new PercentLayerHandlerProperties
                 {
-                    _PrimaryColor = Color.FromArgb(0, 205, 255),
+                    StoredPrimaryColor = Color.FromArgb(0, 205, 255),
                     SecondaryColor = Color.FromArgb(0, 65, 80),
                     PercentType = PercentEffectType.Progressive_Gradual,
-                    _Sequence = new KeySequence([
+                    StoredSequence = new KeySequence([
                         DeviceKeys.F1, DeviceKeys.F2, DeviceKeys.F3, DeviceKeys.F4,
                         DeviceKeys.F5, DeviceKeys.F6, DeviceKeys.F7, DeviceKeys.F8,
                         DeviceKeys.F9, DeviceKeys.F10, DeviceKeys.F11, DeviceKeys.F12
@@ -363,10 +363,10 @@ public class DesktopProfile : ApplicationProfile
             {
                 Properties = new PercentLayerHandlerProperties
                 {
-                    _PrimaryColor = Color.FromArgb(255, 80, 0),
+                    StoredPrimaryColor = Color.FromArgb(255, 80, 0),
                     SecondaryColor = Color.FromArgb(90, 30, 0),
                     PercentType = PercentEffectType.Progressive_Gradual,
-                    _Sequence = new KeySequence([
+                    StoredSequence = new KeySequence([
                         DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE, DeviceKeys.FOUR,
                         DeviceKeys.FIVE, DeviceKeys.SIX, DeviceKeys.SEVEN, DeviceKeys.EIGHT,
                         DeviceKeys.NINE, DeviceKeys.ZERO, DeviceKeys.MINUS, DeviceKeys.EQUALS
@@ -386,7 +386,7 @@ public class DesktopProfile : ApplicationProfile
                 Properties = new InteractiveLayerHandlerProperties
                 {
                     InteractiveEffect = InteractiveEffects.KeyPress,
-                    _PrimaryColor = Color.FromArgb(127, 0, 255, 0),
+                    StoredPrimaryColor = Color.FromArgb(127, 0, 255, 0),
                     SecondaryColor = Color.FromArgb(127, 255, 0, 0),
                     EffectSpeed = 32.5f,
                     EffectWidth = 4
@@ -433,7 +433,7 @@ public class DesktopProfile : ApplicationProfile
                             },
                         },
                     },
-                    _LayerOpacity = 0.33f,
+                    StoredLayerOpacity = 0.33f,
                 }
             }),
 
@@ -474,7 +474,7 @@ public class DesktopProfile : ApplicationProfile
                             },
                         },
                     },
-                    _LayerOpacity = 0.33f,
+                    StoredLayerOpacity = 0.33f,
                 }
             }),
 
@@ -482,8 +482,8 @@ public class DesktopProfile : ApplicationProfile
             {
                 Properties = new SolidFillLayerHandlerProperties
                 {
-                    _PrimaryColor = Color.FromArgb(255, 255, 255, 255),
-                    _LayerOpacity = 0.1f,
+                    StoredPrimaryColor = Color.FromArgb(255, 255, 255, 255),
+                    StoredLayerOpacity = 0.1f,
                 }
             }),
 
@@ -491,7 +491,7 @@ public class DesktopProfile : ApplicationProfile
             {
                 Properties = new GradientLayerHandlerProperties
                 {
-                    _LayerOpacity = 0.20f,
+                    StoredLayerOpacity = 0.20f,
                     Sequence =
                     {
                         Freeform = new FreeFormObject(0, 0, 1200, 260),

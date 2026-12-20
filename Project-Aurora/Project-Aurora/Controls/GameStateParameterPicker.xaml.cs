@@ -29,7 +29,18 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
     }
 
     #region UI Properties
-    public VariablePath WorkingPath { get; set; } = VariablePath.Empty;
+    public VariablePath WorkingPath
+    {
+        get => field;
+        set
+        {
+            if (Equals(field, value))
+                return;
+
+            field = value;
+            NotifyChanged(nameof(CurrentParameterListItems), nameof(WorkingPath));
+        }
+    } = VariablePath.Empty;
 
     /// <summary>
     /// Gets a list of items that should be displayed in the parameter list (based on the current "parent" variable).
@@ -51,7 +62,9 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
     }
 
     public static readonly DependencyProperty IsOpenProperty =
-        DependencyProperty.Register(nameof(IsOpen), typeof(bool), typeof(GameStateParameterPicker), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+        DependencyProperty.Register(nameof(IsOpen), typeof(bool), typeof(GameStateParameterPicker),
+            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender,
+                static (sender, _) => ((GameStateParameterPicker)sender).NotifyChanged(nameof(IsOpen))));
     #endregion
 
     #region SelectedPath Dependency Property
@@ -78,6 +91,7 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
         }
 
         picker.RefreshSelection();
+        picker.NotifyChanged(nameof(SelectedPath));
         picker.SelectedPathChanged?.Invoke(picker,
             new SelectedPathChangedEventArgs((e.OldValue as VariablePath)?.GsiPath ?? "", picker.SelectedPath.GsiPath));
     }
@@ -100,7 +114,6 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
         }
 
         WorkingPath = new VariablePath(GetParentPath(path));
-        NotifyChanged(nameof(WorkingPath), nameof(CurrentParameterListItems));
         MainListBox.SelectedValue = path.Length > 0 && number == null ? path : null;
         UpdateDescriptionTextBlock();
     }
@@ -162,6 +175,8 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
             picker.SetCurrentValue(SelectedPathProperty, VariablePath.Empty);
         else
             picker.RefreshSelection();
+
+        picker.NotifyChanged(nameof(CurrentParameterListItems), e.Property.Name);
     }
     #endregion
 
@@ -227,7 +242,6 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
 
             Animate(-1);
             GoUp(); // Remove the last "directory" off the working path
-            NotifyChanged(nameof(CurrentParameterListItems), nameof(WorkingPath)); // These properties will have changed so any UI stuff that relies on it should update
         }
     }
 
@@ -253,7 +267,6 @@ public partial class GameStateParameterPicker : INotifyPropertyChanged {
                     WorkingPath = new VariablePath(itemContext.Path);
                     UpdateDescriptionTextBlock();
                     Animate(1);
-                    NotifyChanged(nameof(CurrentParameterListItems), nameof(WorkingPath));
 
                 } else {
                     // Otherwise if the user selected a parameter, update the SelectedPath Dependency Property (which will fire a change event).

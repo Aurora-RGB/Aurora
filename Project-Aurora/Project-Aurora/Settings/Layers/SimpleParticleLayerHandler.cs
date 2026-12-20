@@ -23,185 +23,110 @@ namespace AuroraRgb.Settings.Layers {
     public partial class SimpleParticleLayerProperties<TSelf> : ParticleLayerPropertiesBase<TSelf> where TSelf : SimpleParticleLayerProperties<TSelf> {
 
         // Override the default key sequence property so that we can make it trigger a property change notification
-        [LogicOverridable("Spawn region")]
-        public override KeySequence _Sequence { get; set; }
+        [JsonProperty("_Sequence"), LogicOverridable("Spawn region")]
+        [LayerProperty(Stored = true)]
+        public override partial KeySequence StoredSequence { get; set; }
 
-        private float? _minSpawnTime;
         [JsonProperty("_MinSpawnTime")]
         [LogicOverridable]
-        public float MinSpawnTime
-        {
-            get => Logic?._MinSpawnTime ?? _minSpawnTime ?? .5f;
-            set => _minSpawnTime = value;
-        }
+        [LayerProperty(.5f)]
+        public partial float MinSpawnTime { get; set; }
 
-        private float? _maxSpawnTime;
         [JsonProperty("_MaxSpawnTime")]
         [LogicOverridable] 
-        public float MaxSpawnTime
-        {
-            get => Logic?._MaxSpawnTime ?? _maxSpawnTime ?? 1f;
-            set => _maxSpawnTime = value;
-        }
+        [LayerProperty(1f)]
+        public partial float MaxSpawnTime { get; set; }
 
-        private int? _minSpawnAmount;
         [JsonProperty("_MinSpawnAmount")]
         [LogicOverridable] 
-        public int MinSpawnAmount
-        {
-            get => Logic?._MinSpawnAmount ?? _minSpawnAmount ?? 1;
-            set => _minSpawnAmount = value;
-        }
+        [LayerProperty(1)]
+        public partial int MinSpawnAmount { get; set; }
 
-        private int? _maxSpawnAmount;
         [JsonProperty("_MaxSpawnAmount")]
         [LogicOverridable] 
-        public int MaxSpawnAmount
-        {
-            get => Logic?._MaxSpawnAmount ?? _maxSpawnAmount ?? 1;
-            set => _maxSpawnAmount = value;
-        }
+        [LayerProperty(1)]
+        public partial int MaxSpawnAmount { get; set; }
 
-        private float? _minInitialVelocityX;
         [JsonProperty("_MinInitialVelocityX")]
         [LogicOverridable] 
-        public float MinInitialVelocityX
-        {
-            get => Logic?._MinInitialVelocityX ?? _minInitialVelocityX ?? 0f;
-            set => _minInitialVelocityX = value;
-        }
+        [LayerProperty]
+        public partial float MinInitialVelocityX { get; set; }
 
-        private float? _maxInitialVelocityX;
         [JsonProperty("_MaxInitialVelocityX")]
         [LogicOverridable] 
-        public float MaxInitialVelocityX
-        {
-            get => Logic?._MaxInitialVelocityX ?? _maxInitialVelocityX ?? 0f;
-            set => _maxInitialVelocityX = value;
-        }
+        [LayerProperty]
+        public partial float MaxInitialVelocityX { get; set; }
 
-        private float? _minInitialVelocityY;
         [JsonProperty("_MinInitialVelocityY")]
         [LogicOverridable] 
-        public float MinInitialVelocityY
-        {
-            get => Logic?._MinInitialVelocityY ?? _minInitialVelocityY ?? 0f;
-            set => _minInitialVelocityY = value;
-        }
+        [LayerProperty]
+        public partial float MinInitialVelocityY { get; set; }
 
-        private float? _maxInitialVelocityY;
         [JsonProperty("_MaxInitialVelocityY")]
         [LogicOverridable] 
-        public float MaxInitialVelocityY
-        {
-            get => Logic?._MaxInitialVelocityY ?? _maxInitialVelocityY ?? 0f;
-            set => _maxInitialVelocityY = value;
-        }
+        [LayerProperty]
+        public partial float MaxInitialVelocityY { get; set; }
 
-        private float? _minLifetime;
         [JsonProperty("_MinLifetime")]
         [LogicOverridable] 
-        public float MinLifetime
-        {
-            get => Logic?._MinLifetime ?? _minLifetime ?? 3f;
-            set => _minLifetime = value;
-        }
+        [LayerProperty(3f)]
+        public partial float MinLifetime { get; set; }
 
-        private float? _maxLifetime;
         [JsonProperty("_MaxLifetime")]
         [LogicOverridable] 
-        public float MaxLifetime
-        {
-            get => Logic?._MaxLifetime ?? _maxLifetime ?? 3f;
-            set => _maxLifetime = value;
-        }
+        [LayerProperty(3f)]
+        public partial float MaxLifetime { get; set; }
 
-        private float? _accelerationX;
         [JsonProperty("_AccelerationX")]
         [LogicOverridable] 
-        public float AccelerationX
-        {
-            get => Logic?._AccelerationX ?? _accelerationX ?? 0f;
-            set => _accelerationX = value;
-        }
+        [LayerProperty]
+        public partial float AccelerationX { get; set; }
 
-        private float? _accelerationY;
         [JsonProperty("_AccelerationY")]
         [LogicOverridable] 
-        public float AccelerationY
-        {
-            get => Logic?._AccelerationY ?? _accelerationY ?? -1f;
-            set => _accelerationY = value;
-        }
+        [LayerProperty(-1f)]
+        public partial float AccelerationY { get; set; }
 
-        private float? _dragX;
         [JsonProperty("_DragX")]
         [LogicOverridable] 
-        public float DragX
-        {
-            get => Logic?._DragX ?? _dragX ?? 0;
-            set => _dragX = value;
-        }
+        [LayerProperty]
+        public partial float DragX { get; set; }
 
-        private float? _dragY;
         [JsonProperty("_DragY")]
         [LogicOverridable] 
-        public float DragY
-        {
-            get => Logic?._DragY ?? _dragY ?? 0;
-            set => _dragY = value;
-        }
+        [LayerProperty]
+        public partial float DragY { get; set; }
 
-        private float? _minSize;
-        // The smallest initial size of the particlespublic float? _MinSize { get; set; }
+        // The smallest initial size of the particles.
         [JsonProperty("_MinSize")]
         [LogicOverridable] 
-        public float MinSize
-        {
-            get => Logic?._MinSize ?? _minSize ?? 6;
-            set => _minSize = value;
-        }
+        [LayerProperty(6)]
+        public partial float MinSize { get; set; }
 
-        private float? _maxSize;
-        // The largest initial size of the particlespublic float? _MaxSize { get; set; }
+        // The largest initial size of the particles.
         [JsonProperty("_MaxSize")]
         [LogicOverridable] 
-        public float MaxSize
-        {
-            get => Logic?._MaxSize ?? _maxSize ?? 6;
-            set => _maxSize = value;
-        }
+        [LayerProperty(6)]
+        public partial float MaxSize { get; set; }
 
-        private float? _deltaSize;
         [JsonProperty("_DeltaSize")]
         [LogicOverridable] 
-        public float DeltaSize
-        {
-            get => Logic?._DeltaSize ?? _deltaSize ?? 0;
-            set => _deltaSize = value;
-        }
+        [LayerProperty]
+        public partial float DeltaSize { get; set; }
 
         // Where the particles will spawn from
-        private ParticleSpawnLocations? _spawnLocation;
         [JsonProperty("_SpawnLocation")]
         [LogicOverridable] 
-        public ParticleSpawnLocations SpawnLocation
-        {
-            get => Logic?._SpawnLocation ?? _spawnLocation ?? ParticleSpawnLocations.BottomEdge;
-            set => _spawnLocation = value;
-        }
+        [LayerProperty(ParticleSpawnLocations.BottomEdge)]
+        public partial ParticleSpawnLocations SpawnLocation { get; set; }
 
         // The color gradient stops for the particle. Note this is sorted by offset when set using _ParticleColorStops. Not using a linear brush here because:
         //   1) there are multithreading issues when trying to access a Media brush's gradient collection since it belongs to the UI thread
         //   2) We don't actually need the gradient as a brush since we're not drawing particles as gradients, only a solid color based on their lifetime, so we only need to access the color stops
-        private ColorStopCollection? _particleColorStops;
         [JsonProperty("_ParticleColorStops")]
         [LogicOverridable] 
-        public ColorStopCollection ParticleColorStops
-        {
-            get => Logic?._ParticleColorStops ?? _particleColorStops ?? DefaultParticleColor;
-            set => _particleColorStops = value;
-        }
+        [LayerProperty(FallbackMember = nameof(DefaultParticleColor), NotifyPropertyChangedFor = nameof(ParticleBrush))]
+        public partial ColorStopCollection ParticleColorStops { get; set; }
 
         // An override proxy for setting the particle color stops
         [JsonIgnore, LogicOverridable("Color over time")]
@@ -213,13 +138,20 @@ namespace AuroraRgb.Settings.Layers {
                 ColorGradients = EffectBrush.PadGradientStops(ParticleColorStops.GetGradientStops()
                     .Select(stop => KeyValuePair.Create((double)stop.Key, stop.Value)))
             };
-            set => _particleColorStops = value == null ? null : value.Type switch
+            set
             {
-                EffectBrush.BrushType.Linear or EffectBrush.BrushType.Radial =>
-                    new ColorStopCollection(value.ColorGradients.Select(stop => KeyValuePair.Create((float)stop.Key, stop.Value))),
-                EffectBrush.BrushType.Solid => new ColorStopCollection { { 0f, value.ColorGradients[0.0] } },
-                _ => new ColorStopCollection { { 0f, Color.Red } }
-            };
+                if (Equals(ParticleBrush, value))
+                    return;
+
+                _particleColorStops = value == null ? null : value.Type switch
+                {
+                    EffectBrush.BrushType.Linear or EffectBrush.BrushType.Radial =>
+                        new ColorStopCollection(value.ColorGradients.Select(stop => KeyValuePair.Create((float)stop.Key, stop.Value))),
+                    EffectBrush.BrushType.Solid => new ColorStopCollection { { 0f, value.ColorGradients[0.0] } },
+                    _ => new ColorStopCollection { { 0f, Color.Red } }
+                };
+                OnPropertyChanged();
+            }
         }
 
         private static readonly ColorStopCollection DefaultParticleColor = new()
@@ -227,6 +159,8 @@ namespace AuroraRgb.Settings.Layers {
             {0f, Color.White },
             {1f,  Color.FromArgb(0, Color.White) }
         };
+
+        partial void OnDependentLogicPropertiesChanged() => OnPropertyChanged(nameof(ParticleBrush));
 
         public override void Default() {
             base.Default();
@@ -243,7 +177,7 @@ namespace AuroraRgb.Settings.Layers {
             _dragY = 0;
             _minSize = 6; _maxSize = 6;
             _deltaSize = 0;
-            _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm);
+            StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm);
         }
     }
 
@@ -257,7 +191,7 @@ namespace AuroraRgb.Settings.Layers {
     /// Layer handler for the simple particles. It uses time-based spawning and despawning logic.
     /// </summary>
     [LayerHandlerMeta(Name = "Particle", IsDefault = true)]
-    [LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties._PrimaryColor))]
+    [LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredPrimaryColor))]
     public class SimpleParticleLayerHandler : ParticleLayerHandlerBase<SimpleParticle, SimpleParticleLayerProperties>, ILayerEditorSource {
 
         private double _nextSpawnInterval; // How many seconds until next set of particle spawns
@@ -279,7 +213,7 @@ namespace AuroraRgb.Settings.Layers {
                         with { Number = new(null, null, 0.1) { MaximumPath = nameof(SimpleParticleLayerProperties.MaxLifetime) } },
                     LayerEditorField.For("Lifetime Maximum", (SimpleParticleLayerProperties properties) => properties.MaxLifetime)
                         with { Number = new(null, null, 0.1) { MinimumPath = nameof(SimpleParticleLayerProperties.MinLifetime) } }),
-                LayerEditorField.For("Spawn Region", (SimpleParticleLayerProperties properties) => properties._Sequence)
+                LayerEditorField.For("Spawn Region", (SimpleParticleLayerProperties properties) => properties.StoredSequence)
                     with { RecordingTag = "ParticleSpawnRegion", CanvasOnly = true, VisibleWhen = new(nameof(SimpleParticleLayerProperties.SpawnLocation), ParticleSpawnLocations.Region) }),
             new LayerEditorColumn(
                 new LayerEditorPanel("Motion",

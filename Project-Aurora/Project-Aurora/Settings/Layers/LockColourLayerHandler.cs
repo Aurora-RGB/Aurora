@@ -12,21 +12,25 @@ namespace AuroraRgb.Settings.Layers
     public partial class LockColourLayerHandlerProperties : LayerHandlerProperties2Color
     {
 
-        public Keys? _ToggledKey { get; set; }
+        [JsonProperty("_ToggledKey")]
+        [LayerProperty(Stored = true, NotifyPropertyChangedFor = nameof(ToggledKey))]
+        public partial Keys? StoredToggledKey { get; set; }
 
         [JsonIgnore]
-        public Keys ToggledKey => (Logic?._ToggledKey ?? _ToggledKey) ?? 0;
+        public Keys ToggledKey => (Logic?.ToggledKey ?? StoredToggledKey) ?? 0;
 
-        public bool? _Pulse { get; set; }
+        [JsonProperty("_Pulse")]
+        [LayerProperty(Stored = true, NotifyPropertyChangedFor = nameof(Pulse))]
+        public partial bool? StoredPulse { get; set; }
 
         [JsonIgnore]
-        public bool Pulse => (Logic?._Pulse ?? _Pulse) ?? false;
+        public bool Pulse => (Logic?.Pulse ?? StoredPulse) ?? false;
 
         public override void Default()
         {
             base.Default();
-            _ToggledKey = Keys.CapsLock;
-            _Pulse = false;
+            StoredToggledKey = Keys.CapsLock;
+            StoredPulse = false;
             SecondaryColor = Color.FromArgb(0, 0, 0, 0);
         }
     }
@@ -40,13 +44,13 @@ namespace AuroraRgb.Settings.Layers
 
         private static readonly LayerEditorDefinition Definition = new(
             new LayerEditorColumn(
-                LayerEditorField.For("Off Color", (LockColourLayerHandlerProperties properties) => properties._PrimaryColor),
+                LayerEditorField.For("Off Color", (LockColourLayerHandlerProperties properties) => properties.StoredPrimaryColor),
                 LayerEditorField.For("On Color", (LockColourLayerHandlerProperties properties) => properties.SecondaryColor),
-                LayerEditorField.For("Pulse", (LockColourLayerHandlerProperties properties) => properties._Pulse),
-                LayerEditorField.For("Lock Key", (LockColourLayerHandlerProperties properties) => properties._ToggledKey)
+                LayerEditorField.For("Pulse", (LockColourLayerHandlerProperties properties) => properties.StoredPulse),
+                LayerEditorField.For("Lock Key", (LockColourLayerHandlerProperties properties) => properties.StoredToggledKey)
                     with { Choices = [Keys.CapsLock, Keys.NumLock, Keys.Scroll] }),
             new LayerEditorColumn(
-                LayerEditorField.For("Lock Colour Affected Keys", (LockColourLayerHandlerProperties properties) => properties._Sequence)
+                LayerEditorField.For("Lock Colour Affected Keys", (LockColourLayerHandlerProperties properties) => properties.StoredSequence)
                     with { RecordingTag = "Lock Colour Affected Keys" }));
 
         public LayerEditorDefinition GetEditorDefinition() => Definition;

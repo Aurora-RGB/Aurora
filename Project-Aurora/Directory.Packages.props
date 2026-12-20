@@ -15,7 +15,6 @@
     <PackageVersion Include="Extended.Wpf.Toolkit" Version="5.1.2" />
     <PackageVersion Include="FastMember" Version="1.5.0" />
     <PackageVersion Include="FluentWPF" Version="0.10.2" />
-    <PackageVersion Include="Fody" Version="6.9.3" />
     <PackageVersion Include="hidlibrary" Version="3.3.40" />
     <PackageVersion Include="iCUE-ReverseEngineeredServer" Version="0.3.0" />
     <PackageVersion Include="IronPython" Version="3.4.2" />
@@ -41,7 +40,6 @@
     <PackageVersion Include="Nito.AsyncEx.Coordination" Version="5.1.2" />
     <PackageVersion Include="obs-websocket-dotnet" Version="5.7.0" />
     <PackageVersion Include="Octokit" Version="14.0.0" />
-    <PackageVersion Include="PropertyChanged.Fody" Version="4.1.0" />
     <PackageVersion Include="Raffinert.EmbeddedResourceAccessGenerator" Version="1.0.10" />
     <PackageVersion Include="Raiqub.Generators.EnumUtilities" Version="1.13.4" />
     <PackageVersion Include="RawInput.Sharp" Version="0.2.0" />

@@ -20,47 +20,32 @@ public partial class WrapperLightsLayerHandlerProperties : LayerHandlerPropertie
     [JsonIgnore]
     private bool? _colorEnhanceEnabled;
     [JsonProperty("_ColorEnhanceEnabled")]
-    public bool ColorEnhanceEnabled
-    {
-        get => Logic?._colorEnhanceEnabled ?? _colorEnhanceEnabled ?? false;
-        set => _colorEnhanceEnabled = value;
-    }
+    [LayerProperty]
+    public partial bool ColorEnhanceEnabled { get; set; }
 
     [JsonIgnore]
     private int? _colorEnhanceMode;
     [JsonProperty("_ColorEnhanceMode")]
-    public int ColorEnhanceMode
-    {
-        get => Logic?._colorEnhanceMode ?? _colorEnhanceMode ?? 0;
-        set => _colorEnhanceMode = value;
-    }
+    [LayerProperty]
+    public partial int ColorEnhanceMode { get; set; }
 
     [JsonIgnore]
     private int? _colorEnhanceColorFactor;
     [JsonProperty("_ColorEnhanceColorFactor")]
-    public int ColorEnhanceColorFactor
-    {
-        get => Logic?._colorEnhanceColorFactor ?? _colorEnhanceColorFactor ?? 0;
-        set => _colorEnhanceColorFactor = value;
-    }
+    [LayerProperty]
+    public partial int ColorEnhanceColorFactor { get; set; }
 
     [JsonIgnore]
     private float? _colorEnhanceColorHsvSine;
     [JsonProperty("_ColorEnhanceColorHSVSine")]
-    public float ColorEnhanceColorHsvSine
-    {
-        get => Logic?._colorEnhanceColorHsvSine ?? _colorEnhanceColorHsvSine ?? 0.0f;
-        set => _colorEnhanceColorHsvSine = value;
-    }
+    [LayerProperty]
+    public partial float ColorEnhanceColorHsvSine { get; set; }
 
     [JsonIgnore]
     private float? _colorEnhanceColorHsvGamma;
     [JsonProperty("_ColorEnhanceColorHSVGamma")]
-    public float ColorEnhanceColorHsvGamma
-    {
-        get => Logic?._colorEnhanceColorHsvGamma ?? _colorEnhanceColorHsvGamma ?? 0.0f;
-        set => _colorEnhanceColorHsvGamma = value;
-    }
+    [LayerProperty]
+    public partial float ColorEnhanceColorHsvGamma { get; set; }
 
     // Key cloning
     [JsonIgnore]
@@ -71,7 +56,7 @@ public partial class WrapperLightsLayerHandlerProperties : LayerHandlerPropertie
     public override void Default()
     {
         base.Default();
-        _PrimaryColor = CommonColorUtils.GenerateRandomColor();
+        StoredPrimaryColor = CommonColorUtils.GenerateRandomColor();
 
         _colorEnhanceEnabled = true;
         _colorEnhanceMode = 0;
@@ -82,8 +67,8 @@ public partial class WrapperLightsLayerHandlerProperties : LayerHandlerPropertie
     }
 }
     
-[LogicOverrideIgnoreProperty("_PrimaryColor")]
-[LogicOverrideIgnoreProperty("_Sequence")]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredPrimaryColor))]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredSequence))]
 [LayerHandlerMeta(IsDefault = true)]
 public class WrapperLightsLayerHandler() : LayerHandler<WrapperLightsLayerHandlerProperties>("Aurora Wrapper"), ILayerEditorSource
 {

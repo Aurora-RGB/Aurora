@@ -1,11 +1,9 @@
 ﻿using AuroraRgb.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using PropertyChanged;
 
 namespace AuroraRgb.Controls;
 
-[DoNotNotify]
 public sealed partial class WindowFirstTimeViewModel : ObservableObject
 {
     private readonly Configuration _configuration;

@@ -5,13 +5,15 @@ using System.Windows.Media;
 using AuroraRgb.Modules;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic.Boolean;
 
 [Evaluatable("Icue State", category: EvaluatableCategory.Icue)]
-public class BooleanIcueState : BoolEvaluatable
+public partial class BooleanIcueState : BoolEvaluatable
 {
-    public Evaluatable<string> StateName { get; set; } = new StringConstant();
+    [ObservableProperty]
+    public partial Evaluatable<string> StateName { get; set; } = new StringConstant();
 
     public BooleanIcueState()
     {

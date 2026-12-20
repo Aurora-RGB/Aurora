@@ -10,59 +10,30 @@ namespace AuroraRgb.Profiles.Witcher3.Layers;
 
 public partial class Witcher3BackgroundLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _defaultColor;
 
     [JsonProperty("_DefaultColor")]
-    public Color DefaultColor
-    {
-        get => Logic?._DefaultColor ?? _defaultColor ?? Color.Empty;
-        set => _defaultColor = value;
-    }
-
-    private Color? _quenColor;
+    [LayerProperty]
+    public partial Color DefaultColor { get; set; }
 
     [JsonProperty("_QuenColor")]
-    public Color QuenColor
-    {
-        get => Logic?._QuenColor ?? _quenColor ?? Color.Empty;
-        set => _quenColor = value;
-    }
-
-    private Color? _igniColor;
+    [LayerProperty]
+    public partial Color QuenColor { get; set; }
 
     [JsonProperty("_IgniColor")]
-    public Color IgniColor
-    {
-        get => Logic?._IgniColor ?? _igniColor ?? Color.Empty;
-        set => _igniColor = value;
-    }
-
-    private Color? _aardColor;
+    [LayerProperty]
+    public partial Color IgniColor { get; set; }
 
     [JsonProperty("_AardColor")]
-    public Color AardColor
-    {
-        get => Logic?._AardColor ?? _aardColor ?? Color.Empty;
-        set => _aardColor = value;
-    }
-
-    private Color? _yrdenColor;
+    [LayerProperty]
+    public partial Color AardColor { get; set; }
 
     [JsonProperty("_YrdenColor")]
-    public Color YrdenColor
-    {
-        get => Logic?._YrdenColor ?? _yrdenColor ?? Color.Empty;
-        set => _yrdenColor = value;
-    }
-
-    private Color? _axiiColor;
+    [LayerProperty]
+    public partial Color YrdenColor { get; set; }
 
     [JsonProperty("_AxiiColor")]
-    public Color AxiiColor
-    {
-        get => Logic?._AxiiColor ?? _axiiColor ?? Color.Empty;
-        set => _axiiColor = value;
-    }
+    [LayerProperty]
+    public partial Color AxiiColor { get; set; }
 
     public override void Default()
     {

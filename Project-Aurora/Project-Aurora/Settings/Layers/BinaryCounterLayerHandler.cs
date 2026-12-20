@@ -15,15 +15,13 @@ public partial class BinaryCounterLayerHandlerProperties : LayerHandlerPropertie
     private VariablePath? _variablePath;
 
     [JsonProperty("_VariablePath")]
-    public VariablePath VariablePath
-    {
-        get => Logic?._variablePath ?? _variablePath ?? VariablePath.Empty;
-        set => SetFieldAndRaisePropertyChanged(out _variablePath, value);
-    }
+    [LayerProperty(FallbackMember = nameof(VariablePath.Empty))]
+    public partial VariablePath VariablePath { get; set; }
 
     // Allows the value to be directly set using the overrides system
     [JsonIgnore, LogicOverridable("Value")]
-    public double? _Value { get; set; }
+    [LayerProperty(Stored = true)]
+    public partial double? Value { get; set; }
 
     public override void Default() {
         base.Default();
@@ -36,11 +34,11 @@ public class BinaryCounterLayerHandler : LayerHandler<BinaryCounterLayerHandlerP
 
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
-            LayerEditorField.For("Color", (BinaryCounterLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Color", (BinaryCounterLayerHandlerProperties properties) => properties.StoredPrimaryColor),
             LayerEditorField.For("Value Path", (BinaryCounterLayerHandlerProperties properties) => properties.VariablePath),
             new LayerEditorText("Enter keys in ascending binary order. The first key represents the rightmost bit.")),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (BinaryCounterLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (BinaryCounterLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "BinaryCounterLayer" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;
@@ -50,7 +48,7 @@ public class BinaryCounterLayerHandler : LayerHandler<BinaryCounterLayerHandlerP
 
     public override EffectLayer Render(IGameState gamestate) {
         // Get the current game state value
-        var value = Properties.Logic?._Value ?? gamestate.GetNumber(Properties.VariablePath);
+        var value = Properties.Logic?.Value ?? gamestate.GetNumber(Properties.VariablePath);
         if (Math.Abs(_lastValue - value) < 0.1)
         {
             return EffectLayer;

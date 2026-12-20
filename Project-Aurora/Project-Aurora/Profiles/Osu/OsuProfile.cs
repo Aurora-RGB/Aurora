@@ -22,7 +22,7 @@ public class OsuProfile : ApplicationProfile
                 Properties = new InteractiveLayerHandlerProperties
                 {
                     InteractiveEffect = Desktop.InteractiveEffects.KeyPress,
-                    _PrimaryColor = Color.FromArgb(255, 0, 240),
+                    StoredPrimaryColor = Color.FromArgb(255, 0, 240),
                     SecondaryColor = Color.Black,
                     EffectSpeed = 20,
                     EffectWidth = 5
@@ -32,27 +32,27 @@ public class OsuProfile : ApplicationProfile
             {
                 Properties = new LayerHandlerProperties
                 {
-                    _PrimaryColor = Color.DeepSkyBlue,
-                    _Sequence = new KeySequence(new[] { DeviceKeys.C })
+                    StoredPrimaryColor = Color.DeepSkyBlue,
+                    StoredSequence = new KeySequence(new[] { DeviceKeys.C })
                 }
             }),
             new Layer("Clickers", new SolidColorLayerHandler
             {
                 Properties = new LayerHandlerProperties
                 {
-                    _PrimaryColor = Color.FromArgb(255, 0, 240),
-                    _Sequence = new KeySequence(new[] { DeviceKeys.Z, DeviceKeys.LEFT_ALT })
+                    StoredPrimaryColor = Color.FromArgb(255, 0, 240),
+                    StoredSequence = new KeySequence(new[] { DeviceKeys.Z, DeviceKeys.LEFT_ALT })
                 }
             }),
             new Layer("Accuracy", new PercentLayerHandler
             {
                 Properties = new PercentLayerHandlerProperties
                 {
-                    _PrimaryColor = Color.Lime,
+                    StoredPrimaryColor = Color.Lime,
                     SecondaryColor = Color.Red,
                     VariablePath = new VariablePath("Game/Accuracy"),
                     MaxVariablePath = new VariablePath("100"),
-                    _Sequence = new KeySequence(new[]
+                    StoredSequence = new KeySequence(new[]
                     {
                         DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE, DeviceKeys.FOUR, DeviceKeys.FIVE, DeviceKeys.SIX,
                         DeviceKeys.SEVEN, DeviceKeys.EIGHT, DeviceKeys.NINE, DeviceKeys.ZERO
@@ -64,45 +64,45 @@ public class OsuProfile : ApplicationProfile
             {
                 Properties = new AnimationLayerHandlerProperties
                 {
-                    _AnimationMix = new AnimationMix(new[]
+                    StoredAnimationMix = new AnimationMix(new[]
                     {
                         new AnimationTrack("Filled Rectangle Track", 0.5f)
                             .SetFrame(0, new AnimationFilledRectangle(0, 0, 800, 300, Color.Red))
                             .SetFrame(0.5f, new AnimationFilledRectangle(0, 0, 800, 300, Color.FromArgb(0, 255, 0, 0)))
                     }),
-                    _AnimationDuration = 0.5f,
-                    _AnimationRepeat = 1,
-                    _TriggerMode = AnimationTriggerMode.OnChange,
+                    StoredAnimationDuration = 0.5f,
+                    StoredAnimationRepeat = 1,
+                    StoredTriggerMode = AnimationTriggerMode.OnChange,
                     TriggerPath = new VariablePath("Game/CountMiss"),
-                    _StackMode = AnimationStackMode.Stack
+                    StoredStackMode = AnimationStackMode.Stack
                 }
             }),
             new Layer("Combo Break", new AnimationLayerHandler
             {
                 Properties = new AnimationLayerHandlerProperties
                 {
-                    _AnimationMix = new AnimationMix(new[]
+                    StoredAnimationMix = new AnimationMix(new[]
                     {
                         new AnimationTrack("Filled Rectangle Track", 0.5f)
                             .SetFrame(0, new AnimationFilledRectangle(0, 0, 800, 300, Color.Red))
                             .SetFrame(0.5f, new AnimationFilledRectangle(0, 0, 800, 300, Color.FromArgb(0, 255, 0, 0)))
                     }),
-                    _AnimationDuration = 0.5f,
-                    _AnimationRepeat = 1,
-                    _TriggerMode = AnimationTriggerMode.OnLow,
+                    StoredAnimationDuration = 0.5f,
+                    StoredAnimationRepeat = 1,
+                    StoredTriggerMode = AnimationTriggerMode.OnLow,
                     TriggerPath = new VariablePath("Game/CountMiss"),
-                    _StackMode = AnimationStackMode.Stack
+                    StoredStackMode = AnimationStackMode.Stack
                 }
             }),
             new Layer("Healthbar", new PercentLayerHandler
             {
                 Properties = new PercentLayerHandlerProperties
                 {
-                    _PrimaryColor = Color.FromArgb(0, 160, 255),
+                    StoredPrimaryColor = Color.FromArgb(0, 160, 255),
                     SecondaryColor = Color.Black,
                     VariablePath = new VariablePath("Game/HP"),
                     MaxVariablePath = new VariablePath("200"),
-                    _Sequence = new KeySequence(new[]
+                    StoredSequence = new KeySequence(new[]
                     {
                         DeviceKeys.F1, DeviceKeys.F2, DeviceKeys.F3, DeviceKeys.F4, DeviceKeys.F5, DeviceKeys.F6, DeviceKeys.F7,
                         DeviceKeys.F8, DeviceKeys.F9, DeviceKeys.F10, DeviceKeys.F11, DeviceKeys.F12
@@ -114,36 +114,36 @@ public class OsuProfile : ApplicationProfile
             {
                 Properties = new AnimationLayerHandlerProperties
                 {
-                    _AnimationMix = CreateCircleAnimation(Color.FromArgb(0, 170, 255), 5),
-                    _AnimationDuration = 1,
-                    _AnimationRepeat = 1,
-                    _TriggerMode = AnimationTriggerMode.OnHigh,
+                    StoredAnimationMix = CreateCircleAnimation(Color.FromArgb(0, 170, 255), 5),
+                    StoredAnimationDuration = 1,
+                    StoredAnimationRepeat = 1,
+                    StoredTriggerMode = AnimationTriggerMode.OnHigh,
                     TriggerPath = new VariablePath("Game/Count300"),
-                    _StackMode = AnimationStackMode.Stack
+                    StoredStackMode = AnimationStackMode.Stack
                 }
             }),
             new Layer("Score 100", new AnimationLayerHandler
             {
                 Properties = new AnimationLayerHandlerProperties
                 {
-                    _AnimationMix = CreateCircleAnimation(Color.Lime, 4),
-                    _AnimationDuration = 1,
-                    _AnimationRepeat = 1,
-                    _TriggerMode = AnimationTriggerMode.OnHigh,
+                    StoredAnimationMix = CreateCircleAnimation(Color.Lime, 4),
+                    StoredAnimationDuration = 1,
+                    StoredAnimationRepeat = 1,
+                    StoredTriggerMode = AnimationTriggerMode.OnHigh,
                     TriggerPath = new VariablePath("Game/Count100"),
-                    _StackMode = AnimationStackMode.Stack
+                    StoredStackMode = AnimationStackMode.Stack
                 }
             }),
             new Layer("Score 50", new AnimationLayerHandler
             {
                 Properties = new AnimationLayerHandlerProperties
                 {
-                    _AnimationMix = CreateCircleAnimation(Color.Orange, 3),
-                    _AnimationDuration = 1,
-                    _AnimationRepeat = 1,
-                    _TriggerMode = AnimationTriggerMode.OnHigh,
+                    StoredAnimationMix = CreateCircleAnimation(Color.Orange, 3),
+                    StoredAnimationDuration = 1,
+                    StoredAnimationRepeat = 1,
+                    StoredTriggerMode = AnimationTriggerMode.OnHigh,
                     TriggerPath = new VariablePath("Game/Count50"),
-                    _StackMode = AnimationStackMode.Stack
+                    StoredStackMode = AnimationStackMode.Stack
                 }
             }),
             new Layer("Equalizer background", new EqualizerLayerHandler
@@ -155,7 +155,7 @@ public class OsuProfile : ApplicationProfile
                     Gradient = new EffectBrush(new ColorSpectrum(Color.Magenta, Color.Cyan, Color.Magenta)),
                     Frequencies = [60, 170, 310, 600, 1000, 1500, 2000, 2500],
                 },
-                _Opacity = .2f
+                StoredOpacity = .2f
             })
         ];
     }

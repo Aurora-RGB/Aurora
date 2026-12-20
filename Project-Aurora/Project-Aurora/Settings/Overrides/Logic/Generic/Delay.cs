@@ -2,13 +2,14 @@
 using System.Collections.Generic;
 using System.Windows.Media;
 using AuroraRgb.Profiles;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic.Generic;
 
 /// <summary>
 /// Generic evaluatable that delays the source input by a set amount of time.
 /// </summary>
-public abstract class DelayGeneric<T> : Evaluatable<T> {
+public abstract partial class DelayGeneric<T> : Evaluatable<T> {
 
     /// <summary>Keeps track of all changes that have happened and which will need to be repeated.</summary>
     private readonly Queue<(DateTime changeTime, T value)> history = new Queue<(DateTime changeTime, T value)>();
@@ -20,10 +21,12 @@ public abstract class DelayGeneric<T> : Evaluatable<T> {
     private T currentValue;
 
     /// <summary>An evaluatable that will be delayed bu the desired amount.</summary>
-    public Evaluatable<T> Source { get; set; }
+    [ObservableProperty]
+    public partial Evaluatable<T> Source { get; set; }
 
     /// <summary>The amount of time to delay the evaluatable by (in seconds).</summary>
-    public double Delay { get; set; } = 3;
+    [ObservableProperty]
+    public partial double Delay { get; set; } = 3;
 
     // Ctors
     public DelayGeneric() { Source = EvaluatableDefaults.Get<T>(); }

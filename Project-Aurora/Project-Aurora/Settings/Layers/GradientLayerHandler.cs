@@ -12,15 +12,11 @@ namespace AuroraRgb.Settings.Layers;
 
 public partial class GradientLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private LayerEffectConfig? _gradientConfig;
 
     [LogicOverridable("Gradient")]
     [JsonProperty("_GradientConfig")]
-    public LayerEffectConfig GradientConfig
-    {
-        get => Logic?._gradientConfig ?? (_gradientConfig ??= DefaultGradientConfig());
-        set => _gradientConfig = value;
-    }
+    [LayerProperty(FallbackMember = nameof(DefaultGradientConfig), CacheFallback = true)]
+    public partial LayerEffectConfig GradientConfig { get; set; }
 
     public override void Default()
     {
@@ -34,7 +30,7 @@ public partial class GradientLayerHandlerProperties : LayerHandlerProperties2Col
     }
 }
 
-[LogicOverrideIgnoreProperty("_PrimaryColor")]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredPrimaryColor))]
 [LogicOverrideIgnoreProperty("SecondaryColor")]
 public class GradientLayerHandler : LayerHandler<GradientLayerHandlerProperties, BitmapEffectLayer>, ILayerEditorSource
 {
@@ -63,7 +59,7 @@ public class GradientLayerHandler : LayerHandler<GradientLayerHandlerProperties,
             LayerEditorField.For("Animation Type", (GradientLayerHandlerProperties properties) => properties.GradientConfig.AnimationType),
             LayerEditorField.For("Reverse animation direction", (GradientLayerHandlerProperties properties) => properties.GradientConfig.AnimationReverse)),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (GradientLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (GradientLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "SolidColorLayer" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

@@ -19,10 +19,10 @@ public class PD2Profile : ApplicationProfile
             {
                 Properties = new PercentLayerHandlerProperties
                 {
-                    _PrimaryColor = Color.FromArgb(0, 255, 0),
+                    StoredPrimaryColor = Color.FromArgb(0, 255, 0),
                     SecondaryColor = Color.FromArgb(255, 0, 0),
                     PercentType = PercentEffectType.Progressive_Gradual,
-                    _Sequence = new KeySequence([
+                    StoredSequence = new KeySequence([
                         DeviceKeys.F1, DeviceKeys.F2, DeviceKeys.F3, DeviceKeys.F4,
                         DeviceKeys.F5, DeviceKeys.F6, DeviceKeys.F7, DeviceKeys.F8,
                         DeviceKeys.F9, DeviceKeys.F10, DeviceKeys.F11, DeviceKeys.F12
@@ -38,10 +38,10 @@ public class PD2Profile : ApplicationProfile
             {
                 Properties = new PercentLayerHandlerProperties
                 {
-                    _PrimaryColor = Color.FromArgb(0, 0, 255),
+                    StoredPrimaryColor = Color.FromArgb(0, 0, 255),
                     SecondaryColor = Color.FromArgb(255, 0, 0),
                     PercentType = PercentEffectType.Progressive_Gradual,
-                    _Sequence = new KeySequence([
+                    StoredSequence = new KeySequence([
                         DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE, DeviceKeys.FOUR,
                         DeviceKeys.FIVE, DeviceKeys.SIX, DeviceKeys.SEVEN, DeviceKeys.EIGHT,
                         DeviceKeys.NINE, DeviceKeys.ZERO, DeviceKeys.MINUS, DeviceKeys.EQUALS

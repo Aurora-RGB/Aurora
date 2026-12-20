@@ -20,51 +20,29 @@ public partial class RazerLayerHandlerProperties : LayerHandlerProperties
     private bool? _transparencyEnabled;
     [JsonProperty("_TransparencyEnabled")]
     [LogicOverridable("Enable Transparency")]
-    public bool TransparencyEnabled
-    {
-        get => Logic?._transparencyEnabled ?? _transparencyEnabled ?? false;
-        set => _transparencyEnabled = value;
-    }
+    [LayerProperty]
+    public partial bool TransparencyEnabled { get; set; }
 
-    private bool? _colorPostProcessEnabled;
     [JsonProperty("_ColorPostProcessEnabled")]
-    public bool ColorPostProcessEnabled
-    {
-        get => Logic?._colorPostProcessEnabled ?? _colorPostProcessEnabled ?? false;
-        set => _colorPostProcessEnabled = value;
-    }
+    [LayerProperty]
+    public partial bool ColorPostProcessEnabled { get; set; }
 
-    private double? _brightnessChange;
     [JsonProperty("_BrightnessChange")]
-    public double BrightnessChange
-    {
-        get => Logic?._brightnessChange ?? _brightnessChange ?? 0;
-        set => _brightnessChange = value;
-    }
+    [LayerProperty]
+    public partial double BrightnessChange { get; set; }
 
-    private double? _saturationChange;
     [JsonProperty("_SaturationChange")]
-    public double SaturationChange
-    {
-        get => Logic?._saturationChange ?? _saturationChange ?? 0;
-        set => _saturationChange = value;
-    }
+    [LayerProperty]
+    public partial double SaturationChange { get; set; }
 
-    private double? _hueShift;
     [JsonProperty("_HueShift")]
-    public double HueShift
-    {
-        get => Logic?._hueShift ?? _hueShift ?? 0;
-        set => _hueShift = value;
-    }
+    [LayerProperty]
+    public partial double HueShift { get; set; }
 
     private Dictionary<DeviceKeys, DeviceKeys> _keyCloneMap = new();
     [JsonProperty("_KeyCloneMap")]
-    public Dictionary<DeviceKeys, DeviceKeys> KeyCloneMap
-    {
-        get => Logic?._keyCloneMap ?? _keyCloneMap;
-        set => _keyCloneMap = value;
-    }
+    [LayerProperty]
+    public partial Dictionary<DeviceKeys, DeviceKeys> KeyCloneMap { get; set; }
 
     public override void Default()
     {
@@ -79,8 +57,8 @@ public partial class RazerLayerHandlerProperties : LayerHandlerProperties
     }
 }
 
-[LogicOverrideIgnoreProperty("_PrimaryColor")]
-[LogicOverrideIgnoreProperty("_Sequence")]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredPrimaryColor))]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredSequence))]
 [LayerHandlerMeta(Name = "Razer Chroma", IsDefault = true)]
 public class RazerLayerHandler() : LayerHandler<RazerLayerHandlerProperties>("Chroma Layer"), ILayerEditorSource
 {

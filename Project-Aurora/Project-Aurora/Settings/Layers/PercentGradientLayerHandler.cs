@@ -9,15 +9,13 @@ namespace AuroraRgb.Settings.Layers;
 
 public partial class PercentGradientLayerHandlerProperties : PercentLayerHandlerProperties
 {
-    private EffectBrush? _gradient;
 
     [JsonProperty("_Gradient")]
     [LogicOverridable("Gradient")]
-    public EffectBrush Gradient
-    {
-        get => Logic?._gradient ?? (_gradient ??= new EffectBrush(EffectBrush.BrushType.Linear));
-        set => _gradient = value;
-    }
+    [LayerProperty(FallbackMember = nameof(CreateDefaultGradient), CacheFallback = true)]
+    public partial EffectBrush Gradient { get; set; }
+
+    private static EffectBrush CreateDefaultGradient() => new(EffectBrush.BrushType.Linear);
 
     public override void Default()
     {
@@ -26,7 +24,7 @@ public partial class PercentGradientLayerHandlerProperties : PercentLayerHandler
     }
 }
 
-[LogicOverrideIgnoreProperty("_PrimaryColor")]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredPrimaryColor))]
 [LogicOverrideIgnoreProperty("SecondaryColor")]
 [LayerHandlerMeta(Name = "Percent (Gradient)", IsDefault = true)]
 public sealed class PercentGradientLayerHandler : LayerHandler<PercentGradientLayerHandlerProperties>, ILayerEditorSource
@@ -48,7 +46,7 @@ public sealed class PercentGradientLayerHandler : LayerHandler<PercentGradientLa
                 with { Number = new(0, 100, 1) { Scale = 100, WholeNumbers = true } },
             LayerEditorField.For("Reverse blink threshold", (PercentGradientLayerHandlerProperties properties) => properties.BlinkDirection)),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (PercentGradientLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (PercentGradientLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "PercentLayer" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;
@@ -63,8 +61,8 @@ public sealed class PercentGradientLayerHandler : LayerHandler<PercentGradientLa
             Invalidated = false;
         }
 
-        var value = Properties.Logic?._Value ?? gameState.GetNumber(Properties.VariablePath);
-        var maxvalue = Properties.Logic?._MaxValue ?? gameState.GetNumber(Properties.MaxVariablePath);
+        var value = Properties.Logic?.Value ?? gameState.GetNumber(Properties.VariablePath);
+        var maxvalue = Properties.Logic?.MaxValue ?? gameState.GetNumber(Properties.MaxVariablePath);
 
         _percentDrawer.PercentEffect(Properties.Gradient.GetColorSpectrum(), Properties.Sequence, value, maxvalue, Properties.PercentType,
             Properties.BlinkThreshold, Properties.BlinkDirection);

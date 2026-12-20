@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
@@ -11,11 +10,9 @@ using Debounce.Core;
 using CommunityToolkit.Mvvm.ComponentModel;
 using JetBrains.Annotations;
 using Newtonsoft.Json;
-using PropertyChanged;
 
 namespace AuroraRgb.Settings;
 
-[DoNotNotify]
 public partial class ScriptSettings : ObservableObject
 {
     [ObservableProperty]
@@ -38,16 +35,23 @@ public partial class ScriptSettings : ObservableObject
 }
 
 [UsedImplicitly(ImplicitUseKindFlags.InstantiatedWithFixedConstructorSignature, ImplicitUseTargetFlags.WithInheritors)]
-public abstract class ApplicationProfile : INotifyPropertyChanged, IDisposable
+public abstract partial class ApplicationProfile : ObservableObject, IDisposable
 {
     private static int _backupFileNumber;
 
-    public string ProfileName { get; set; }
-    public Keybind TriggerKeybind { get; set; }
-    [JsonIgnore] public string ProfileFilepath { get; set; }
-    public Dictionary<string, ScriptSettings> ScriptSettings { get; set; }
-    public ObservableCollection<Layer> Layers { get; set; }
-    public ObservableCollection<Layer> OverlayLayers { get; set; }
+    [ObservableProperty]
+    public partial string ProfileName { get; set; }
+    [ObservableProperty]
+    public partial Keybind TriggerKeybind { get; set; }
+    [JsonIgnore]
+    [ObservableProperty]
+    public partial string ProfileFilepath { get; set; }
+    [ObservableProperty]
+    public partial Dictionary<string, ScriptSettings> ScriptSettings { get; set; }
+    [ObservableProperty]
+    public partial ObservableCollection<Layer> Layers { get; set; }
+    [ObservableProperty]
+    public partial ObservableCollection<Layer> OverlayLayers { get; set; }
 
     private string? _savePath;
     private readonly Debouncer _saveDebouncer;
@@ -69,8 +73,6 @@ public abstract class ApplicationProfile : INotifyPropertyChanged, IDisposable
         
         Reset();
     }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
 
     public virtual void Reset()
     {

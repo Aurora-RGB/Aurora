@@ -3,6 +3,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
 
@@ -10,32 +11,24 @@ namespace AuroraRgb.Settings.Overrides.Logic;
 /// Logic that compares two strings using a selection of operators.
 /// </summary>
 [Evaluatable("String Comparison", category: EvaluatableCategory.String)]
-public class StringComparison : BoolEvaluatable
+public partial class StringComparison : BoolEvaluatable
 {
 
     // Operands and operator
-    public Evaluatable<string> Operand1 { get; set; } = new StringConstant();
-    public Evaluatable<string> Operand2 { get; set; } = new StringConstant();
+    [ObservableProperty]
+    public partial Evaluatable<string> Operand1 { get; set; } = new StringConstant();
+    [ObservableProperty]
+    public partial Evaluatable<string> Operand2 { get; set; } = new StringConstant();
 
-    public StringComparisonOperator Operator
-    {
-        get;
-        set
-        {
-            Invalidate();
-            field = value;
-        }
-    } = StringComparisonOperator.Equal;
+    [ObservableProperty]
+    public partial StringComparisonOperator Operator { get; set; } = StringComparisonOperator.Equal;
 
-    public bool CaseInsensitive
-    {
-        get;
-        set
-        {
-            Invalidate();
-            field = value;
-        }
-    }
+    partial void OnOperatorChanging(StringComparisonOperator value) => Invalidate();
+
+    [ObservableProperty]
+    public partial bool CaseInsensitive { get; set; }
+
+    partial void OnCaseInsensitiveChanging(bool value) => Invalidate();
 
     public StringComparison()
     {

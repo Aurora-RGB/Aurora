@@ -11,50 +11,26 @@ namespace AuroraRgb.Profiles.Dota_2.Layers;
 
 public partial class Dota2BackgroundLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _defaultColor;
 
     [JsonProperty("_DefaultColor")]
-    public Color DefaultColor
-    {
-        get => Logic?._defaultColor ?? _defaultColor ?? Color.Empty;
-        set => _defaultColor = value;
-    }
-
-    private Color? _radiantColor;
+    [LayerProperty]
+    public partial Color DefaultColor { get; set; }
 
     [JsonProperty("_RadiantColor")]
-    public Color RadiantColor
-    {
-        get => Logic?._radiantColor ?? _radiantColor ?? Color.Empty;
-        set => _radiantColor = value;
-    }
-
-    private Color? _direColor;
+    [LayerProperty]
+    public partial Color RadiantColor { get; set; }
 
     [JsonProperty("_DireColor")]
-    public Color DireColor
-    {
-        get => Logic?._direColor ?? _direColor ?? Color.Empty;
-        set => _direColor = value;
-    }
-
-    private bool? _dimEnabled;
+    [LayerProperty]
+    public partial Color DireColor { get; set; }
 
     [JsonProperty("_DimEnabled")]
-    public bool DimEnabled
-    {
-        get => Logic?._dimEnabled ?? _dimEnabled ?? false;
-        set => _dimEnabled = value;
-    }
-
-    private double? _dimDelay;
+    [LayerProperty]
+    public partial bool DimEnabled { get; set; }
 
     [JsonProperty("_DimDelay")]
-    public double DimDelay
-    {
-        get => Logic?._dimDelay ?? _dimDelay ?? 0.0;
-        set => _dimDelay = value;
-    }
+    [LayerProperty]
+    public partial double DimDelay { get; set; }
 
     public override void Default()
     {

@@ -17,20 +17,16 @@ namespace AuroraRgb.Settings.Layers;
 public partial class ParticleLayerPropertiesBase<TSelf> : LayerHandlerProperties where TSelf : ParticleLayerPropertiesBase<TSelf>
 {
     //This allows the particle system to be turned off without disabling it (thereby not hiding already spawned particles).
-    private bool? _spawningEnabled;
 
     [JsonProperty("_SpawningEnabled")]
     [LogicOverridable("Enable Particle Spawning")]
-    public bool SpawningEnabled
-    {
-        get => Logic?._SpawningEnabled ?? _spawningEnabled ?? true;
-        set => _spawningEnabled = value;
-    }
+    [LayerProperty(true)]
+    public partial bool SpawningEnabled { get; set; }
 
     public override void Default()
     {
         base.Default();
-        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm);
+        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm);
     }
 }
 

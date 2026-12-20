@@ -20,86 +20,45 @@ public partial class Dota2KillstreakLayerHandlerProperties : LayerHandlerPropert
     [JsonProperty("_FirstKillstreakColor")]
     public Color FirstKillstreakColor => Logic?._FirstKillstreakColor ?? _firstKillstreakColor ?? Color.Empty;
 
-    private Color? _doubleKillstreakColor;
 
     [JsonProperty("_DoubleKillstreakColor")]
-    public Color DoubleKillstreakColor
-    {
-        get => Logic?._DoubleKillstreakColor ?? _doubleKillstreakColor ?? Color.Empty;
-        set => _decaKillstreakColor = value;
-    }
+    [LayerProperty]
+    public partial Color DoubleKillstreakColor { get; set; }
 
-    private Color? _tripleKillstreakColor;
 
     [JsonProperty("_TripleKillstreakColor")]
-    public Color TripleKillstreakColor
-    {
-        get => Logic?._TripleKillstreakColor ?? _tripleKillstreakColor ?? Color.Empty;
-        set => _tripleKillstreakColor = value;
-    }
-
-    private Color? _quadKillstreakColor;
+    [LayerProperty]
+    public partial Color TripleKillstreakColor { get; set; }
 
     [JsonProperty("_QuadKillstreakColor")]
-    public Color QuadKillstreakColor
-    {
-        get => Logic?._QuadKillstreakColor ?? _quadKillstreakColor ?? Color.Empty;
-        set => _quadKillstreakColor = value;
-    }
-
-    private Color? _pentaKillstreakColor;
+    [LayerProperty]
+    public partial Color QuadKillstreakColor { get; set; }
 
     [JsonProperty("_PentaKillstreakColor")]
-    public Color PentaKillstreakColor
-    {
-        get => Logic?._PentaKillstreakColor ?? _pentaKillstreakColor ?? Color.Empty;
-        set => _pentaKillstreakColor = value;
-    }
-
-    private Color? _hexaKillstreakColor;
+    [LayerProperty]
+    public partial Color PentaKillstreakColor { get; set; }
 
     [JsonProperty("_HexaKillstreakColor")]
-    public Color HexaKillstreakColor
-    {
-        get => Logic?._HexaKillstreakColor ?? _hexaKillstreakColor ?? Color.Empty;
-        set => _hexaKillstreakColor = value;
-    }
-
-    private Color? _septaKillstreakColor;
+    [LayerProperty]
+    public partial Color HexaKillstreakColor { get; set; }
 
     [JsonProperty("_SeptaKillstreakColor")]
-    public Color SeptaKillstreakColor
-    {
-        get => Logic?._SeptaKillstreakColor ?? _septaKillstreakColor ?? Color.Empty;
-        set => _septaKillstreakColor = value;
-    }
-
-    private Color? _octaKillstreakColor;
+    [LayerProperty]
+    public partial Color SeptaKillstreakColor { get; set; }
 
     [JsonProperty("_OctaKillstreakColor")]
-    public Color OctaKillstreakColor
-    {
-        get => Logic?._OctaKillstreakColor ?? _octaKillstreakColor ?? Color.Empty;
-        set => _octaKillstreakColor = value;
-    }
+    [LayerProperty]
+    public partial Color OctaKillstreakColor { get; set; }
 
-    private Color? _nonaKillstreakColor;
 
     [JsonProperty("_NonaKillstreakColor")]
-    public Color NonaKillstreakColor
-    {
-        get => Logic?._NonaKillstreakColor ?? _nonaKillstreakColor ?? Color.Empty;
-        set => _noKillstreakColor = value;
-    }
+    [LayerProperty]
+    public partial Color NonaKillstreakColor { get; set; }
 
-    private Color? _decaKillstreakColor;
 
     [JsonProperty("_DecaKillstreakColor")]
-    public Color DecaKillstreakColor
-    {
-        get => Logic?._DecaKillstreakColor ?? _decaKillstreakColor ?? Color.Empty;
-        set => _decaKillstreakColor = value;
-    }
+    [LayerProperty]
+    public partial Color DecaKillstreakColor { get; set; }
 
     public override void Default()
     {

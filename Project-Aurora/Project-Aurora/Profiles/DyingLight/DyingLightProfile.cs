@@ -31,8 +31,8 @@ namespace AuroraRgb.Profiles.DyingLight
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.DodgerBlue,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.W, DeviceKeys.A, DeviceKeys.S, DeviceKeys.D, DeviceKeys.SPACE, DeviceKeys.C, DeviceKeys.LEFT_SHIFT })
+                        StoredPrimaryColor = Color.DodgerBlue,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.W, DeviceKeys.A, DeviceKeys.S, DeviceKeys.D, DeviceKeys.SPACE, DeviceKeys.C, DeviceKeys.LEFT_SHIFT })
                     }
                 }
                 ),
@@ -40,8 +40,8 @@ namespace AuroraRgb.Profiles.DyingLight
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.DarkOrange,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.Q, DeviceKeys.E, DeviceKeys.R, DeviceKeys.F, DeviceKeys.V, DeviceKeys.B })
+                        StoredPrimaryColor = Color.DarkOrange,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.Q, DeviceKeys.E, DeviceKeys.R, DeviceKeys.F, DeviceKeys.V, DeviceKeys.B })
                     }
                 }
                 ),
@@ -49,8 +49,8 @@ namespace AuroraRgb.Profiles.DyingLight
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.Magenta,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.I, DeviceKeys.M, DeviceKeys.L, DeviceKeys.U})
+                        StoredPrimaryColor = Color.Magenta,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.I, DeviceKeys.M, DeviceKeys.L, DeviceKeys.U})
                     }
                 }
                 ),
@@ -58,8 +58,8 @@ namespace AuroraRgb.Profiles.DyingLight
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.Green,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.H}),
+                        StoredPrimaryColor = Color.Green,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.H}),
                     }
                 }
                 ),
@@ -67,8 +67,8 @@ namespace AuroraRgb.Profiles.DyingLight
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.White,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.T})
+                        StoredPrimaryColor = Color.White,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.T})
                     }
                 }),
                 new Layer("Wrapper Lighting", new WrapperLightsLayerHandler()

@@ -12,59 +12,30 @@ namespace AuroraRgb.Profiles.CSGO.Layers;
 
 public partial class CSGOBackgroundLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _defaultColor;
 
     [JsonProperty("_DefaultColor")]
-    public Color DefaultColor
-    {
-        get => Logic?._DefaultColor ?? _defaultColor ?? Color.Empty;
-        set => _defaultColor = value;
-    }
-
-    private Color? _ctColor;
+    [LayerProperty]
+    public partial Color DefaultColor { get; set; }
 
     [JsonProperty("_CTColor")]
-    public Color CtColor
-    {
-        get => Logic?.CtColor ?? _ctColor ?? Color.Empty;
-        set => _ctColor = value;
-    }
-
-    private Color? _tColor;
+    [LayerProperty]
+    public partial Color CtColor { get; set; }
 
     [JsonProperty("_TColor")]
-    public Color TColor
-    {
-        get => Logic?._TColor ?? _tColor ?? Color.Empty;
-        set => _tColor = value;
-    }
-
-    private bool? _dimEnabled;
+    [LayerProperty]
+    public partial Color TColor { get; set; }
 
     [JsonProperty("_DimEnabled")]
-    public bool DimEnabled
-    {
-        get => Logic?._DimEnabled ?? _dimEnabled ?? false;
-        set => _dimEnabled = value;
-    }
-
-    private double? _dimDelay;
+    [LayerProperty]
+    public partial bool DimEnabled { get; set; }
 
     [JsonProperty("_DimDelay")]
-    public double DimDelay
-    {
-        get => Logic?._DimDelay ?? _dimDelay ?? 0.0;
-        set => _dimDelay = value;
-    }
-
-    private int? _dimAmount;
+    [LayerProperty]
+    public partial double DimDelay { get; set; }
 
     [JsonProperty("_DimAmount")]
-    public int DimAmount
-    {
-        get => Logic?._DimAmount ?? _dimAmount ?? 100;
-        set => _dimAmount = value;
-    }
+    [LayerProperty(100)]
+    public partial int DimAmount { get; set; }
 
     public override void Default()
     {

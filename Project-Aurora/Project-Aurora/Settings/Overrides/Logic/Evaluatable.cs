@@ -1,7 +1,7 @@
 ﻿using System;
-using System.ComponentModel;
 using System.Windows.Media;
 using AuroraRgb.Profiles;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
 
@@ -26,15 +26,17 @@ public interface IEvaluatable {
     IEvaluatable Clone();
 }
 
-public abstract partial class Evaluatable<T> : IEvaluatable, INotifyPropertyChanged {
-    protected bool FieldsInvalidated { get; private set; } = true;
+public abstract partial class Evaluatable<T> : ObservableObject, IEvaluatable {
+    [ObservableProperty]
+    protected partial bool FieldsInvalidated { get; private set; } = true;
 
     [Newtonsoft.Json.JsonIgnore]
-    public long LastQuery { get; protected set; }
+    [ObservableProperty]
+    public partial long LastQuery { get; protected set; }
 
     /// <summary>The most recent value that was output from the evaluatable.</summary>
     [Newtonsoft.Json.JsonIgnore]
-    public virtual object LastValue { get; protected set; } = default;
+    public virtual object LastValue { get => field; protected set => SetProperty(ref field, value); } = default;
 
     public bool IsInvalidated(IGameState gameState) => IsInvalidatedChild(gameState) || FieldsInvalidated;
 
@@ -77,7 +79,7 @@ public abstract partial class Evaluatable<T> : IEvaluatable, INotifyPropertyChan
         LastQuery = DateTimeOffset.Now.ToUnixTimeMilliseconds();
         
         // manually trigger for LastValue overridden subclasses
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(LastValue)));
+        OnPropertyChanged(nameof(LastValue));
     }
 
     /// <summary>Should return a control that is bound to this logic element.</summary>
@@ -95,7 +97,14 @@ public abstract class BoolEvaluatable : Evaluatable<bool>
     public override object LastValue
     {
         get => _lastValue;
-        protected set => _lastValue = (bool)value;
+        protected set
+        {
+            if (Equals(LastValue, value))
+                return;
+
+            _lastValue = (bool)value;
+            OnPropertyChanged();
+        }
     }
 
     protected override bool ExecuteBool(IGameState gameState)
@@ -123,7 +132,14 @@ public abstract class DoubleEvaluatable : Evaluatable<double>
     public override object LastValue
     {
         get => Math.Round(_lastValue, 2);
-        protected set => _lastValue = (double)value;
+        protected set
+        {
+            if (Equals(LastValue, value))
+                return;
+
+            _lastValue = (double)value;
+            OnPropertyChanged();
+        }
     }
 
     protected override bool ExecuteBool(IGameState gameState)

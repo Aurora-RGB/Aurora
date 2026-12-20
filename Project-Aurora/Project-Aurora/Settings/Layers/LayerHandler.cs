@@ -53,20 +53,23 @@ public abstract class LayerHandler<TProperty, LayerType> : ILayerHandler
     // option in the overrides asking if they want to enable/disable it), otherwise if there isn't an overriden value for
     // exclusion, simply return the value of the settings checkbox (as normal)
     [JsonIgnore]
-    public bool EnableExclusionMask => Properties.Logic?._Exclusion != null || (_EnableExclusionMask ?? false);
-    public bool? _EnableExclusionMask { get; set; }
+    public bool EnableExclusionMask => Properties.Logic?.StoredExclusion != null || (StoredEnableExclusionMask ?? false);
+    [JsonProperty("_EnableExclusionMask")]
+    public bool? StoredEnableExclusionMask { get; set; }
 
     [JsonIgnore]
     public KeySequence ExclusionMask => Properties.Exclusion;
-    public KeySequence _ExclusionMask {
-        get => Properties._Exclusion;
-        set => Properties._Exclusion = value;
+    [JsonProperty("_ExclusionMask")]
+    public KeySequence StoredExclusionMask {
+        get => Properties.StoredExclusion;
+        set => Properties.StoredExclusion = value;
     }
 
     public double Opacity => Properties.LayerOpacity;
-    public double? _Opacity {
-        get => Properties._LayerOpacity;
-        set => Properties._LayerOpacity = value;
+    [JsonProperty("_Opacity")]
+    public double? StoredOpacity {
+        get => Properties.StoredLayerOpacity;
+        set => Properties.StoredLayerOpacity = value;
     }
 
     [JsonIgnore]
@@ -95,7 +98,7 @@ public abstract class LayerHandler<TProperty, LayerType> : ILayerHandler
     protected LayerHandler(string name)
     {
         _effectLayer = new(() => CreateLayer(name));
-        _ExclusionMask = new KeySequence();
+        StoredExclusionMask = new KeySequence();
         Properties.PropertyChanged += PropertiesChanged;
         WeakEventManager<Effects, EventArgs>.AddHandler(null, nameof(Effects.CanvasChanged), PropertiesChanged);
 

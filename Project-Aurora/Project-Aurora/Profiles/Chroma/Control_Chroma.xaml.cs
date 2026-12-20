@@ -1,23 +1,26 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Threading;
 using AuroraRgb.Modules;
 using AuroraRgb.Modules.Razer;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Scripting.Utils;
 
 namespace AuroraRgb.Profiles.Chroma;
 
-public partial class Control_Chroma : INotifyPropertyChanged
+[INotifyPropertyChanged]
+public partial class Control_Chroma
 {
     private bool _refreshingPrograms;
     public ObservableCollection<string> EnabledPrograms { get; } = [];
     public ObservableCollection<string> ExcludedPrograms { get; } = [];
-    public string SelectedEnabledProgram { get; set; } = "";
-    public string SelectedExcludedProgram { get; set; } = "";
+    [ObservableProperty]
+    public partial string SelectedEnabledProgram { get; set; } = "";
+    [ObservableProperty]
+    public partial string SelectedExcludedProgram { get; set; } = "";
 
     public Control_Chroma(Application _)
     {

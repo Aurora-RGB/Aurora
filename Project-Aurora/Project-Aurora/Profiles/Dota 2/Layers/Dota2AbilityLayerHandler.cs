@@ -14,29 +14,17 @@ namespace AuroraRgb.Profiles.Dota_2.Layers;
 
 public partial class Dota2AbilityLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _canCastAbilityColor;
     [JsonProperty("_CanCastAbilityColor")]
-    public Color CanCastAbilityColor
-    {
-        get => Logic?._canCastAbilityColor ?? _canCastAbilityColor ?? Color.Empty;
-        set => _canCastAbilityColor = value;
-    }
+    [LayerProperty]
+    public partial Color CanCastAbilityColor { get; set; }
 
-    private Color? _canNotCastAbilityColor;
     [JsonProperty("_CanNotCastAbilityColor")]
-    public Color CanNotCastAbilityColor
-    {
-        get => Logic?._canNotCastAbilityColor ?? _canNotCastAbilityColor ?? Color.Empty;
-        set => _canNotCastAbilityColor = value;
-    }
+    [LayerProperty]
+    public partial Color CanNotCastAbilityColor { get; set; }
 
-    private List<DeviceKeys>? _abilityKeys;
     [JsonProperty("_AbilityKeys")]
-    public List<DeviceKeys> AbilityKeys
-    {
-        get => Logic?._abilityKeys ?? _abilityKeys ?? [];
-        set => _abilityKeys = value;
-    }
+    [LayerProperty(NewFallback = true)]
+    public partial List<DeviceKeys> AbilityKeys { get; set; }
 
     public override void Default()
     {

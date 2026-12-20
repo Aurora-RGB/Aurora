@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -9,17 +8,22 @@ using AuroraRgb.Profiles.Desktop;
 using AuroraRgb.Profiles.Generic;
 using AuroraRgb.Settings;
 using AuroraRgb.Settings.Layers;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Profiles;
 
-public class LightEventConfig : INotifyPropertyChanged
+public partial class LightEventConfig : ObservableObject
 {
     public string[] ProcessNames
     {
         get;
         set
         {
+            if (Equals(field, value))
+                return;
+
             field = value.Select(s => s.ToLower()).ToArray();
+            OnPropertyChanged();
             ProcessNamesChanged?.Invoke(this, EventArgs.Empty);
         }
     } = [];
@@ -27,13 +31,13 @@ public class LightEventConfig : INotifyPropertyChanged
     public event EventHandler<EventArgs>? ProcessNamesChanged;
 
     /// <summary>One or more REGULAR EXPRESSIONS that can be used to match the title of an application</summary>
-    public Regex[]? ProcessTitles { get; init; }
+    public Regex[]? ProcessTitles { get => field; init => SetProperty(ref field, value); }
 
-    public string Name { get; init; } = "Unset";
+    public string Name { get => field; init => SetProperty(ref field, value); } = "Unset";
 
-    public string ID { get; init; } = DateTime.Now.ToString(CultureInfo.InvariantCulture);
+    public string ID { get => field; init => SetProperty(ref field, value); } = DateTime.Now.ToString(CultureInfo.InvariantCulture);
 
-    public string AppID { get; init; } = string.Empty;
+    public string AppID { get => field; init => SetProperty(ref field, value); } = string.Empty;
 
     public Type SettingsType { get; }
     public Type ProfileType { get; }
@@ -46,15 +50,14 @@ public class LightEventConfig : INotifyPropertyChanged
     internal Func<string, NewtonsoftGameState>? CreateJsonGameState { get; }
     internal Func<ApplicationSettings> CreateSettings { get; }
 
-    public string IconURI { get; init; } = "UNSET ICON";
+    public string IconURI { get => field; init => SetProperty(ref field, value); } = "UNSET ICON";
 
     public HashSet<Type> ExtraAvailableLayers { get; } = [];
 
-    public bool EnableByDefault { get; init; } = true;
-    public bool EnableOverlaysByDefault { get; set; } = true;
-    public int Priority { get; init; }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
+    public bool EnableByDefault { get => field; init => SetProperty(ref field, value); } = true;
+    [ObservableProperty]
+    public partial bool EnableOverlaysByDefault { get; set; } = true;
+    public int Priority { get => field; init => SetProperty(ref field, value); }
 
     public LightEventConfig(Factories factories)
     {

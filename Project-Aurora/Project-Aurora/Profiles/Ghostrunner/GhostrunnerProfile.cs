@@ -46,8 +46,8 @@ public class GhostrunnerProfile : ApplicationProfile
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("GHST_Sensory"))
-                    .SetDynamicDouble("_Value",
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("GHST_Sensory"))
+                    .SetDynamicDouble("Value",
                         new NumberMathsOperation(
                             new NumberMathsOperation(
                                 new NumberMathsOperation(
@@ -72,7 +72,7 @@ public class GhostrunnerProfile : ApplicationProfile
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueEventTriggered("SDKL_SplashBlue", 2))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueEventTriggered("SDKL_SplashBlue", 2))
             ),
             new Layer("Splash Gray?", new SolidColorLayerHandler
                 {
@@ -83,7 +83,7 @@ public class GhostrunnerProfile : ApplicationProfile
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueEventTriggered("SDKL_SplashGray", 2))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueEventTriggered("SDKL_SplashGray", 2))
             ),
             new Layer("Splash Yellow?", new SolidColorLayerHandler
                 {
@@ -94,7 +94,7 @@ public class GhostrunnerProfile : ApplicationProfile
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueEventTriggered("SDKL_SplashYellow", 2))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueEventTriggered("SDKL_SplashYellow", 2))
             ),
             new Layer("Dead", new SolidColorLayerHandler
                 {
@@ -115,7 +115,7 @@ public class GhostrunnerProfile : ApplicationProfile
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("GHST_Death"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("GHST_Death"))
             ),
             new Layer("On Pulse Blue?", new SolidColorLayerHandler
                 {
@@ -139,7 +139,7 @@ public class GhostrunnerProfile : ApplicationProfile
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicFloat("_LayerOpacity", new NumberIcueEventFade("SDKL_PulseBarBlue", 2))
+                    .SetDynamicFloat(nameof(LayerHandlerProperties.StoredLayerOpacity), new NumberIcueEventFade("SDKL_PulseBarBlue", 2))
             ),
             new Layer("On Deflect", new SolidColorLayerHandler
                 {
@@ -163,7 +163,7 @@ public class GhostrunnerProfile : ApplicationProfile
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicFloat("_LayerOpacity", new NumberIcueEventFade("SDKL_PulseBarWhite", 2))
+                    .SetDynamicFloat(nameof(LayerHandlerProperties.StoredLayerOpacity), new NumberIcueEventFade("SDKL_PulseBarWhite", 2))
             ),
             new Layer("On Kill", new SimpleParticleLayerHandler
                 {
@@ -218,8 +218,8 @@ public class GhostrunnerProfile : ApplicationProfile
                     },
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueEventTriggered("SDKL_AlertEdgesYellow", 2))
-                    .SetDynamicFloat("_LayerOpacity", new NumberIcueEventFade("SDKL_AlertEdgesYellow", 2))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueEventTriggered("SDKL_AlertEdgesYellow", 2))
+                    .SetDynamicFloat(nameof(LayerHandlerProperties.StoredLayerOpacity), new NumberIcueEventFade("SDKL_AlertEdgesYellow", 2))
             ),
             new Layer("AlertOrange", new SolidColorLayerHandler
                 {
@@ -241,8 +241,8 @@ public class GhostrunnerProfile : ApplicationProfile
                     },
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueEventTriggered("SDKL_AlertEdgesOrange", 2))
-                    .SetDynamicFloat("_LayerOpacity", new NumberIcueEventFade("SDKL_AlertEdgesOrange", 2))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueEventTriggered("SDKL_AlertEdgesOrange", 2))
+                    .SetDynamicFloat(nameof(LayerHandlerProperties.StoredLayerOpacity), new NumberIcueEventFade("SDKL_AlertEdgesOrange", 2))
             ),
             new Layer("Zipline (Right)", new GradientLayerHandler
                 {
@@ -283,7 +283,7 @@ public class GhostrunnerProfile : ApplicationProfile
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("GHST_Zipline"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("GHST_Zipline"))
             ),
             new Layer("Zipline (Left)", new GradientLayerHandler
                 {
@@ -324,7 +324,7 @@ public class GhostrunnerProfile : ApplicationProfile
                     },
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("GHST_Zipline"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("GHST_Zipline"))
             ),
             new Layer("Main Menu particles", new SimpleParticleLayerHandler
                 {
@@ -356,11 +356,11 @@ public class GhostrunnerProfile : ApplicationProfile
                         MinSize = 8,
                         MaxSize = 8,
                         DeltaSize = 0,
-                        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm),
+                        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm),
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("GHST_Menu"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("GHST_Menu"))
             ),
             new Layer("Main Menu binary", new BinaryCounterLayerHandler
                 {
@@ -389,8 +389,8 @@ public class GhostrunnerProfile : ApplicationProfile
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("GHST_Menu"))
-                    .SetDynamicDouble("_Value",
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("GHST_Menu"))
+                    .SetDynamicDouble("Value",
                         new NumberMathsOperation(
                             new NumberMathsOperation(
                                 new NumberMathsOperation(
@@ -415,7 +415,7 @@ public class GhostrunnerProfile : ApplicationProfile
                         EffectSpeed = 4,
                         CurveFunction = CurveFunction.Sine,
                         Sequence = new KeySequence(Effects.Canvas.WholeFreeForm),
-                        _LayerOpacity = 0.3,
+                        StoredLayerOpacity = 0.3,
                     }
                 },
                 new OverrideLogicBuilder()

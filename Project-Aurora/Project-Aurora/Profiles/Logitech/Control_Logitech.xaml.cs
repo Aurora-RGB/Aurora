@@ -1,17 +1,19 @@
 ﻿using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using AuroraRgb.Modules;
 using AuroraRgb.Settings;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Profiles.Logitech;
 
-public partial class Control_Logitech : INotifyPropertyChanged
+[INotifyPropertyChanged]
+public partial class Control_Logitech
 {
     public ObservableCollection<string> ExcludedPrograms { get; } = new(LogitechSdkModule.LightsyncConfig.DisabledApps);
-    public string SelectedExcludedProgram { get; set; } = "";
+    [ObservableProperty]
+    public partial string SelectedExcludedProgram { get; set; } = "";
 
     public Control_Logitech(Application application)
     {

@@ -21,8 +21,8 @@ public class CSGOProfile : ApplicationProfile
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = Color.FromArgb(0, 255, 0),
-                        _Sequence = new KeySequence(new[]
+                        StoredPrimaryColor = Color.FromArgb(0, 255, 0),
+                        StoredSequence = new KeySequence(new[]
                         {
                             DeviceKeys.TILDE, DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE,
                             DeviceKeys.FOUR, DeviceKeys.FIVE, DeviceKeys.SIX, DeviceKeys.SEVEN, DeviceKeys.EIGHT, DeviceKeys.NINE, DeviceKeys.ZERO,
@@ -39,7 +39,7 @@ public class CSGOProfile : ApplicationProfile
                         })
                     }
                 }, new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanGSIEnum("Player/Activity", PlayerActivity.TextInput))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanGSIEnum("Player/Activity", PlayerActivity.TextInput))
             ),
 
             new("Winning Team Effect", new CSGOWinningTeamLayerHandler()),
@@ -48,30 +48,30 @@ public class CSGOProfile : ApplicationProfile
                 {
                     Properties = new SolidFillLayerHandlerProperties
                     {
-                        _PrimaryColor = Color.FromArgb(255, 255, 255)
+                        StoredPrimaryColor = Color.FromArgb(255, 255, 255)
                     }
                 }, new OverrideLogicBuilder()
-                    .SetDynamicFloat("_LayerOpacity", new NumberMathsOperation(new NumberGSINumeric("Player/State/Flashed"), MathsOperator.Div, 255))
+                    .SetDynamicFloat(nameof(LayerHandlerProperties.StoredLayerOpacity), new NumberMathsOperation(new NumberGSINumeric("Player/State/Flashed"), MathsOperator.Div, 255))
             ),
 
             new("Smoke Effect", new SolidFillLayerHandler
                 {
                     Properties = new SolidFillLayerHandlerProperties
                     {
-                        _PrimaryColor = Color.FromArgb(200, 200, 200)
+                        StoredPrimaryColor = Color.FromArgb(200, 200, 200)
                     }
                 }, new OverrideLogicBuilder()
-                    .SetDynamicFloat("_LayerOpacity", new NumberMathsOperation(new NumberGSINumeric("Player/State/Smoked"), MathsOperator.Div, 255))
+                    .SetDynamicFloat(nameof(LayerHandlerProperties.StoredLayerOpacity), new NumberMathsOperation(new NumberGSINumeric("Player/State/Smoked"), MathsOperator.Div, 255))
             ),
 
             new("Health Indicator", new PercentLayerHandler
                 {
                     Properties = new PercentLayerHandlerProperties
                     {
-                        _PrimaryColor = Color.FromArgb(0, 255, 0),
+                        StoredPrimaryColor = Color.FromArgb(0, 255, 0),
                         SecondaryColor = Color.FromArgb(255, 0, 0),
                         PercentType = PercentEffectType.Progressive_Gradual,
-                        _Sequence = new KeySequence(new[]
+                        StoredSequence = new KeySequence(new[]
                         {
                             DeviceKeys.F1, DeviceKeys.F2, DeviceKeys.F3, DeviceKeys.F4,
                             DeviceKeys.F5, DeviceKeys.F6, DeviceKeys.F7, DeviceKeys.F8,
@@ -84,17 +84,17 @@ public class CSGOProfile : ApplicationProfile
                     },
 
                 }, new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanGSIEnum("Round/Phase", RoundPhase.Live))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanGSIEnum("Round/Phase", RoundPhase.Live))
             ),
 
             new("Ammo Indicator", new PercentLayerHandler
                 {
                     Properties = new PercentLayerHandlerProperties
                     {
-                        _PrimaryColor = Color.FromArgb(0, 0, 255),
+                        StoredPrimaryColor = Color.FromArgb(0, 0, 255),
                         SecondaryColor = Color.FromArgb(255, 0, 0),
                         PercentType = PercentEffectType.Progressive,
-                        _Sequence = new KeySequence(new[]
+                        StoredSequence = new KeySequence(new[]
                         {
                             DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE, DeviceKeys.FOUR,
                             DeviceKeys.FIVE, DeviceKeys.SIX, DeviceKeys.SEVEN, DeviceKeys.EIGHT,
@@ -106,7 +106,7 @@ public class CSGOProfile : ApplicationProfile
                         MaxVariablePath = new VariablePath("Player/Weapons/ActiveWeapon/AmmoClipMax")
                     },
                 }, new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanGSIEnum("Round/Phase", RoundPhase.Live))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanGSIEnum("Round/Phase", RoundPhase.Live))
             ),
 
             new("Bomb Effect", new CSGOBombLayerHandler()),

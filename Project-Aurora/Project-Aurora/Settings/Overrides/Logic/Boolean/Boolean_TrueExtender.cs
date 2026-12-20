@@ -5,6 +5,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
 
@@ -14,7 +15,7 @@ namespace AuroraRgb.Settings.Overrides.Logic;
 /// signal while already extending an existing signal will restart the timer.
 /// </summary>
 [Evaluatable("True Extender", category: EvaluatableCategory.Logic)]
-public class BooleanExtender : BoolEvaluatable {
+public partial class BooleanExtender : BoolEvaluatable {
 
     private readonly Stopwatch _sw = new();
     private bool _lastTimerValue;
@@ -23,9 +24,12 @@ public class BooleanExtender : BoolEvaluatable {
     public BooleanExtender(Evaluatable<bool> evaluatable) { Evaluatable = evaluatable; }
     public BooleanExtender(Evaluatable<bool> evaluatable, double time, TimeUnit timeUnit = TimeUnit.Seconds) : this(evaluatable) { ExtensionTime = time; TimeUnit = timeUnit; }
 
-    public Evaluatable<bool> Evaluatable { get; set; } = new BooleanConstant();
-    public double ExtensionTime { get; set; } = 5;
-    public TimeUnit TimeUnit { get; set; } = TimeUnit.Seconds;
+    [ObservableProperty]
+    public partial Evaluatable<bool> Evaluatable { get; set; } = new BooleanConstant();
+    [ObservableProperty]
+    public partial double ExtensionTime { get; set; } = 5;
+    [ObservableProperty]
+    public partial TimeUnit TimeUnit { get; set; } = TimeUnit.Seconds;
 
     public override Visual GetControl() => new StackPanel()
         .WithChild(new StackPanel { Orientation = Orientation.Horizontal }

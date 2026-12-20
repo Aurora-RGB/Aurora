@@ -11,37 +11,23 @@ namespace AuroraRgb.Profiles.RocketLeague.Layers;
 
 public partial class RocketLeagueGoalExplosionProperties : LayerHandlerProperties
 {
-    private bool? _showFriendlyGoalExplosion;
 
     [JsonProperty("_ShowFriendlyGoalExplosion")]
-    public bool ShowFriendlyGoalExplosion
-    {
-        get => Logic?._showFriendlyGoalExplosion ?? _showFriendlyGoalExplosion ?? true;
-        set => _showFriendlyGoalExplosion = value;
-    }
-
-    private bool? _showEnemyGoalExplosion;
+    [LayerProperty(true)]
+    public partial bool ShowFriendlyGoalExplosion { get; set; }
 
     [JsonProperty("_ShowEnemyGoalExplosion")]
-    public bool ShowEnemyGoalExplosion
-    {
-        get => Logic?._showEnemyGoalExplosion ?? _showEnemyGoalExplosion ?? true;
-        set => _showEnemyGoalExplosion = value;
-    }
-
-    private bool? _background;
+    [LayerProperty(true)]
+    public partial bool ShowEnemyGoalExplosion { get; set; }
 
     [JsonProperty("_Background")]
-    public bool Background
-    {
-        get => Logic?._background ?? _background ?? true;
-        set => _background = value;
-    }
+    [LayerProperty(true)]
+    public partial bool Background { get; set; }
 
     public override void Default()
     {
         base.Default();
-        _PrimaryColor = Color.FromArgb(125,0,0,0);
+        StoredPrimaryColor = Color.FromArgb(125,0,0,0);
         _showEnemyGoalExplosion = true;
         _showFriendlyGoalExplosion = true;
         _background = true;
@@ -138,7 +124,7 @@ public class RocketLeagueGoalExplosionLayerHandler() : LayerHandler<RocketLeague
             LayerEditorField.For("Show friendly goal explosions", (RocketLeagueGoalExplosionProperties properties) => properties.ShowFriendlyGoalExplosion),
             LayerEditorField.For("Show enemy goal explosions", (RocketLeagueGoalExplosionProperties properties) => properties.ShowEnemyGoalExplosion),
             LayerEditorField.For("Enable background", (RocketLeagueGoalExplosionProperties properties) => properties.Background),
-            LayerEditorField.For("Background Color", (RocketLeagueGoalExplosionProperties properties) => properties._PrimaryColor)
+            LayerEditorField.For("Background Color", (RocketLeagueGoalExplosionProperties properties) => properties.StoredPrimaryColor)
                 with { EnabledWhen = new(nameof(RocketLeagueGoalExplosionProperties.Background), true) }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

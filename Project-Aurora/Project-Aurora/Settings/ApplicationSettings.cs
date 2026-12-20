@@ -3,7 +3,6 @@ using AuroraRgb.Profiles.EliteDangerous;
 using AuroraRgb.Profiles.Generic_Application;
 using AuroraRgb.Profiles.RocketLeague;
 using CommunityToolkit.Mvvm.ComponentModel;
-using PropertyChanged;
 
 namespace AuroraRgb.Settings;
 
@@ -17,7 +16,6 @@ namespace AuroraRgb.Settings;
 [JsonSourceGenerationOptions(WriteIndented = true)]
 public partial class SettingsJsonContext : JsonSerializerContext;
 
-[DoNotNotify]
 public partial class ApplicationSettings : ObservableObject
 {
     [ObservableProperty]
@@ -36,7 +34,6 @@ public partial class ApplicationSettings : ObservableObject
     }
 }
 
-[DoNotNotify]
 public partial class FirstTimeApplicationSettings : ApplicationSettings
 {
     [ObservableProperty]
@@ -61,7 +58,6 @@ public partial class FirstTimeApplicationSettings : ApplicationSettings
     }
 }
 
-[DoNotNotify]
 public partial class NewJsonApplicationSettings : ApplicationSettings
 {
     [ObservableProperty]

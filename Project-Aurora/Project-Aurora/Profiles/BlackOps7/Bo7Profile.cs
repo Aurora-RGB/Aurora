@@ -39,13 +39,13 @@ public class Bo7Profile : ApplicationProfile
                         })
                     },
                 }, new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("SDKL_SmokeBlackout"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("SDKL_SmokeBlackout"))
             ),
             new Layer("Endgame", new BreathingLayerHandler
                 {
                     Properties = new BreathingLayerHandlerProperties
                     {
-                        _PrimaryColor = CommonColorUtils.FastColor(35, 5, 215),
+                        StoredPrimaryColor = CommonColorUtils.FastColor(35, 5, 215),
                         SecondaryColor = CommonColorUtils.FastColor(255, 0, 29),
                         CurveFunction = CurveFunction.SineSquared,
                         EffectSpeed = 15,
@@ -55,7 +55,7 @@ public class Bo7Profile : ApplicationProfile
                         },
                     }
                 }, new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanOr(
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanOr(
                             [
                                 new BooleanIcueState("BO7_Victory"),
                                 new BooleanIcueState("BO7_Defeat")
@@ -70,8 +70,8 @@ public class Bo7Profile : ApplicationProfile
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = Color.Red,
-                        _Sequence = new KeySequence
+                        StoredPrimaryColor = Color.Red,
+                        StoredSequence = new KeySequence
                         {
                             Keys =
                             [
@@ -109,15 +109,15 @@ public class Bo7Profile : ApplicationProfile
                     },
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("BO7_Death"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("BO7_Death"))
             ),
             new Layer("Near Death", new BlinkingLayerHandler
                 {
                     Properties = new BlinkingLayerHandlerProperties
                     {
-                        _PrimaryColor = Color.Red,
+                        StoredPrimaryColor = Color.Red,
                         SecondaryColor = CommonColorUtils.FastColor(238, 104, 62),
-                        _Sequence = new KeySequence
+                        StoredSequence = new KeySequence
                         {
                             Keys =
                             [
@@ -156,13 +156,13 @@ public class Bo7Profile : ApplicationProfile
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("BO7_NearDeath"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("BO7_NearDeath"))
             ),
             new Layer("On Kill", new SimpleParticleLayerHandler
                 {
                     Properties = new SimpleParticleLayerProperties
                     {
-                        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm),
+                        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm),
                         MinSpawnTime = 0.1f,
                         MaxSpawnTime = 0.1f,
                         MinSpawnAmount = 1,
@@ -218,11 +218,11 @@ public class Bo7Profile : ApplicationProfile
                                 },
                             },
                         },
-                        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm),
+                        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm),
                     },
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("BO7_ThemeMain"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("BO7_ThemeMain"))
             ),
             new Layer("Gradient Reversed", new GradientLayerHandler
                 {
@@ -250,23 +250,23 @@ public class Bo7Profile : ApplicationProfile
                                 },
                             },
                         },
-                        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm),
+                        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm),
                     },
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("BO7_ThemeMain"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("BO7_ThemeMain"))
             ),
             new Layer("Background", new SolidColorLayerHandler
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = Color.FromArgb(76, 208, 208),
-                        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm),
+                        StoredPrimaryColor = Color.FromArgb(76, 208, 208),
+                        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm),
                     },
                 },
                 new OverrideLogicBuilder()
                     .SetLookupTable(
-                        "_LayerOpacity",
+                        nameof(LayerHandlerProperties.StoredLayerOpacity),
                         new OverrideLookupTableBuilder<double>()
                             .AddEntry(0.75, new BooleanIcueState("BO7_ThemeMain"))
                             .AddEntry(0.15, new BooleanConstant(true))

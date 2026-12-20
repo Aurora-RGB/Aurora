@@ -2,6 +2,7 @@
 using System.Windows.Data;
 using System.Windows.Media;
 using AuroraRgb.Profiles;
+using CommunityToolkit.Mvvm.ComponentModel;
 using AuroraRgb.Utils;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
@@ -10,19 +11,14 @@ namespace AuroraRgb.Settings.Overrides.Logic;
 /// Represents a constant string value that will always evaluate to the same value.
 /// </summary>
 [Evaluatable("String Constant", category: EvaluatableCategory.String)]
-public class StringConstant : StringEvaluatable
+public partial class StringConstant : StringEvaluatable
 {
 
     /// <summary>The value of the constant.</summary>
-    public string Value
-    {
-        get;
-        set
-        {
-            Invalidate();
-            field = value;
-        }
-    } = "";
+    [ObservableProperty]
+    public partial string Value { get; set; } = "";
+
+    partial void OnValueChanging(string value) => Invalidate();
 
     public StringConstant()
     {

@@ -7,14 +7,17 @@ using System.Windows.Media;
 using AuroraRgb.Modules;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic.Boolean;
 
 [Evaluatable("Icue Event Triggered", category: EvaluatableCategory.Icue)]
-public class BooleanIcueEventTriggered : BoolCachedEvaluatable
+public partial class BooleanIcueEventTriggered : BoolCachedEvaluatable
 {
-    public Evaluatable<string> EventName { get; set; } = new StringConstant();
-    public Evaluatable<double> TimeoutSeconds { get; set; } = new NumberConstant(2);
+    [ObservableProperty]
+    public partial Evaluatable<string> EventName { get; set; } = new StringConstant();
+    [ObservableProperty]
+    public partial Evaluatable<double> TimeoutSeconds { get; set; } = new NumberConstant(2);
 
     public BooleanIcueEventTriggered()
     {

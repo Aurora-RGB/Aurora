@@ -8,7 +8,6 @@ using AuroraRgb.Utils;
 using Common.Devices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Newtonsoft.Json;
-using PropertyChanged;
 using Serilog.Events;
 using Raiqub.Generators.EnumUtilities;
 
@@ -30,7 +29,6 @@ public enum SavedWindowState
 }
 
 [JsonObject]
-[DoNotNotify]
 public partial class Configuration : ObservableObject, IAuroraConfig
 {
     public static readonly string ConfigFile = Path.Combine(Global.AppDataDirectory, "Config.json");

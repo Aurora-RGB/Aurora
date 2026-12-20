@@ -15,45 +15,25 @@ namespace AuroraRgb.Settings.Layers;
 
 public partial class LogitechLayerHandlerProperties : LayerHandlerProperties
 {
-    private bool? _colorPostProcessEnabled;
     [JsonProperty("_ColorPostProcessEnabled")]
-    public bool ColorPostProcessEnabled
-    {
-        get => Logic?._colorPostProcessEnabled ?? _colorPostProcessEnabled ?? false;
-        set => _colorPostProcessEnabled = value;
-    }
+    [LayerProperty]
+    public partial bool ColorPostProcessEnabled { get; set; }
 
-    private double? _brightnessChange;
     [JsonProperty("_BrightnessChange")]
-    public double BrightnessChange
-    {
-        get => Logic?._brightnessChange ?? _brightnessChange ?? 0;
-        set => _brightnessChange = value;
-    }
+    [LayerProperty]
+    public partial double BrightnessChange { get; set; }
 
-    private double? _saturationChange;
     [JsonProperty("_SaturationChange")]
-    public double SaturationChange
-    {
-        get => Logic?._saturationChange ?? _saturationChange ?? 0;
-        set => _saturationChange = value;
-    }
+    [LayerProperty]
+    public partial double SaturationChange { get; set; }
 
-    private double? _hueShift;
     [JsonProperty("_HueShift")]
-    public double HueShift
-    {
-        get => Logic?._hueShift ?? _hueShift ?? 0;
-        set => _hueShift = value;
-    }
+    [LayerProperty]
+    public partial double HueShift { get; set; }
 
-    private Dictionary<DeviceKeys, DeviceKeys>? _keyCloneMap;
     [JsonProperty("_KeyCloneMap")]
-    public Dictionary<DeviceKeys, DeviceKeys> KeyCloneMap
-    {
-        get => Logic?._keyCloneMap ?? (_keyCloneMap ??= new Dictionary<DeviceKeys, DeviceKeys>());
-        set => _keyCloneMap = value;
-    }
+    [LayerProperty(NewFallback = true, CacheFallback = true)]
+    public partial Dictionary<DeviceKeys, DeviceKeys> KeyCloneMap { get; set; }
 
     public override void Default()
     {
@@ -63,8 +43,8 @@ public partial class LogitechLayerHandlerProperties : LayerHandlerProperties
     }
 }
 
-[LogicOverrideIgnoreProperty("_PrimaryColor")]
-[LogicOverrideIgnoreProperty("_Sequence")]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredPrimaryColor))]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredSequence))]
 [LayerHandlerMeta(Name = "Logitech Lightsync", IsDefault = true)]
 public sealed class LogitechLayerHandler : LayerHandler<LogitechLayerHandlerProperties>, ILayerEditorSource
 {

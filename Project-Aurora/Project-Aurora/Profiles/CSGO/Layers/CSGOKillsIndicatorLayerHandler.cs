@@ -13,29 +13,20 @@ namespace AuroraRgb.Profiles.CSGO.Layers;
 
 public partial class CSGOKillIndicatorLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _regularKillColor;
 
     [JsonProperty("_RegularKillColor")]
-    public Color RegularKillColor
-    {
-        get => Logic?._RegularKillColor ?? _regularKillColor ?? Color.Empty;
-        set => _regularKillColor = value;
-    }
-
-    private Color? _headshotKillColor;
+    [LayerProperty]
+    public partial Color RegularKillColor { get; set; }
 
     [JsonProperty("_HeadshotKillColor")]
-    public Color HeadshotKillColor
-    {
-        get => Logic?._HeadshotKillColor ?? _headshotKillColor ?? Color.Empty;
-        set => _headshotKillColor = value;
-    }
+    [LayerProperty]
+    public partial Color HeadshotKillColor { get; set; }
 
     public override void Default()
     {
         base.Default();
 
-        _Sequence = new KeySequence(new[] { DeviceKeys.G1, DeviceKeys.G2, DeviceKeys.G3, DeviceKeys.G4, DeviceKeys.G5 });
+        StoredSequence = new KeySequence(new[] { DeviceKeys.G1, DeviceKeys.G2, DeviceKeys.G3, DeviceKeys.G4, DeviceKeys.G5 });
         _regularKillColor = Color.FromArgb(255, 204, 0);
         _headshotKillColor = Color.FromArgb(255, 0, 0);
     }
@@ -71,7 +62,7 @@ public class CSGOKillIndicatorLayerHandler() : LayerHandler<CSGOKillIndicatorLay
             LayerEditorField.For("Regular Kill Color", (CSGOKillIndicatorLayerHandlerProperties properties) => properties.RegularKillColor),
             LayerEditorField.For("Headshot Kill Color", (CSGOKillIndicatorLayerHandlerProperties properties) => properties.HeadshotKillColor)),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (CSGOKillIndicatorLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (CSGOKillIndicatorLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "CSGO - Kills Indicator" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

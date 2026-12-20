@@ -5,11 +5,9 @@ using System.Reflection;
 using AuroraRgb.Settings.Layers;
 using AuroraRgb.Utils;
 using CommunityToolkit.Mvvm.ComponentModel;
-using PropertyChanged;
 
 namespace AuroraRgb.Settings.Overrides;
 
-[DoNotNotify]
 public partial class LayerPropertyViewModel : ObservableObject, IDisposable
 {
     private readonly Layer? _layer;

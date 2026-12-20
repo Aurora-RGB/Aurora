@@ -36,11 +36,11 @@ public class ETS2Profile : ApplicationProfile {
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = hazardColor,
-                        _Sequence = new KeySequence(new[] { DeviceKeys.E })
+                        StoredPrimaryColor = hazardColor,
+                        StoredSequence = new KeySequence(new[] { DeviceKeys.E })
                     }
                 }, new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanNot(new BooleanGSIBoolean("Truck/engineOn")))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanNot(new BooleanGSIBoolean("Truck/engineOn")))
             ),
 
             // This layer will hide all the other buttons (giving the impression the dashboard is turned off) when the ignition isn't on.
@@ -49,18 +49,18 @@ public class ETS2Profile : ApplicationProfile {
                 {
                     Properties = new SolidFillLayerHandlerProperties
                     {
-                        _PrimaryColor = Color.Black,
-                        _Sequence = new KeySequence(new FreeFormObject(0, 0, 830, 225))
+                        StoredPrimaryColor = Color.Black,
+                        StoredSequence = new KeySequence(new FreeFormObject(0, 0, 830, 225))
                     }
                 }, new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanNot(new BooleanGSIBoolean("Truck/electricOn")))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanNot(new BooleanGSIBoolean("Truck/electricOn")))
             ),
             new Layer("Throttle Key", new PercentGradientLayerHandler
             {
                 Properties = new PercentGradientLayerHandlerProperties
                 {
                     Gradient = new EffectBrush(new ColorSpectrum(Color.FromArgb(0, 255, 255), Color.FromArgb(0, 255, 0))),
-                    _Sequence = new KeySequence(new[] { DeviceKeys.W }),
+                    StoredSequence = new KeySequence(new[] { DeviceKeys.W }),
                     VariablePath = new VariablePath("Truck/gameThrottle"),
                     MaxVariablePath = new VariablePath("1"),
                     PercentType = PercentEffectType.AllAtOnce
@@ -71,7 +71,7 @@ public class ETS2Profile : ApplicationProfile {
                 Properties = new PercentGradientLayerHandlerProperties
                 {
                     Gradient = new EffectBrush(new ColorSpectrum(Color.FromArgb(0, 255, 255), Color.FromArgb(255, 0, 0))),
-                    _Sequence = new KeySequence(new[] { DeviceKeys.S }),
+                    StoredSequence = new KeySequence(new[] { DeviceKeys.S }),
                     VariablePath = new VariablePath("Truck/gameBrake"),
                     MaxVariablePath = new VariablePath("1"),
                     PercentType = PercentEffectType.AllAtOnce
@@ -81,8 +81,8 @@ public class ETS2Profile : ApplicationProfile {
             {
                 Properties = new LayerHandlerProperties
                 {
-                    _PrimaryColor = brightColor,
-                    _Sequence = new KeySequence(new[]
+                    StoredPrimaryColor = brightColor,
+                    StoredSequence = new KeySequence(new[]
                     {
                         DeviceKeys.A, DeviceKeys.D, // Steering
                         DeviceKeys.LEFT_SHIFT, DeviceKeys.LEFT_CONTROL, // Gear up/down
@@ -106,7 +106,7 @@ public class ETS2Profile : ApplicationProfile {
                             { 1, Color.FromArgb(255, 0, 0) },
                         },
                     },
-                    _Sequence = new KeySequence(new[]
+                    StoredSequence = new KeySequence(new[]
                     {
                         DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE, DeviceKeys.FOUR, DeviceKeys.FIVE,
                         DeviceKeys.SIX, DeviceKeys.SEVEN, DeviceKeys.EIGHT, DeviceKeys.NINE, DeviceKeys.ZERO
@@ -119,11 +119,11 @@ public class ETS2Profile : ApplicationProfile {
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = brightColor,
-                        _Sequence = new KeySequence(new[] { DeviceKeys.SPACE })
+                        StoredPrimaryColor = brightColor,
+                        StoredSequence = new KeySequence(new[] { DeviceKeys.SPACE })
                     }
                 }, new OverrideLogicBuilder()
-                    .SetLookupTable("_PrimaryColor", new OverrideLookupTableBuilder<Color>()
+                    .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor), new OverrideLookupTableBuilder<Color>()
                         .AddEntry(Color.Red, new BooleanGSIBoolean("Truck/parkBrakeOn"))
                     )
             ),
@@ -131,11 +131,11 @@ public class ETS2Profile : ApplicationProfile {
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = dimColor,
-                        _Sequence = new KeySequence(new[] { DeviceKeys.K })
+                        StoredPrimaryColor = dimColor,
+                        StoredSequence = new KeySequence(new[] { DeviceKeys.K })
                     }
                 }, new OverrideLogicBuilder()
-                    .SetLookupTable("_PrimaryColor", new OverrideLookupTableBuilder<Color>()
+                    .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor), new OverrideLookupTableBuilder<Color>()
                         .AddEntry(Color.White, new BooleanGSIBoolean("Truck/lightsBeamHighOn"))
                     )
             ),
@@ -143,11 +143,11 @@ public class ETS2Profile : ApplicationProfile {
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = dimColor,
-                        _Sequence = new KeySequence(new[] { DeviceKeys.L })
+                        StoredPrimaryColor = dimColor,
+                        StoredSequence = new KeySequence(new[] { DeviceKeys.L })
                     }
                 }, new OverrideLogicBuilder()
-                    .SetLookupTable("_PrimaryColor", new OverrideLookupTableBuilder<Color>()
+                    .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor), new OverrideLookupTableBuilder<Color>()
                             .AddEntry(Color.White,
                                 new BooleanGSIBoolean("Truck/lightsBeamLowOn")) // When low beams are on, light up full white
                             .AddEntry(Color.FromArgb(128, 255, 255, 255),
@@ -158,31 +158,31 @@ public class ETS2Profile : ApplicationProfile {
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = hazardColor,
-                        _Sequence = new KeySequence(new[] { DeviceKeys.F1, DeviceKeys.F2, DeviceKeys.F3, DeviceKeys.F4 })
+                        StoredPrimaryColor = hazardColor,
+                        StoredSequence = new KeySequence(new[] { DeviceKeys.F1, DeviceKeys.F2, DeviceKeys.F3, DeviceKeys.F4 })
                     }
                 }, new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanGSIBoolean("Truck/blinkerLeftOn"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanGSIBoolean("Truck/blinkerLeftOn"))
             ),
             new Layer("Right Blinkers", new SolidColorLayerHandler
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = hazardColor,
-                        _Sequence = new KeySequence(new[] { DeviceKeys.F9, DeviceKeys.F10, DeviceKeys.F11, DeviceKeys.F12 })
+                        StoredPrimaryColor = hazardColor,
+                        StoredSequence = new KeySequence(new[] { DeviceKeys.F9, DeviceKeys.F10, DeviceKeys.F11, DeviceKeys.F12 })
                     }
                 }, new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanGSIBoolean("Truck/blinkerRightOn"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanGSIBoolean("Truck/blinkerRightOn"))
             ),
             new Layer("Left Blinker Button", new SolidColorLayerHandler
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = dimColor,
-                        _Sequence = new KeySequence(new[] { DeviceKeys.OPEN_BRACKET })
+                        StoredPrimaryColor = dimColor,
+                        StoredSequence = new KeySequence(new[] { DeviceKeys.OPEN_BRACKET })
                     }
                 }, new OverrideLogicBuilder()
-                    .SetLookupTable("_PrimaryColor", new OverrideLookupTableBuilder<Color>()
+                    .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor), new OverrideLookupTableBuilder<Color>()
                         .AddEntry(hazardColor, new BooleanGSIBoolean("Truck/blinkerLeftActive"))
                     )
             ),
@@ -190,11 +190,11 @@ public class ETS2Profile : ApplicationProfile {
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = dimColor,
-                        _Sequence = new KeySequence(new[] { DeviceKeys.CLOSE_BRACKET })
+                        StoredPrimaryColor = dimColor,
+                        StoredSequence = new KeySequence(new[] { DeviceKeys.CLOSE_BRACKET })
                     }
                 }, new OverrideLogicBuilder()
-                    .SetLookupTable("_PrimaryColor", new OverrideLookupTableBuilder<Color>()
+                    .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor), new OverrideLookupTableBuilder<Color>()
                         .AddEntry(hazardColor, new BooleanGSIBoolean("Truck/blinkerRightActive"))
                     )
             ),
@@ -203,19 +203,19 @@ public class ETS2Profile : ApplicationProfile {
                 Properties = new ETS2BeaconLayerProperties
                 {
                     BeaconStyle = ETS2_BeaconStyle.Fancy_Flash,
-                    _PrimaryColor = hazardColor,
-                    _Sequence = new KeySequence(new[] { DeviceKeys.F5, DeviceKeys.F6, DeviceKeys.F7, DeviceKeys.F8 })
+                    StoredPrimaryColor = hazardColor,
+                    StoredSequence = new KeySequence(new[] { DeviceKeys.F5, DeviceKeys.F6, DeviceKeys.F7, DeviceKeys.F8 })
                 }
             }),
             new Layer("Beacon Button", new SolidColorLayerHandler
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = dimColor,
-                        _Sequence = new KeySequence(new[] { DeviceKeys.O })
+                        StoredPrimaryColor = dimColor,
+                        StoredSequence = new KeySequence(new[] { DeviceKeys.O })
                     }
                 }, new OverrideLogicBuilder()
-                    .SetLookupTable("_PrimaryColor", new OverrideLookupTableBuilder<Color>()
+                    .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor), new OverrideLookupTableBuilder<Color>()
                         .AddEntry(hazardColor, new BooleanGSIBoolean("Truck/lightsBeaconOn"))
                     )
             ),
@@ -223,11 +223,11 @@ public class ETS2Profile : ApplicationProfile {
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = Color.FromArgb(128, 0, 0, 255),
-                        _Sequence = new KeySequence(new[] { DeviceKeys.T })
+                        StoredPrimaryColor = Color.FromArgb(128, 0, 0, 255),
+                        StoredSequence = new KeySequence(new[] { DeviceKeys.T })
                     }
                 }, new OverrideLogicBuilder()
-                    .SetLookupTable("_PrimaryColor", new OverrideLookupTableBuilder<Color>()
+                    .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor), new OverrideLookupTableBuilder<Color>()
                         .AddEntry(Color.Lime, new BooleanGSIBoolean("Trailer/attached"))
                     )
             ),
@@ -235,11 +235,11 @@ public class ETS2Profile : ApplicationProfile {
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = dimColor,
-                        _Sequence = new KeySequence(new[] { DeviceKeys.C })
+                        StoredPrimaryColor = dimColor,
+                        StoredSequence = new KeySequence(new[] { DeviceKeys.C })
                     }
                 }, new OverrideLogicBuilder()
-                    .SetLookupTable("_PrimaryColor", new OverrideLookupTableBuilder<Color>()
+                    .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor), new OverrideLookupTableBuilder<Color>()
                         .AddEntry(brightColor, new BooleanGSIBoolean("Truck/cruiseControlOn"))
                     )
             ),
@@ -258,7 +258,7 @@ public class ETS2Profile : ApplicationProfile {
                             { 1f, Color.FromArgb(0, 255, 0) }
                         },
                     },
-                    _Sequence = new KeySequence(new[]
+                    StoredSequence = new KeySequence(new[]
                     {
                         DeviceKeys.NUM_ONE, DeviceKeys.NUM_FOUR, DeviceKeys.NUM_SEVEN, DeviceKeys.NUM_LOCK
                     }),
@@ -281,7 +281,7 @@ public class ETS2Profile : ApplicationProfile {
                             { 1f, Color.FromArgb(0, 255, 0) }
                         },
                     },
-                    _Sequence = new KeySequence(new[]
+                    StoredSequence = new KeySequence(new[]
                     {
                         DeviceKeys.NUM_THREE, DeviceKeys.NUM_SIX, DeviceKeys.NUM_NINE, DeviceKeys.NUM_ASTERISK
                     }),
@@ -293,11 +293,11 @@ public class ETS2Profile : ApplicationProfile {
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = dimColor,
-                        _Sequence = new KeySequence(new[] { DeviceKeys.P })
+                        StoredPrimaryColor = dimColor,
+                        StoredSequence = new KeySequence(new[] { DeviceKeys.P })
                     }
                 }, new OverrideLogicBuilder()
-                    .SetLookupTable("_PrimaryColor", new OverrideLookupTableBuilder<Color>()
+                    .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor), new OverrideLookupTableBuilder<Color>()
                         .AddEntry(brightColor, new BooleanGSIBoolean("Truck/wipersOn"))
                     )
             )

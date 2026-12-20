@@ -13,13 +13,9 @@ namespace AuroraRgb.Settings.Layers;
 
 public partial class IcueSdkLayerHandlerProperties : LayerHandlerProperties
 {
-    private Dictionary<DeviceKeys, DeviceKeys>? _keyCloneMap;
 
-    public Dictionary<DeviceKeys, DeviceKeys> KeyCloneMap
-    {
-        get => Logic?._keyCloneMap ?? (_keyCloneMap ??= new Dictionary<DeviceKeys, DeviceKeys>());
-        set => _keyCloneMap = value;
-    }
+    [LayerProperty(NewFallback = true, CacheFallback = true)]
+    public partial Dictionary<DeviceKeys, DeviceKeys> KeyCloneMap { get; set; }
 
     public override void Default()
     {

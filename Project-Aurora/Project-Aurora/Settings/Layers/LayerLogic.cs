@@ -1,125 +1,66 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Drawing;
 using AuroraRgb.EffectsEngine;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Layers;
 
-public partial class LayerHandlerPropertiesLogic : INotifyPropertyChanged
+public partial class LayerHandlerPropertiesLogic : ObservableObject
 {
-    private Color? _primaryColor;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PrimaryColor))]
+    public partial Color? StoredPrimaryColor { get; set; }
 
-    public Color? _PrimaryColor
-    {
-        get => _primaryColor;
-        set => _primaryColor = value;
-    }
-    public Color? PrimaryColor
-    {
-        get => _primaryColor;
-        set => _primaryColor = value;
-    }
+    public Color? PrimaryColor { get => StoredPrimaryColor; set => StoredPrimaryColor = value; }
 
-    private KeySequence? _sequence;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Sequence))]
+    public partial KeySequence? StoredSequence { get; set; }
 
-    public KeySequence? _Sequence
-    {
-        get => _sequence;
-        set => _sequence = value;
-    }
-    public KeySequence? Sequence
-    {
-        get => _sequence;
-        set => _sequence = value;
-    }
+    public KeySequence? Sequence { get => StoredSequence; set => StoredSequence = value; }
 
-    private bool? _enabled;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Enabled))]
+    public partial bool? StoredEnabled { get; set; }
 
-    public bool? _Enabled
-    {
-        get => _enabled;
-        set => _enabled = value;
-    }
-    public bool? Enabled
-    {
-        get => _enabled;
-        set => _enabled = value;
-    }
+    public bool? Enabled { get => StoredEnabled; set => StoredEnabled = value; }
 
-    private double? _layerOpacity;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LayerOpacity))]
+    public partial double? StoredLayerOpacity { get; set; }
 
-    public double? _LayerOpacity
-    {
-        get => _layerOpacity;
-        set => _layerOpacity = value;
-    }
-    public double? LayerOpacity
-    {
-        get => _layerOpacity;
-        set => _layerOpacity = value;
-    }
+    public double? LayerOpacity { get => StoredLayerOpacity; set => StoredLayerOpacity = value; }
 
-    public RenderMode? RenderMode { get; set; }
+    [ObservableProperty]
+    public partial RenderMode? RenderMode { get; set; }
 
-    private KeySequence _exclusion;
-    public KeySequence _Exclusion
-    {
-        get => _exclusion;
-        set => _exclusion = value;
-    }
-    public KeySequence Exclusion
-    {
-        get => _exclusion;
-        set => _exclusion = value;
-    }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Exclusion))]
+    public partial KeySequence? StoredExclusion { get; set; }
+
+    public KeySequence? Exclusion { get => StoredExclusion; set => StoredExclusion = value; }
 
     private static readonly Dictionary<string, Action<LayerHandlerPropertiesLogic, object?>> InnerSetters = new()
     {
-        ["_PrimaryColor"]	=	(t, v) => {
-            if(t._PrimaryColor == (Color?)v) return;
-            t._PrimaryColor = (Color?)v;
-        },
-        ["_Sequence"]	=	(t, v) => {
-            if(t._Sequence == v as KeySequence) return;
-            t._Sequence = v as KeySequence;
-        },
-        ["_Enabled"]	=	(t, v) => {
-            if(t._Enabled == (bool?)v) return;
-            t._Enabled = (bool?)v;
-        },
-        ["_LayerOpacity"]	=	(t, v) => {
-            if(t._LayerOpacity == (double?)v) return;
-            t._LayerOpacity = (double?)v;
-        },
-        ["_Exclusion"]	=	(t, v) => {
-            if(t._Exclusion == v as KeySequence) return;
-            t._Exclusion = v as KeySequence;
-        },
-        
-        ["PrimaryColor"]	=	(t, v) => {
-            if(t._PrimaryColor == (Color?)v) return;
-            t._PrimaryColor = (Color?)v;
-        },
-        ["Sequence"]	=	(t, v) => {
-            if(t._Sequence == v as KeySequence) return;
-            t._Sequence = v as KeySequence;
-        },
-        ["Enabled"]	=	(t, v) => {
-            if(t._Enabled == (bool?)v) return;
-            t._Enabled = (bool?)v;
-        },
-        ["LayerOpacity"]	=	(t, v) => {
-            if(t._LayerOpacity == (double?)v) return;
-            t._LayerOpacity = (double?)v;
-        },
-        ["Exclusion"]	=	(t, v) => {
-            if(t._Exclusion == v as KeySequence) return;
-            t._Exclusion = v as KeySequence;
-        }
+        [nameof(StoredPrimaryColor)] = static (logic, value) => logic.StoredPrimaryColor = (Color?)value,
+        [nameof(StoredSequence)] = static (logic, value) => logic.StoredSequence = value as KeySequence,
+        [nameof(StoredEnabled)] = static (logic, value) => logic.StoredEnabled = (bool?)value,
+        [nameof(StoredLayerOpacity)] = static (logic, value) => logic.StoredLayerOpacity = (double?)value,
+        [nameof(StoredExclusion)] = static (logic, value) => logic.StoredExclusion = value as KeySequence
     };
 
     public virtual IReadOnlyDictionary<string, Action<LayerHandlerPropertiesLogic, object?>> SetterMap => InnerSetters;
+
+    protected void SetPropertyWithAliases<T>(ref T storage, T value, params ReadOnlySpan<string> propertyNames)
+    {
+        if (EqualityComparer<T>.Default.Equals(storage, value))
+            return;
+
+        storage = value;
+        foreach (var name in propertyNames)
+            OnPropertyChanged(name);
+    }
 }
 
 public class LayerHandlerPropertiesLogic<T> : LayerHandlerPropertiesLogic;

@@ -15,42 +15,30 @@ namespace AuroraRgb.Settings.Layers;
 
 public partial class GlitchLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private double? _updateInterval;
 
     [JsonProperty("_UpdateInterval")]
-    public double UpdateInterval
-    {
-        get => Logic?._updateInterval ?? _updateInterval ?? 1.0;
-        set
-        {
-            _updateInterval = value;
-            OnPropertiesChanged(this);
-        }
-    }
+    [LayerProperty(1.0)]
+    public partial double UpdateInterval { get; set; }
 
-    private bool? _allowTransparency;
 
     [JsonProperty("_AllowTransparency")]
-    public bool AllowTransparency
-    {
-        get => Logic?._allowTransparency ?? _allowTransparency ?? false;
-        set
-        {
-            _allowTransparency = value;
-            OnPropertiesChanged(this);
-        }
-    }
+    [LayerProperty]
+    public partial bool AllowTransparency { get; set; }
+
+    private void OnUpdateIntervalChanged() => OnPropertiesChanged(this);
+
+    private void OnAllowTransparencyChanged() => OnPropertiesChanged(this);
 
     public override void Default()
     {
         base.Default();
         _updateInterval = 1.0;
         _allowTransparency = false;
-        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm);
+        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm);
     }
 }
 
-[LogicOverrideIgnoreProperty("_PrimaryColor")]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredPrimaryColor))]
 [LogicOverrideIgnoreProperty("SecondaryColor")]
 public class GlitchLayerHandler() : LayerHandler<GlitchLayerHandlerProperties>("Glitch Layer"), ILayerEditorSource
 {
@@ -66,7 +54,7 @@ public class GlitchLayerHandler() : LayerHandler<GlitchLayerHandlerProperties>("
                 with { Number = new(0.01, 120, 0.1) },
             LayerEditorField.For("Allow Transparency", (GlitchLayerHandlerProperties properties) => properties.AllowTransparency)),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (GlitchLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (GlitchLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "PercentLayer" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

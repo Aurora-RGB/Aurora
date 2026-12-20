@@ -39,13 +39,13 @@ public class Bo6Profile : ApplicationProfile
                         })
                     },
                 }, new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("SDKL_SmokeBlackout"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("SDKL_SmokeBlackout"))
             ),
             new Layer("Endgame", new BreathingLayerHandler
                 {
                     Properties = new BreathingLayerHandlerProperties
                     {
-                        _PrimaryColor = CommonColorUtils.FastColor(35, 5, 215),
+                        StoredPrimaryColor = CommonColorUtils.FastColor(35, 5, 215),
                         SecondaryColor = CommonColorUtils.FastColor(255, 0, 29),
                         CurveFunction = CurveFunction.SineSquared,
                         EffectSpeed = 15,
@@ -55,7 +55,7 @@ public class Bo6Profile : ApplicationProfile
                         },
                     }
                 }, new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanOr(
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanOr(
                             [
                                 new BooleanIcueState("BO6_Victory"),
                                 new BooleanIcueState("BO6_Defeat")
@@ -70,8 +70,8 @@ public class Bo6Profile : ApplicationProfile
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = Color.Red,
-                        _Sequence = new KeySequence
+                        StoredPrimaryColor = Color.Red,
+                        StoredSequence = new KeySequence
                         {
                             Keys =
                             [
@@ -109,15 +109,15 @@ public class Bo6Profile : ApplicationProfile
                     },
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("BO6_Death"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("BO6_Death"))
             ),
             new Layer("Near Death", new BlinkingLayerHandler
                 {
                     Properties = new BlinkingLayerHandlerProperties
                     {
-                        _PrimaryColor = Color.Red,
+                        StoredPrimaryColor = Color.Red,
                         SecondaryColor = CommonColorUtils.FastColor(238, 104, 62),
-                        _Sequence = new KeySequence
+                        StoredSequence = new KeySequence
                         {
                             Keys =
                             [
@@ -156,7 +156,7 @@ public class Bo6Profile : ApplicationProfile
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("BO6_NearDeath"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("BO6_NearDeath"))
             ),
             new Layer("WZ Circle Alert", new SolidFillLayerHandler
                 {
@@ -166,13 +166,13 @@ public class Bo6Profile : ApplicationProfile
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicFloat("_LayerOpacity", new NumberIcueEventFade("BO6_CircleAlert", 1))
+                    .SetDynamicFloat(nameof(LayerHandlerProperties.StoredLayerOpacity), new NumberIcueEventFade("BO6_CircleAlert", 1))
             ),
             new Layer("On Kill", new SimpleParticleLayerHandler
                 {
                     Properties = new SimpleParticleLayerProperties
                     {
-                        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm),
+                        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm),
                         MinSpawnTime = 0.1f,
                         MaxSpawnTime = 0.1f,
                         MinSpawnAmount = 1,
@@ -231,12 +231,12 @@ public class Bo6Profile : ApplicationProfile
                             },
                         },
                         SecondaryColor = Color.FromArgb(213, 204, 113),
-                        _PrimaryColor = Color.FromArgb(82, 165, 152),
-                        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm),
+                        StoredPrimaryColor = Color.FromArgb(82, 165, 152),
+                        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm),
                     },
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("BO6_ThemeMain"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("BO6_ThemeMain"))
             ),
             new Layer("Main Radial", new RadialLayerHandler
                 {
@@ -254,12 +254,12 @@ public class Bo6Profile : ApplicationProfile
                             { 0.85714287f, Color.Orange },
                             { 0.9593023f, Color.FromArgb(0, 0, 0, 0) },
                         }),
-                        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm),
+                        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm),
                         AnimationSpeed = 60,
                     },
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanIcueState("BO6_ThemeMain"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanIcueState("BO6_ThemeMain"))
             ),
             new Layer("WZ Cinematic", new SimpleParticleLayerHandler
                 {
@@ -298,13 +298,13 @@ public class Bo6Profile : ApplicationProfile
                 {
                     Properties = new LayerHandlerProperties
                     {
-                        _PrimaryColor = Color.FromArgb(171, 0, 110),
-                        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm),
+                        StoredPrimaryColor = Color.FromArgb(171, 0, 110),
+                        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm),
                     },
                 },
                 new OverrideLogicBuilder()
                     .SetLookupTable(
-                        "_LayerOpacity",
+                        nameof(LayerHandlerProperties.StoredLayerOpacity),
                         new OverrideLookupTableBuilder<double>()
                             .AddEntry(0.75, new BooleanIcueState("BO6_ThemeMain"))
                             .AddEntry(0.15, new BooleanConstant(true))

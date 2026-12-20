@@ -15,40 +15,24 @@ namespace AuroraRgb.Settings.Layers;
 
 public sealed partial class TimerLayerHandlerProperties : LayerHandlerProperties2Color {
 
-    private Keybind[]? _triggerKeys;
     [JsonProperty("_TriggerKeys")]
-    public Keybind[] TriggerKeys
-    {
-        get => Logic?._triggerKeys ?? _triggerKeys ?? [];
-        set => _triggerKeys = value;
-    }
+    [LayerProperty(NewFallback = true)]
+    public partial Keybind[] TriggerKeys { get; set; }
 
-    private int? _duration;
     [LogicOverridable("Duration")]
     [JsonProperty("_Duration")]
-    public int Duration
-    {
-        get => Logic?._duration ?? _duration ?? 0;
-        set => _duration = value;
-    }
+    [LayerProperty]
+    public partial int Duration { get; set; }
 
-    private TimerLayerAnimationType? _animationType;
     [JsonProperty("_AnimationType")]
     [LogicOverridable("Animation Type")]
-    public TimerLayerAnimationType AnimationType
-    {
-        get => Logic?._animationType ?? _animationType ?? TimerLayerAnimationType.OnOff;
-        set => _animationType = value;
-    }
+    [LayerProperty(TimerLayerAnimationType.OnOff)]
+    public partial TimerLayerAnimationType AnimationType { get; set; }
 
-    private TimerLayerRepeatPressAction? _repeatAction;
     [JsonProperty("_RepeatAction")]
     [LogicOverridable("Repeat Action")]
-    public TimerLayerRepeatPressAction RepeatAction
-    {
-        get => Logic?._repeatAction ?? _repeatAction ?? TimerLayerRepeatPressAction.Reset;
-        set => _repeatAction = value;
-    }
+    [LayerProperty(TimerLayerRepeatPressAction.Reset)]
+    public partial TimerLayerRepeatPressAction RepeatAction { get; set; }
 
     public override void Default() {
         base.Default();
@@ -84,14 +68,14 @@ public class TimerLayerHandler : LayerHandler<TimerLayerHandlerProperties, Bitma
 
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
-            LayerEditorField.For("Default Color", (TimerLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Default Color", (TimerLayerHandlerProperties properties) => properties.StoredPrimaryColor),
             LayerEditorField.For("Active Color", (TimerLayerHandlerProperties properties) => properties.SecondaryColor),
             LayerEditorField.For("Duration (ms)", (TimerLayerHandlerProperties properties) => properties.Duration),
             LayerEditorField.For("Animation type", (TimerLayerHandlerProperties properties) => properties.AnimationType),
             LayerEditorField.For("Repeat action", (TimerLayerHandlerProperties properties) => properties.RepeatAction)),
         new LayerEditorColumn(
             LayerEditorField.For("Trigger Keys", (TimerLayerHandlerProperties properties) => properties.TriggerKeys),
-            LayerEditorField.For("Affected Keys", (TimerLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (TimerLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "ToggleKeyLayer" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

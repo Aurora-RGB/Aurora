@@ -24,40 +24,40 @@ public class DiscordProfile : ApplicationProfile
             {
                 Properties = new LayerHandlerProperties
                 {
-                    _PrimaryColor = Color.Lime,
-                    _Sequence = new KeySequence([DeviceKeys.PAUSE_BREAK])
+                    StoredPrimaryColor = Color.Lime,
+                    StoredSequence = new KeySequence([DeviceKeys.PAUSE_BREAK])
                 }
             }, new OverrideLogicBuilder()
-                .SetDynamicBoolean("_Enabled", new StringComparison(
+                .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new StringComparison(
                         new StringGSIString { VariablePath = new VariablePath("Voice/Name") },
                         "",
                         StringComparisonOperator.NotEqual
                     )
-                ).SetLookupTable("_PrimaryColor", overrideLookupTableBuilder)),
+                ).SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor), overrideLookupTableBuilder)),
 
             new("Mentions", new SolidColorLayerHandler
             {
                 Properties = new LayerHandlerProperties
                 {
-                    _PrimaryColor = Color.Yellow,
-                    _Sequence = new KeySequence([DeviceKeys.PRINT_SCREEN])
+                    StoredPrimaryColor = Color.Yellow,
+                    StoredSequence = new KeySequence([DeviceKeys.PRINT_SCREEN])
                 }
-            }, new OverrideLogicBuilder().SetDynamicBoolean("_Enabled", new BooleanGSIBoolean("User/Mentions"))),
+            }, new OverrideLogicBuilder().SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanGSIBoolean("User/Mentions"))),
 
             new("Unread Messages", new SolidColorLayerHandler
             {
                 Properties = new LayerHandlerProperties
                 {
-                    _PrimaryColor = Color.LightBlue,
-                    _Sequence = new KeySequence([DeviceKeys.PRINT_SCREEN, DeviceKeys.SCROLL_LOCK, DeviceKeys.PAUSE_BREAK])
+                    StoredPrimaryColor = Color.LightBlue,
+                    StoredSequence = new KeySequence([DeviceKeys.PRINT_SCREEN, DeviceKeys.SCROLL_LOCK, DeviceKeys.PAUSE_BREAK])
                 }
-            }, new OverrideLogicBuilder().SetDynamicBoolean("_Enabled", new BooleanGSIBoolean("User/UnreadMessages"))),
+            }, new OverrideLogicBuilder().SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanGSIBoolean("User/UnreadMessages"))),
 
             new ("Voice Activity", new DiscordVoiceActivityLayerHandler
             {
                 Properties = new DiscordVoiceActivityLayerHandlerProperties
                 {
-                    _Sequence = new KeySequence([
+                    StoredSequence = new KeySequence([
                         DeviceKeys.INSERT, DeviceKeys.HOME, DeviceKeys.PAGE_UP, DeviceKeys.DELETE, DeviceKeys.END, DeviceKeys.PAGE_DOWN
                     ])
                 }

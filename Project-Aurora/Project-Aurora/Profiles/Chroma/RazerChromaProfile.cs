@@ -17,7 +17,7 @@ public class RazerChromaProfile : ApplicationProfile
         if (Layers.Any(lyr => lyr.Handler.GetType().Equals(typeof(RazerLayerHandler)))) return;
         Layers.Add(new Layer("Chroma Lighting", new RazerLayerHandler()));
         var solidFillLayerHandler = new SolidFillLayerHandler();
-        solidFillLayerHandler.Properties._PrimaryColor = CommonColorUtils.FastColor(255, 255, 255, 24);
+        solidFillLayerHandler.Properties.StoredPrimaryColor = CommonColorUtils.FastColor(255, 255, 255, 24);
         Layers.Add(new("Background", solidFillLayerHandler));
     }
 
@@ -25,7 +25,7 @@ public class RazerChromaProfile : ApplicationProfile
     {
         base.Reset();
         var solidFillLayerHandler = new SolidFillLayerHandler();
-        solidFillLayerHandler.Properties._PrimaryColor = CommonColorUtils.FastColor(255, 255, 255, 24);
+        solidFillLayerHandler.Properties.StoredPrimaryColor = CommonColorUtils.FastColor(255, 255, 255, 24);
         Layers = new ObservableCollection<Layer>
         {
             new("Chroma Lighting", new RazerLayerHandler()),

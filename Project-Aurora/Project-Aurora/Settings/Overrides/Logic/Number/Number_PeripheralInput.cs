@@ -4,6 +4,7 @@ using System.Windows.Media;
 using AuroraRgb.Modules;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic.Number;
 
@@ -11,10 +12,11 @@ namespace AuroraRgb.Settings.Overrides.Logic.Number;
 /// An evaluatable that returns the time since the user has pressed a keyboard key or clicked the mouse.
 /// </summary>
 [Evaluatable("Away Time", category: EvaluatableCategory.Input)]
-public class NumberAwayTime : DoubleEvaluatable {
+public partial class NumberAwayTime : DoubleEvaluatable {
 
     /// <summary>Gets or sets the time unit that the time is being measured in.</summary>
-    public TimeUnit TimeUnit { get; set; }
+    [ObservableProperty]
+    public partial TimeUnit TimeUnit { get; set; }
 
     #region ctors
     /// <summary>Create a new away time evaluatable returning the time in seconds.</summary>

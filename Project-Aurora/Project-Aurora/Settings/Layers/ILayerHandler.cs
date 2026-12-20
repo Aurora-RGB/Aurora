@@ -13,13 +13,13 @@ public interface ILayerHandler: IDisposable
     LayerHandlerProperties Properties { get; set; }
 
     bool EnableExclusionMask { get; }
-    bool? _EnableExclusionMask { get; set; }
+    bool? StoredEnableExclusionMask { get; set; }
 
     KeySequence ExclusionMask { get; }
-    KeySequence _ExclusionMask { get; set; }
+    KeySequence StoredExclusionMask { get; set; }
 
     double Opacity { get; }
-    double? _Opacity { get; set; }
+    double? StoredOpacity { get; set; }
 
     EffectLayer Render(IGameState gameState);
 

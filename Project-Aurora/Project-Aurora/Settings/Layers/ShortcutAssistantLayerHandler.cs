@@ -33,11 +33,8 @@ public partial class ShortcutAssistantLayerHandlerProperties : LayerHandlerPrope
 
     [JsonProperty("_DimBackground")]
     [LogicOverridable("Dim Background")]
-    public bool DimBackground
-    {
-        get => (Logic?._dimBackground ?? _dimBackground) ?? false;
-        set => _dimBackground = value;
-    }
+    [LayerProperty]
+    public partial bool DimBackground { get; set; }
 
     [JsonIgnore]
     private bool? _mergeModifierKey;
@@ -48,8 +45,13 @@ public partial class ShortcutAssistantLayerHandlerProperties : LayerHandlerPrope
         get => (Logic?._mergeModifierKey ?? _mergeModifierKey) ?? false;
         set
         {
+            if (_mergeModifierKey == value)
+                return;
+
             _mergeModifierKey = value;
             _shortcutKeysInvalidated = true;
+            OnPropertyChanged(nameof(ShortcutKeysTree));
+            OnPropertyChanged();
         }
     }
 
@@ -59,8 +61,12 @@ public partial class ShortcutAssistantLayerHandlerProperties : LayerHandlerPrope
         get => (Logic?._leafShortcutAlwaysOn ?? field) ?? false;
         set
         {
+            if (Equals(field, value))
+                return;
+
             field = value;
             _shortcutKeysInvalidated = true;
+            OnPropertyChanged();
         }
     }
 
@@ -69,11 +75,8 @@ public partial class ShortcutAssistantLayerHandlerProperties : LayerHandlerPrope
 
     [JsonProperty("_DimColor")]
     [LogicOverridable("Dim Color")]
-    public Color DimColor
-    {
-        get => (Logic?._dimColor ?? _dimColor) ?? Color.Empty;
-        set => _dimColor = value;
-    }
+    [LayerProperty]
+    public partial Color DimColor { get; set; }
 
     [JsonProperty("_ShortcutKeys")]
     public Keybind[] ShortcutKeys
@@ -81,8 +84,13 @@ public partial class ShortcutAssistantLayerHandlerProperties : LayerHandlerPrope
         get;
         set
         {
+            if (Equals(field, value))
+                return;
+
             field = value;
             _shortcutKeysInvalidated = true;
+            OnPropertyChanged(nameof(ShortcutKeysTree));
+            OnPropertyChanged();
         }
     } = [];
 
@@ -120,10 +128,13 @@ public partial class ShortcutAssistantLayerHandlerProperties : LayerHandlerPrope
     private ShortcutAssistantPresentationType? _presentationType;
 
     [JsonProperty("_PresentationType")]
-    public ShortcutAssistantPresentationType PresentationType
+    [LayerProperty(ShortcutAssistantPresentationType.ProgressiveSuggestion)]
+    public partial ShortcutAssistantPresentationType PresentationType { get; set; }
+
+    partial void OnDependentLogicPropertiesChanged()
     {
-        get => Logic?._presentationType ?? _presentationType ?? ShortcutAssistantPresentationType.ProgressiveSuggestion;
-        set => _presentationType = value;
+        _shortcutKeysInvalidated = true;
+        OnPropertyChanged(nameof(ShortcutKeysTree));
     }
 
     public override void Default()
@@ -143,7 +154,7 @@ public class ShortcutAssistantLayerHandler() : LayerHandler<ShortcutAssistantLay
 
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
-            LayerEditorField.For("Color", (ShortcutAssistantLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Color", (ShortcutAssistantLayerHandlerProperties properties) => properties.StoredPrimaryColor),
             LayerEditorField.For("Dim the background keys to emphasize the shortcut keys", (ShortcutAssistantLayerHandlerProperties properties) => properties.DimBackground),
             LayerEditorField.For("Dimming Color", (ShortcutAssistantLayerHandlerProperties properties) => properties.DimColor),
             LayerEditorField.For("Trigger when any of the same modifier keys are pressed", (ShortcutAssistantLayerHandlerProperties properties) => properties.MergeModifierKey),

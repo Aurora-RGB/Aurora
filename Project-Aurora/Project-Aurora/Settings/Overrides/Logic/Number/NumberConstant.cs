@@ -24,8 +24,12 @@ public class NumberConstant : DoubleEvaluatable
         get;
         set
         {
+            if (field == value)
+                return;
+
             Invalidate();
             field = value;
+            OnPropertyChanged();
         }
     }
 

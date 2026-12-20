@@ -17,10 +17,10 @@ public class Borderlands2Profile : ApplicationProfile
             {
                 Properties = new PercentLayerHandlerProperties()
                 {
-                    _PrimaryColor = Color.Red,
+                    StoredPrimaryColor = Color.Red,
                     SecondaryColor = Color.DarkRed,
                     PercentType = PercentEffectType.Progressive_Gradual,
-                    _Sequence = new KeySequence(new DeviceKeys[] {
+                    StoredSequence = new KeySequence(new DeviceKeys[] {
                         DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE, DeviceKeys.FOUR, DeviceKeys.FIVE,
                         DeviceKeys.SIX, DeviceKeys.SEVEN, DeviceKeys.EIGHT, DeviceKeys.NINE, DeviceKeys.ZERO,
                         DeviceKeys.MINUS, DeviceKeys.EQUALS
@@ -35,10 +35,10 @@ public class Borderlands2Profile : ApplicationProfile
             {
                 Properties = new PercentLayerHandlerProperties()
                 {
-                    _PrimaryColor =  Color.Cyan,
+                    StoredPrimaryColor =  Color.Cyan,
                     SecondaryColor = Color.DarkCyan,
                     PercentType = PercentEffectType.Progressive_Gradual,
-                    _Sequence = new KeySequence(new DeviceKeys[] {
+                    StoredSequence = new KeySequence(new DeviceKeys[] {
                         DeviceKeys.F1, DeviceKeys.F2, DeviceKeys.F3, DeviceKeys.F4,
                         DeviceKeys.F5, DeviceKeys.F6, DeviceKeys.F7, DeviceKeys.F8,
                         DeviceKeys.F9, DeviceKeys.F10, DeviceKeys.F11, DeviceKeys.F12
@@ -52,7 +52,7 @@ public class Borderlands2Profile : ApplicationProfile
             new Layer("Borderlands 2 Background", new SolidFillLayerHandler(){
                 Properties = new SolidFillLayerHandlerProperties()
                 {
-                    _PrimaryColor = Color.LightGoldenrodYellow
+                    StoredPrimaryColor = Color.LightGoldenrodYellow
                 }
             })
         };

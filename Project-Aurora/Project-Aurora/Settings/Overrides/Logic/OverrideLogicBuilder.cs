@@ -17,7 +17,7 @@ public class OverrideLogicBuilder {
     public OverrideLogicBuilder() { }
 
     /// <summary>
-    /// Returns the created override property table for using with a layer's _OverrideLogic property.
+    /// Returns the created override property table for a layer's OverrideLogic property.
     /// </summary>
     public Dictionary<string, IOverrideLogic> Create() => _overrideProperties;
 
@@ -31,12 +31,12 @@ public class OverrideLogicBuilder {
     }
 
     /// <summary>Creates/replaces the override entry for the given boolean layer property with the given evaluatable boolean.</summary>
-    /// <param name="layerPropertyName">The name of a bool layer property (e.g. "_Enabled").</param>
+    /// <param name="layerPropertyName">The name of a bool layer property (e.g. "StoredEnabled").</param>
     /// <param name="evaluatable">The evaluatable boolean that will be used for this property.</param>
     public OverrideLogicBuilder SetDynamicBoolean(string layerPropertyName, Evaluatable<bool> evaluatable) => SetDynamic(typeof(bool), layerPropertyName, evaluatable);
 
     /// <summary>Creates/replaces the override entry for the given integer layer property with the given evaluatable number.</summary>
-    /// <param name="layerPropertyName">The name of an int layer property (e.g. "_EffectWidth").</param>
+    /// <param name="layerPropertyName">The name of an int layer property (e.g. "EffectWidth").</param>
     /// <param name="evaluatable">The evaluatable number that will be used for this property.</param>
     public OverrideLogicBuilder SetDynamicInt(string layerPropertyName, Evaluatable<double> evaluatable) => SetDynamic(typeof(int), layerPropertyName, evaluatable);
 
@@ -46,7 +46,7 @@ public class OverrideLogicBuilder {
     public OverrideLogicBuilder SetDynamicLong(string layerPropertyName, Evaluatable<double> evaluatable) => SetDynamic(typeof(long), layerPropertyName, evaluatable);
 
     /// <summary>Creates/replaces the override entry for the given floating-point number layer property with the given evaluatable number.</summary>
-    /// <param name="layerPropertyName">The name of an float layer property (e.g. "_Opacity").</param>
+    /// <param name="layerPropertyName">The name of a floating-point layer property (e.g. "StoredLayerOpacity").</param>
     /// <param name="evaluatable">The evaluatable number that will be used for this property.</param>
     public OverrideLogicBuilder SetDynamicFloat(string layerPropertyName, Evaluatable<double> evaluatable) => SetDynamic(typeof(float), layerPropertyName, evaluatable);
 
@@ -56,7 +56,7 @@ public class OverrideLogicBuilder {
     public OverrideLogicBuilder SetDynamicDouble(string layerPropertyName, Evaluatable<double> evaluatable) => SetDynamic(typeof(double), layerPropertyName, evaluatable);
 
     /// <summary>Creates/replaces the override entry for the given color layer property with the given evaluatable numbers.</summary>
-    /// <param name="layerPropertyName">The name of an color layer property (e.g. "_PrimaryColor").</param>
+    /// <param name="layerPropertyName">The name of a color layer property (e.g. "StoredPrimaryColor").</param>
     /// <param name="a">The evaluatable number that will be used as the alpha property for this color.</param>
     /// <param name="r">The evaluatable number that will be used as the red property for this color.</param>
     /// <param name="g">The evaluatable number that will be used as the green property for this color.</param>
@@ -69,7 +69,7 @@ public class OverrideLogicBuilder {
     }
 
     /// <summary>Creates/replaces the override entry for the given color layer property with the given evaluatable numbers.</summary>
-    /// <param name="layerPropertyName">The name of an color layer property (e.g. "_PrimaryColor").</param>
+    /// <param name="layerPropertyName">The name of a color layer property (e.g. "StoredPrimaryColor").</param>
     /// <param name="r">The evaluatable number that will be used as the red property for this color.</param>
     /// <param name="g">The evaluatable number that will be used as the green property for this color.</param>
     /// <param name="b">The evaluatable number that will be used as the blue property for this color.</param>

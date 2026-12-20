@@ -7,15 +7,11 @@ namespace AuroraRgb.Settings.Layers;
 
 public partial class LayerHandlerProperties2Color : LayerHandlerProperties
 {
-    private Color? _secondaryColor;
 
     [JsonProperty("_SecondaryColor")]
     [LogicOverridable("Secondary Color")]
-    public Color SecondaryColor
-    {
-        get => Logic?.SecondaryColor ?? _secondaryColor ?? Color.Empty;
-        set => _secondaryColor = value;
-    }
+    [LayerProperty]
+    public partial Color SecondaryColor { get; set; }
 
     public override void Default()
     {

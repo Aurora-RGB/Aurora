@@ -13,9 +13,9 @@ public partial class MinecraftBackgroundLayerHandlerProperties : LayerHandlerPro
     public override void Default() {
         base.Default();
 
-        _PrimaryColor = Color.FromArgb(200, 255, 240);
+        StoredPrimaryColor = Color.FromArgb(200, 255, 240);
         SecondaryColor = Color.FromArgb(30, 50, 60);
-        _Sequence = new KeySequence(new FreeFormObject(0, -60, 900, 300));
+        StoredSequence = new KeySequence(new FreeFormObject(0, -60, 900, 300));
     }
 }
 
@@ -23,10 +23,10 @@ public class MinecraftBackgroundLayerHandler() : LayerHandler<MinecraftBackgroun
 {
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
-            LayerEditorField.For("Day Time Color", (MinecraftBackgroundLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Day Time Color", (MinecraftBackgroundLayerHandlerProperties properties) => properties.StoredPrimaryColor),
             LayerEditorField.For("Night Time Color", (MinecraftBackgroundLayerHandlerProperties properties) => properties.SecondaryColor)),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (MinecraftBackgroundLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (MinecraftBackgroundLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "Minecraft Background Layer" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

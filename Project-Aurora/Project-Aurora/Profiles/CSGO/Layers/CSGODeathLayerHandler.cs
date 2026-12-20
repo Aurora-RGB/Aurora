@@ -12,23 +12,14 @@ namespace AuroraRgb.Profiles.CSGO.Layers;
 
 public partial class CSGODeathLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _deathColor;
 
     [JsonProperty("_DeathColor")]
-    public Color DeathColor
-    {
-        get => Logic?._DeathColor ?? _deathColor ?? Color.Empty;
-        set => _deathColor = value;
-    }
-
-    private int? _fadeOutAfter;
+    [LayerProperty]
+    public partial Color DeathColor { get; set; }
 
     [JsonProperty("_FadeOutAfter")]
-    public int FadeOutAfter
-    {
-        get => Logic?._FadeOutAfter ?? _fadeOutAfter ?? 5;
-        set => _fadeOutAfter = value;
-    }
+    [LayerProperty(5)]
+    public partial int FadeOutAfter { get; set; }
 
     public override void Default()
     {

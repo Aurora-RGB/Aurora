@@ -17,7 +17,11 @@ public abstract class GsiEvaluatable<T> : CachedEvaluatable<T> where T : IEquata
             // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             if(value == null)
                 return;
+            if (Equals(_variablePath, value))
+                return;
+
             _variablePath = value;
+            OnPropertyChanged();
             Invalidate();
         }
     }
@@ -37,7 +41,14 @@ public abstract class BoolGsiEvaluatable : GsiEvaluatable<bool>
     public override object LastValue
     {
         get => _lastValue;
-        protected set => _lastValue = (bool)value;
+        protected set
+        {
+            if (Equals(LastValue, value))
+                return;
+
+            _lastValue = (bool)value;
+            OnPropertyChanged();
+        }
     }
 
     protected override bool ExecuteBool(IGameState gameState)
@@ -65,7 +76,14 @@ public abstract class DoubleGsiEvaluatable : GsiEvaluatable<double>
     public override object LastValue
     {
         get => Math.Round(_lastValue, 2);
-        protected set => _lastValue = (double)value;
+        protected set
+        {
+            if (Equals(LastValue, value))
+                return;
+
+            _lastValue = (double)value;
+            OnPropertyChanged();
+        }
     }
 
     protected void SetDoubleValue(double value)

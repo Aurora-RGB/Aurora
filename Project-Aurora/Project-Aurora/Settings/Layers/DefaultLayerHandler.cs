@@ -5,10 +5,10 @@ using AuroraRgb.Settings.Overrides;
 
 namespace AuroraRgb.Settings.Layers;
 
-[LogicOverrideIgnoreProperty("_PrimaryColor")]
-[LogicOverrideIgnoreProperty("_Opacity")]
-[LogicOverrideIgnoreProperty("_Enabled")]
-[LogicOverrideIgnoreProperty("_Sequence")]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredPrimaryColor))]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredLayerOpacity))]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredEnabled))]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredSequence))]
 [LayerHandlerMeta(Order = -1, IsDefault = true)]
 public class DefaultLayerHandler : LayerHandler<LayerHandlerProperties, NoRenderLayer>, ILayerEditorSource
 {

@@ -11,14 +11,10 @@ namespace AuroraRgb.Profiles.Payday_2.Layers;
 
 public partial class PD2FlashbangLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _flashbangColor;
 
     [JsonProperty("_FlashbangColor")]
-    public Color FlashbangColor
-    {
-        get => Logic?._FlashbangColor ?? _flashbangColor ?? Color.Empty;
-        set => _flashbangColor = value;
-    }
+    [LayerProperty]
+    public partial Color FlashbangColor { get; set; }
 
     public override void Default()
     {

@@ -2,24 +2,22 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.Serialization;
 using AuroraRgb.Bitmaps.GdiPlus;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
-using AuroraRgb.Settings.Layers.Exceptions;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Settings.Overrides.Logic;
 using AuroraRgb.Utils;
 using AuroraRgb.Utils.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Newtonsoft.Json;
-using PropertyChanged;
 
 namespace AuroraRgb.Settings.Layers;
 
 /// <summary>
 /// A class representing a default settings layer
 /// </summary>
-[DoNotNotify]
 public partial class Layer : ObservableObject, ICloneable, IDisposable
 {
     [JsonIgnore]
@@ -51,8 +49,10 @@ public partial class Layer : ObservableObject, ICloneable, IDisposable
         Handler = handler ?? Handler;
     }
 
-    private Layer(string name, ILayerHandler handler, Dictionary<string, IOverrideLogic> overrideLogic) : this(name, handler) {
+    private Layer(string name, ILayerHandler handler, Dictionary<string, IOverrideLogic> overrideLogic) : this(name, handler)
+    {
         OverrideLogic = overrideLogic;
+        NormalizeOverrideNames();
     }
 
     public Layer(string name, ILayerHandler handler, OverrideLogicBuilder builder) : this(name, handler, new Dictionary<string, IOverrideLogic>(builder.Create())) { }
@@ -140,9 +140,37 @@ public partial class Layer : ObservableObject, ICloneable, IDisposable
     {
         if (AssociatedApplication != null)
             value.SetApplication(AssociatedApplication);
+        NormalizeOverrideNames();
         foreach (var property in CachedPropertyList)
             property.Dispose();
         CachedPropertyList = CreateOverridablePropertiesInternal();
+    }
+
+    [OnDeserialized]
+    private void OnDeserialized(StreamingContext context) => NormalizeOverrideNames();
+
+    private void NormalizeOverrideNames()
+    {
+        var overrides = OverrideLogic;
+        if (overrides == null)
+        {
+            OverrideLogic = [];
+            return;
+        }
+
+        var properties = Handler.Properties;
+        if (overrides.Keys.All(key => properties.ResolveOverrideName(key) == key))
+            return;
+
+        var normalized = new Dictionary<string, IOverrideLogic>(overrides.Count, overrides.Comparer);
+        foreach (var (key, value) in overrides)
+        {
+            var name = properties.ResolveOverrideName(key);
+            if (name == key || !overrides.ContainsKey(name))
+                normalized.TryAdd(name, value);
+        }
+
+        OverrideLogic = normalized;
     }
 
     public EffectLayer Render(IGameState gs)
@@ -150,8 +178,9 @@ public partial class Layer : ObservableObject, ICloneable, IDisposable
         try
         {
             // first check Enabled override, if it exists, and if it says disabled, return an empty layer
-            if (OverrideLogic.TryGetValue(nameof(LayerHandlerProperties.Enabled), out var enabledLogic) ||
-                OverrideLogic.TryGetValue(nameof(LayerHandlerProperties._Enabled), out enabledLogic))
+            if (OverrideLogic.TryGetValue(nameof(LayerHandlerProperties.StoredEnabled), out var enabledLogic) ||
+                OverrideLogic.TryGetValue(nameof(LayerHandlerProperties.Enabled), out enabledLogic) ||
+                OverrideLogic.TryGetValue("_Enabled", out enabledLogic))
             {
                 var logicEnabled = enabledLogic.EvaluateBool(gs, out var overridden);
                 if (overridden && !logicEnabled)
@@ -161,34 +190,19 @@ public partial class Layer : ObservableObject, ICloneable, IDisposable
             // For every property which has an override logic assigned
             foreach (var (key, overrideLogic) in OverrideLogic)
             {
-                try
+                if (OverrideTypeFuncs.TryGetValue(overrideLogic.VarType, out var overrideFunc))
                 {
-                    if (OverrideTypeFuncs.TryGetValue(overrideLogic.VarType, out var overrideFunc))
-                    {
-                        overrideFunc(this, gs, key, overrideLogic);
-                        continue;
-                    }
+                    overrideFunc(this, gs, key, overrideLogic);
+                    continue;
+                }
 
-                    // !!! THIS PATH GENERATES BOXING OVERHEAD !!!
-                    // non-object values will generate lots of garbage memory allocations
-                    var value = overrideLogic.Evaluate(gs);
-                    switch (overrideLogic.VarType)
-                    {
-                        case { IsEnum: true }:
-                            Handler.Properties.SetOverride(key,
-                                value == null ? null : Enum.ToObject(overrideLogic.VarType, value));
-                            break;
-                        default:
-                            Handler.Properties.SetOverride(key, value);
-                            break;
-                    }
-                }
-                catch (OverrideNameRefactoredException)
+                // Value types are boxed on this path.
+                var value = overrideLogic.Evaluate(gs);
+                if (value != null && overrideLogic.VarType.IsEnum)
                 {
-                    OverrideLogic.Remove(key);
-                    OverrideLogic.Add(key[1..], overrideLogic);
-                    break;
+                    value = Enum.ToObject(overrideLogic.VarType, value);
                 }
+                Handler.Properties.SetOverride(key, value);
             }
 
             if (!Handler.Properties.Enabled)
@@ -242,6 +256,7 @@ public partial class Layer : ObservableObject, ICloneable, IDisposable
     
     public void RemoveOverrideLogic(string propertyName)
     {
+        propertyName = Handler.Properties.ResolveOverrideName(propertyName);
         OverrideLogic.Remove(propertyName);
         Handler.Properties.SetOverride(propertyName, null);
 
@@ -251,7 +266,7 @@ public partial class Layer : ObservableObject, ICloneable, IDisposable
 
     public void SetOverrideLogic(string propertyName, IOverrideLogic overrideLogic)
     {
-        OverrideLogic[propertyName] = overrideLogic;
+        OverrideLogic[Handler.Properties.ResolveOverrideName(propertyName)] = overrideLogic;
 
         // fire property changed
         OnPropertyChanged(nameof(OverrideLogic));

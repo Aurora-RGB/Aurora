@@ -6,14 +6,17 @@ using System.Windows.Media;
 using AuroraRgb.Nodes;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic.Number;
 
 [Evaluatable("Number Global Variable", category: EvaluatableCategory.Global)]
-public class Number_Variable : DoubleCachedEvaluatable
+public partial class Number_Variable : DoubleCachedEvaluatable
 {
-    public Evaluatable<double> DefaultValue { get; set; } = new NumberConstant();
-    public Evaluatable<string> VariableName { get; set; } = new StringConstant();
+    [ObservableProperty]
+    public partial Evaluatable<double> DefaultValue { get; set; } = new NumberConstant();
+    [ObservableProperty]
+    public partial Evaluatable<string> VariableName { get; set; } = new StringConstant();
     
     public Number_Variable() { }
     

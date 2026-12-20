@@ -11,23 +11,14 @@ namespace AuroraRgb.Profiles.CSGO.Layers;
 
 public partial class CSGOBurningLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _burningColor;
 
     [JsonProperty("_BurningColor")]
-    public Color BurningColor
-    {
-        get => Logic?._BurningColor ?? _burningColor ?? Color.Empty;
-        set => _burningColor = value;
-    }
-
-    private bool? _animated;
+    [LayerProperty]
+    public partial Color BurningColor { get; set; }
 
     [JsonProperty("_Animated")]
-    public bool Animated
-    {
-        get => Logic?._Animated ?? _animated ?? false;
-        set => _animated = value;
-    }
+    [LayerProperty]
+    public partial bool Animated { get; set; }
 
     public override void Default()
     {

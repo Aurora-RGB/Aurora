@@ -5,36 +5,24 @@ using AuroraRgb.Profiles;
 using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using Common.Devices;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.Settings.Layers;
 
 public partial class ScriptLayerHandlerProperties : LayerHandlerProperties
 {
-    private string? _script;
     [JsonProperty("_Script")]
-    public string Script
-    {
-        get => Logic?._script ?? _script ?? string.Empty;
-        set
-        {
-            if (_script == value)
-            {
-                return;
-            }
-            _script = value;
-            OnPropertiesChanged(this, new PropertyChangedEventArgs(nameof(Script)));
-        }
-    }
+    [LayerProperty("")]
+    public partial string Script { get; set; }
 
-    private VariableRegistry? _scriptProperties;
 
     [JsonProperty("_ScriptProperties")]
-    public VariableRegistry ScriptProperties
-    {
-        get => Logic?._scriptProperties ?? _scriptProperties ?? throw new NullReferenceException("ScriptLayerHandlerProperties._scriptProperties is null");
-        set => _scriptProperties = value;
-    }
+    [LayerProperty(FallbackMember = nameof(MissingScriptProperties))]
+    public partial VariableRegistry ScriptProperties { get; set; }
+
+    private static VariableRegistry MissingScriptProperties() =>
+        throw new NullReferenceException("Script properties have not been initialized.");
 
     public override void Default()
     {
@@ -43,14 +31,14 @@ public partial class ScriptLayerHandlerProperties : LayerHandlerProperties
     }
 }
 
-[LogicOverrideIgnoreProperty("_PrimaryColor")]
-[LogicOverrideIgnoreProperty("_Sequence")]
-public class ScriptLayerHandler : LayerHandler<ScriptLayerHandlerProperties, BitmapEffectLayer>, INotifyPropertyChanged, ILayerEditorSource
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredPrimaryColor))]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredSequence))]
+[INotifyPropertyChanged]
+public partial class ScriptLayerHandler : LayerHandler<ScriptLayerHandlerProperties, BitmapEffectLayer>, ILayerEditorSource
 {
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     [JsonIgnore]
-    public Exception ScriptException { get; private set; }
+    [ObservableProperty]
+    public partial Exception? ScriptException { get; private set; }
 
     public override EffectLayer Render(IGameState gamestate)
     {

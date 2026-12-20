@@ -12,40 +12,35 @@ namespace AuroraRgb.Settings.Layers;
 
 public partial class BreathingLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    public bool? _RandomPrimaryColor { get; set; }
+    [JsonProperty("_RandomPrimaryColor")]
+    [LayerProperty(Stored = true, NotifyPropertyChangedFor = nameof(RandomPrimaryColor))]
+    public partial bool? StoredRandomPrimaryColor { get; set; }
 
     [JsonIgnore]
-    public bool RandomPrimaryColor => Logic?._RandomPrimaryColor ?? _RandomPrimaryColor ?? false;
+    public bool RandomPrimaryColor => Logic?.RandomPrimaryColor ?? StoredRandomPrimaryColor ?? false;
 
-    public bool? _RandomSecondaryColor { get; set; }
+    [JsonProperty("_RandomSecondaryColor")]
+    [LayerProperty(Stored = true, NotifyPropertyChangedFor = nameof(RandomSecondaryColor))]
+    public partial bool? StoredRandomSecondaryColor { get; set; }
 
     [JsonIgnore]
-    public bool RandomSecondaryColor => Logic?._RandomSecondaryColor ?? _RandomSecondaryColor ?? false;
+    public bool RandomSecondaryColor => Logic?.RandomSecondaryColor ?? StoredRandomSecondaryColor ?? false;
 
-    private double? _effectSpeed;
 
     [JsonProperty("_EffectSpeed")]
     [LogicOverridable("Effect Speed")]
-    public double EffectSpeed
-    {
-        get => Logic?._EffectSpeed ?? _effectSpeed ?? 0.0;
-        set => _effectSpeed = value;
-    }
-
-    private CurveFunction? _curveFunction;
+    [LayerProperty]
+    public partial double EffectSpeed { get; set; }
 
     [LogicOverridable]
-    public CurveFunction CurveFunction
-    {
-        get => Logic?._curveFunction ?? _curveFunction ?? CurveFunction.SineSquared;
-        set => _curveFunction = value;
-    }
+    [LayerProperty(CurveFunction.SineSquared)]
+    public partial CurveFunction CurveFunction { get; set; }
 
     public override void Default()
     {
         base.Default();
-        _RandomPrimaryColor = false;
-        _RandomSecondaryColor = false;
+        StoredRandomPrimaryColor = false;
+        StoredRandomSecondaryColor = false;
         _effectSpeed = 1.0f;
     }
 }
@@ -57,16 +52,16 @@ public class BreathingLayerHandler() : LayerHandler<BreathingLayerHandlerPropert
 
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
-            LayerEditorField.For("Primary Color", (BreathingLayerHandlerProperties properties) => properties._PrimaryColor),
-            LayerEditorField.For("Use a random primary color", (BreathingLayerHandlerProperties properties) => properties._RandomPrimaryColor),
+            LayerEditorField.For("Primary Color", (BreathingLayerHandlerProperties properties) => properties.StoredPrimaryColor),
+            LayerEditorField.For("Use a random primary color", (BreathingLayerHandlerProperties properties) => properties.StoredRandomPrimaryColor),
             LayerEditorField.For("Secondary Color", (BreathingLayerHandlerProperties properties) => properties.SecondaryColor),
-            LayerEditorField.For("Use a random secondary color", (BreathingLayerHandlerProperties properties) => properties._RandomSecondaryColor),
+            LayerEditorField.For("Use a random secondary color", (BreathingLayerHandlerProperties properties) => properties.StoredRandomSecondaryColor),
             LayerEditorField.For("Effect Speed", (BreathingLayerHandlerProperties properties) => properties.EffectSpeed)
                 with { Number = new(1, null, 0.1) },
             LayerEditorField.For("Smoothing", (BreathingLayerHandlerProperties properties) => properties.CurveFunction),
             new LayerEditorLink("Curve Graphs", new Uri("https://www.desmos.com/calculator/yxhba9jczx"))),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (BreathingLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (BreathingLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "Breathing Layer" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

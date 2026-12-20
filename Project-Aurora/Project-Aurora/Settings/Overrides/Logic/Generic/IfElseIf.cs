@@ -4,15 +4,17 @@ using System.Windows.Media;
 using AuroraRgb.Profiles;
 using AuroraRgb.Settings.Overrides.Logic.Generic;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
 
-public abstract class IfElseGeneric<T> : Evaluatable<T> {
+public abstract partial class IfElseGeneric<T> : Evaluatable<T> {
 
     /// <summary>
     /// A list of all branches of the conditional.
     /// </summary>
-    public ObservableCollection<Branch> Cases { get; set; } = CreateDefaultCases(
+    [ObservableProperty]
+    public partial ObservableCollection<Branch> Cases { get; set; } = CreateDefaultCases(
         new BooleanConstant(), // Condition
         EvaluatableDefaults.Get<T>(), // True
         EvaluatableDefaults.Get<T>() // False
@@ -103,7 +105,14 @@ public class IfElseNumeric : IfElseGeneric<double>
     public override object LastValue
     {
         get => _lastValue;
-        protected set  => _lastValue = (double)value;
+        protected set
+        {
+            if (Equals(LastValue, value))
+                return;
+
+            _lastValue = (double)value;
+            OnPropertyChanged();
+        }
     }
 
     /// <summary>Creates a new If-Else evaluatable with default evaluatables.</summary>

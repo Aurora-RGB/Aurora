@@ -10,7 +10,14 @@ public abstract class CachedEvaluatable<T> : Evaluatable<T> where T : IEquatable
     public override object LastValue
     {
         get => _lastValue;
-        protected set => _lastValue = (T)value;
+        protected set
+        {
+            if (Equals(LastValue, value))
+                return;
+
+            _lastValue = (T)value;
+            OnPropertyChanged();
+        }
     }
 
     protected override bool IsInvalidatedChild(IGameState gameState) => UpdateState(gameState);

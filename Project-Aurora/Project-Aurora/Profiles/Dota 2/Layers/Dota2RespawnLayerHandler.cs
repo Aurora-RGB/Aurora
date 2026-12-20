@@ -13,32 +13,18 @@ namespace AuroraRgb.Profiles.Dota_2.Layers;
 
 public partial class Dota2RespawnLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _respawnColor;
 
     [JsonProperty("_RespawnColor")]
-    public Color RespawnColor
-    {
-        get => Logic?._RespawnColor ?? _respawnColor ?? Color.Empty;
-        set => _respawnColor = value;
-    }
-
-    private Color? _respawningColor;
+    [LayerProperty]
+    public partial Color RespawnColor { get; set; }
 
     [JsonProperty("_RespawningColor")]
-    public Color RespawningColor
-    {
-        get => Logic?._RespawningColor ?? _respawningColor ?? Color.Empty;
-        set => _respawningColor = value;
-    }
-
-    private Color? _backgroundColor;
+    [LayerProperty]
+    public partial Color RespawningColor { get; set; }
 
     [JsonProperty("_BackgroundColor")]
-    public Color BackgroundColor
-    {
-        get => Logic?._BackgroundColor ?? _backgroundColor ?? Color.Empty;
-        set => _backgroundColor = value;
-    }
+    [LayerProperty]
+    public partial Color BackgroundColor { get; set; }
 
     public override void Default()
     {
@@ -47,7 +33,7 @@ public partial class Dota2RespawnLayerHandlerProperties : LayerHandlerProperties
         _respawnColor = Color.FromArgb(255, 0, 0);
         _respawningColor = Color.FromArgb(255, 170, 0);
         _backgroundColor = Color.FromArgb(255, 255, 255);
-        _Sequence = new KeySequence(
+        StoredSequence = new KeySequence(
             new[] {
                 DeviceKeys.F1, DeviceKeys.F2, DeviceKeys.F3, DeviceKeys.F4, DeviceKeys.F5, DeviceKeys.F6, DeviceKeys.F7, DeviceKeys.F8, DeviceKeys.F9, DeviceKeys.F10, DeviceKeys.F11, DeviceKeys.F12,
                 DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE, DeviceKeys.FOUR, DeviceKeys.FIVE, DeviceKeys.SIX, DeviceKeys.SEVEN, DeviceKeys.EIGHT, DeviceKeys.NINE, DeviceKeys.ZERO, DeviceKeys.MINUS, DeviceKeys.EQUALS
@@ -67,7 +53,7 @@ public class Dota2RespawnLayerHandler() : LayerHandler<Dota2RespawnLayerHandlerP
             LayerEditorField.For("Respawn Color", (Dota2RespawnLayerHandlerProperties properties) => properties.RespawnColor),
             LayerEditorField.For("Respawning Color (5 seconds or less)", (Dota2RespawnLayerHandlerProperties properties) => properties.RespawningColor)),
         new LayerEditorColumn(
-            LayerEditorField.For("Respawn Keys", (Dota2RespawnLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Respawn Keys", (Dota2RespawnLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "Dota 2 - Respawn" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

@@ -77,124 +77,75 @@ public enum DeviceFlow
 
 public partial class EqualizerLayerHandlerProperties : LayerHandlerProperties
 {
-    private Color? _secondaryColor;
     [JsonProperty("_SecondaryColor")]
     [LogicOverridable("Secondary Color")]
-    public Color SecondaryColor
-    {
-        get => Logic?.SecondaryColor ?? _secondaryColor ?? Color.Empty;
-        set => _secondaryColor = value;
-    }
+    [LayerProperty]
+    public partial Color SecondaryColor { get; set; }
 
-    private EffectBrush? _gradient;
     [LogicOverridable("Gradient")]
     [JsonProperty("_Gradient")]
-    public EffectBrush Gradient
-    {
-        get => Logic?._gradient ?? _gradient ?? new EffectBrush(EffectBrush.BrushType.Linear);
-        set => _gradient = value;
-    }
+    [LayerProperty(FallbackMember = nameof(CreateDefaultGradient))]
+    public partial EffectBrush Gradient { get; set; }
 
-    private EqualizerType? _eqType;
+    private static EffectBrush CreateDefaultGradient() => new(EffectBrush.BrushType.Linear);
+
     [JsonProperty("_EQType")]
     [LogicOverridable("Equalizer Type")]
-    public EqualizerType EqType
-    {
-        get => Logic?._eqType ?? _eqType ?? EqualizerType.PowerBars;
-        set => _eqType = value;
-    }
+    [LayerProperty(EqualizerType.PowerBars)]
+    public partial EqualizerType EqType { get; set; }
 
-
-    private EqualizerPresentationType? _viewType;
     [JsonProperty("_ViewType")]
     [LogicOverridable("View Type")]
-    public EqualizerPresentationType ViewType
-    {
-        get => Logic?._viewType ?? _viewType ?? EqualizerPresentationType.SolidColor;
-        set => _viewType = value;
-    }
+    [LayerProperty(EqualizerPresentationType.SolidColor)]
+    public partial EqualizerPresentationType ViewType { get; set; }
 
-    private EqualizerBackgroundMode? _backgroundMode;
     [JsonProperty("_BackgroundMode")]
     [LogicOverridable("Background Mode")]
-    public EqualizerBackgroundMode BackgroundMode
-    {
-        get => Logic?._backgroundMode ?? _backgroundMode ?? EqualizerBackgroundMode.Disabled;
-        set => _backgroundMode = value;
-    }
+    [LayerProperty(EqualizerBackgroundMode.Disabled)]
+    public partial EqualizerBackgroundMode BackgroundMode { get; set; }
 
-    private double? _maxAmplitude;
     [JsonProperty("_MaxAmplitude")]
     [LogicOverridable("Max Amplitude")]
-    public double MaxAmplitude
-    {
-        get => Logic?._maxAmplitude ?? _maxAmplitude ?? 20.0f;
-        set => _maxAmplitude = value;
-    }
+    [LayerProperty(20.0f)]
+    public partial double MaxAmplitude { get; set; }
 
-    private bool? _scaleWithSystemVolume;
     [JsonProperty("_ScaleWithSystemVolume")]
     [LogicOverridable("Scale with System Volume")]
-    public bool ScaleWithSystemVolume
-    {
-        get => Logic?._scaleWithSystemVolume ?? _scaleWithSystemVolume ?? false;
-        set => _scaleWithSystemVolume = value;
-    }
+    [LayerProperty]
+    public partial bool ScaleWithSystemVolume { get; set; }
 
-    private Color? _dimColor;
     [JsonProperty("_DimColor")]
     [LogicOverridable("Background Color")]
-    public Color DimColor
-    {
-        get => Logic?._dimColor ?? _dimColor ?? Color.Empty;
-        set => _dimColor = value;
-    }
+    [LayerProperty]
+    public partial Color DimColor { get; set; }
 
-    private SortedSet<float>? _frequencies;
     [JsonProperty("_Frequencies")]
-    public SortedSet<float> Frequencies
-    {
-        get => Logic?._frequencies ?? _frequencies ?? [];
-        set => _frequencies = value;
-    }
+    [LayerProperty(NewFallback = true)]
+    public partial SortedSet<float> Frequencies { get; set; }
 
-    private DeviceFlow? _deviceFlow;
     [LogicOverridable("Input/Output")]
-    public DeviceFlow DeviceFlow
-    {
-        get => Logic?._deviceFlow ?? _deviceFlow ?? DeviceFlow.Output;
-        set => _deviceFlow = value;
-    }
+    [LayerProperty(DeviceFlow.Output)]
+    public partial DeviceFlow DeviceFlow { get; set; }
 
-    private string? _deviceId;
     [JsonProperty("_DeviceId", NullValueHandling = NullValueHandling.Ignore)]
-    public string DeviceId
-    {
-        get => Logic?._deviceId ?? _deviceId ?? AudioDevices.DefaultDeviceId;
-        set => _deviceId = value;
-    }
+    [LayerProperty(AudioDevices.DefaultDeviceId)]
+    public partial string DeviceId { get; set; }
 
-    private double? _decay;
     [JsonProperty("_Falloff")]
     [LogicOverridable("Decay Falloff")]
-    public double Decay    {
-        get => Logic?._decay ?? _decay ?? 0.06f;
-        set => _decay = value;
-    }
+    [LayerProperty(0.06f)]
+    public partial double Decay { get; set; }
 
-    private double? _decayThreshold;
     [JsonProperty("_DecayThreshold")]
     [LogicOverridable("Decay Threshold")]
-    public double DecayThreshold    {
-        get => Logic?._decayThreshold ?? _decayThreshold ?? 0.02f;
-        set => _decayThreshold = value;
-    }
+    [LayerProperty(0.02f)]
+    public partial double DecayThreshold { get; set; }
 
     public override void Default()
     {
         base.Default();
-        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm);
-        _PrimaryColor = CommonColorUtils.GenerateRandomColor();
+        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm);
+        StoredPrimaryColor = CommonColorUtils.GenerateRandomColor();
         SecondaryColor = CommonColorUtils.GenerateRandomColor();
         _gradient = new EffectBrush(ColorSpectrum.RainbowLoop);
         _eqType = EqualizerType.PowerBars;
@@ -272,7 +223,7 @@ public sealed class EqualizerLayerHandler : LayerHandler<EqualizerLayerHandlerPr
             LayerEditorField.For("View Type", (EqualizerLayerHandlerProperties properties) => properties.ViewType),
             LayerEditorField.For("Background Mode", (EqualizerLayerHandlerProperties properties) => properties.BackgroundMode),
             LayerEditorField.For("Background Color", (EqualizerLayerHandlerProperties properties) => properties.DimColor),
-            LayerEditorField.For("Primary Color", (EqualizerLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Primary Color", (EqualizerLayerHandlerProperties properties) => properties.StoredPrimaryColor),
             LayerEditorField.For("Secondary Color", (EqualizerLayerHandlerProperties properties) => properties.SecondaryColor),
             LayerEditorField.For("Gradient", (EqualizerLayerHandlerProperties properties) => properties.Gradient)
                 with { GradientPresets = true },
@@ -283,7 +234,7 @@ public sealed class EqualizerLayerHandler : LayerHandler<EqualizerLayerHandlerPr
                 with { Number = new(0, 1, 0.01) }),
         new LayerEditorColumn(
             new LayerEditorCustomSection("EqualizerAudio"),
-            LayerEditorField.For("Affected Rectangle", (EqualizerLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Rectangle", (EqualizerLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "EqAffectedRect" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

@@ -10,23 +10,13 @@ namespace AuroraRgb.Profiles.CSGO.Layers;
 
 public partial class CSGOWinningTeamLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private Color? _ctColor;
-
     [JsonProperty("_CTColor")]
-    public Color CtColor
-    {
-        get => Logic?.CtColor ?? _ctColor ?? Color.Empty;
-        set => _ctColor  = value;
-    }
-
-    private Color? _tColor;
+    [LayerProperty]
+    public partial Color CtColor { get; set; }
 
     [JsonProperty("_TColor")]
-    public Color TColor
-    {
-        get => Logic?._TColor ?? _tColor ?? Color.Empty;
-        set => _tColor = value;
-    }
+    [LayerProperty]
+    public partial Color TColor { get; set; }
 
     public override void Default()
     {

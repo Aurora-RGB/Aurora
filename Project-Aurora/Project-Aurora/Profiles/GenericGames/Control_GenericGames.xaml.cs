@@ -1,21 +1,24 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Threading;
 using AuroraRgb.Modules.Gamebar;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Scripting.Utils;
 
 namespace AuroraRgb.Profiles.GenericGames;
 
-public partial class Control_GenericGames : INotifyPropertyChanged
+[INotifyPropertyChanged]
+public partial class Control_GenericGames
 {
     public ObservableCollection<string> EnabledPrograms { get; } = [];
     public ObservableCollection<string> ExcludedPrograms { get; } = [];
-    public string SelectedEnabledProgram { get; set; } = "";
-    public string SelectedExcludedProgram { get; set; } = "";
+    [ObservableProperty]
+    public partial string SelectedEnabledProgram { get; set; } = "";
+    [ObservableProperty]
+    public partial string SelectedExcludedProgram { get; set; } = "";
     
     private readonly GamebarGamesList _gamebarGames = GamebarGamesModule.GamebarGames;
 

@@ -36,7 +36,7 @@ namespace AuroraRgb.Settings.Overrides {
     public class LogicOverrideIgnorePropertyAttribute : Attribute {
 
         /// <summary>
-        /// A name of a property (by member name, including the underscore) that should not
+        /// A name of a property (by CLR member name) that should not
         /// be shown in the overridable list for this LayerHandlerProperties.
         /// </summary>
         public string PropertyName { get; }

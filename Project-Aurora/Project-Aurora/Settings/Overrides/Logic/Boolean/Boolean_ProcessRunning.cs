@@ -6,6 +6,7 @@ using AuroraRgb.Modules;
 using AuroraRgb.Profiles;
 using AuroraRgb.Settings.Controls;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
 
@@ -13,9 +14,10 @@ namespace AuroraRgb.Settings.Overrides.Logic;
 /// Evaluatable that returns true/false depending on whether the given process name is running.
 /// </summary>
 [Evaluatable("Process Running", category: EvaluatableCategory.Misc)]
-public class BooleanProcessRunning : BoolEvaluatable {
+public partial class BooleanProcessRunning : BoolEvaluatable {
 
-    public string ProcessName { get; set; } = "";
+    [ObservableProperty]
+    public partial string ProcessName { get; set; } = "";
 
     public BooleanProcessRunning() { }
     public BooleanProcessRunning(string processName) { ProcessName = processName; }

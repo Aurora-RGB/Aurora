@@ -4,6 +4,7 @@ using System.Windows.Media;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils.Json;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
@@ -42,38 +43,23 @@ public class BooleanGSIBoolean : BoolGsiEvaluatable
 /// Condition that accesses some specified game state variables (of numeric type) and returns a comparison between them.
 /// </summary>
 [Evaluatable("Numeric State Variable", category: EvaluatableCategory.State)]
-public class BooleanGSINumeric : BoolGsiEvaluatable {
+public partial class BooleanGSINumeric : BoolGsiEvaluatable {
 
     // Path to the two GSI variables (or numbers themselves) and the operator to compare them with
-    public VariablePath Operand1Path
-    {
-        get;
-        set
-        {
-            Invalidate();
-            field = value;
-        }
-    } = VariablePath.Empty;
+    [ObservableProperty]
+    public partial VariablePath Operand1Path { get; set; } = VariablePath.Empty;
 
-    public VariablePath Operand2Path
-    {
-        get;
-        set
-        {
-            Invalidate();
-            field = value;
-        }
-    } = VariablePath.Empty;
+    partial void OnOperand1PathChanging(VariablePath value) => Invalidate();
 
-    public ComparisonOperator Operator
-    {
-        get;
-        set
-        {
-            Invalidate();
-            field = value;
-        }
-    } = ComparisonOperator.EQ;
+    [ObservableProperty]
+    public partial VariablePath Operand2Path { get; set; } = VariablePath.Empty;
+
+    partial void OnOperand2PathChanging(VariablePath value) => Invalidate();
+
+    [ObservableProperty]
+    public partial ComparisonOperator Operator { get; set; } = ComparisonOperator.EQ;
+
+    partial void OnOperatorChanging(ComparisonOperator value) => Invalidate();
 
     /// <summary>Creates a blank numeric game state lookup evaluatable.</summary>
     public BooleanGSINumeric() { }
@@ -138,7 +124,7 @@ public class BooleanGSINumeric : BoolGsiEvaluatable {
 /// Condition that accesses a specified game state variable (of any enum type) and returns a comparison between it and a static enum of the same type.
 /// </summary>
 [Evaluatable("Enum State Variable", category: EvaluatableCategory.State)]
-public class BooleanGSIEnum : BoolGsiEvaluatable {
+public partial class BooleanGSIEnum : BoolGsiEvaluatable {
 
     /// <summary>Creates a blank enum game state lookup evaluatable.</summary>
     public BooleanGSIEnum()
@@ -154,15 +140,10 @@ public class BooleanGSIEnum : BoolGsiEvaluatable {
 
     // The value to compare the GSI enum against.
     [JsonConverter(typeof(EnumConverter))]
-    public Enum EnumValue
-    {
-        get;
-        set
-        {
-            Invalidate();
-            field = value;
-        }
-    }
+    [ObservableProperty]
+    public partial Enum? EnumValue { get; set; }
+
+    partial void OnEnumValueChanging(Enum? value) => Invalidate();
 
     // Control
     private Control_BooleanGSIEnum? _control;

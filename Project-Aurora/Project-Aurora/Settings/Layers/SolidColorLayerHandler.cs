@@ -12,8 +12,8 @@ public class SolidColorLayerHandler() : LayerHandler<LayerHandlerProperties>("So
     private Color _color = Color.Transparent;
 
     private static readonly LayerEditorDefinition Definition = new(new LayerEditorColumn(
-        LayerEditorField.For("Color", (LayerHandlerProperties properties) => properties._PrimaryColor),
-        LayerEditorField.For("Affected Keys", (LayerHandlerProperties properties) => properties._Sequence)
+        LayerEditorField.For("Color", (LayerHandlerProperties properties) => properties.StoredPrimaryColor),
+        LayerEditorField.For("Affected Keys", (LayerHandlerProperties properties) => properties.StoredSequence)
             with { RecordingTag = "SolidColorLayer" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

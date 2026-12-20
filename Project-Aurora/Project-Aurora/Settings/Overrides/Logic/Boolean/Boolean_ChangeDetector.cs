@@ -4,6 +4,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Xceed.Wpf.Toolkit;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
@@ -13,7 +14,7 @@ namespace AuroraRgb.Settings.Overrides.Logic;
 /// <para>Can be used in conjunction with the <see cref="BooleanExtender"/> to make the 'true' last longer than a single eval tick.</para>
 /// </summary>
 [Evaluatable("Number Change Detector", category: EvaluatableCategory.Maths)]
-public class NumericChangeDetector : BoolEvaluatable
+public partial class NumericChangeDetector : BoolEvaluatable
 {
     private const long BufferTime = 160;
 
@@ -28,10 +29,14 @@ public class NumericChangeDetector : BoolEvaluatable
         DetectionThreshold = threshold;
     }
 
-    public Evaluatable<double> Evaluatable { get; set; } = EvaluatableDefaults.Get<double>();
-    public bool DetectRising { get; set; } = true;
-    public bool DetectFalling { get; set; } = true;
-    public double DetectionThreshold { get; set; }
+    [ObservableProperty]
+    public partial Evaluatable<double> Evaluatable { get; set; } = EvaluatableDefaults.Get<double>();
+    [ObservableProperty]
+    public partial bool DetectRising { get; set; } = true;
+    [ObservableProperty]
+    public partial bool DetectFalling { get; set; } = true;
+    [ObservableProperty]
+    public partial double DetectionThreshold { get; set; }
 
     public override Visual GetControl() => new StackPanel()
         .WithChild(new Control_EvaluatablePresenter { EvalType = typeof(double) }
@@ -76,7 +81,7 @@ public class NumericChangeDetector : BoolEvaluatable
 /// Evaluatable that detects when a boolean value changes.
 /// </summary>
 [Evaluatable("Boolean Change Detector", category: EvaluatableCategory.Logic)]
-public class BooleanChangeDetector : BoolEvaluatable {
+public partial class BooleanChangeDetector : BoolEvaluatable {
 
     private const long BufferTime = 160;
 
@@ -91,9 +96,12 @@ public class BooleanChangeDetector : BoolEvaluatable {
         DetectFalse = detectFalse;
     }
 
-    public Evaluatable<bool> Evaluatable { get; set; } = EvaluatableDefaults.Get<bool>();
-    public bool DetectTrue { get; set; } = true;
-    public bool DetectFalse { get; set; } = true;
+    [ObservableProperty]
+    public partial Evaluatable<bool> Evaluatable { get; set; } = EvaluatableDefaults.Get<bool>();
+    [ObservableProperty]
+    public partial bool DetectTrue { get; set; } = true;
+    [ObservableProperty]
+    public partial bool DetectFalse { get; set; } = true;
 
     public override Visual GetControl() => new StackPanel()
         .WithChild(new Control_EvaluatablePresenter { EvalType = typeof(bool) }

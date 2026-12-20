@@ -30,8 +30,8 @@ namespace AuroraRgb.Profiles.Guild_Wars_2
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.Orange,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.W, DeviceKeys.A, DeviceKeys.S, DeviceKeys.D, DeviceKeys.SPACE, DeviceKeys.Q, DeviceKeys.E, DeviceKeys.V, DeviceKeys.R })
+                        StoredPrimaryColor = Color.Orange,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.W, DeviceKeys.A, DeviceKeys.S, DeviceKeys.D, DeviceKeys.SPACE, DeviceKeys.Q, DeviceKeys.E, DeviceKeys.V, DeviceKeys.R })
                     }
                 }
                 ),
@@ -39,8 +39,8 @@ namespace AuroraRgb.Profiles.Guild_Wars_2
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.Green,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.TILDE, DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE, DeviceKeys.FOUR, DeviceKeys.FIVE, DeviceKeys.SIX, DeviceKeys.SEVEN, DeviceKeys.EIGHT, DeviceKeys.NINE, DeviceKeys.ZERO })
+                        StoredPrimaryColor = Color.Green,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.TILDE, DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE, DeviceKeys.FOUR, DeviceKeys.FIVE, DeviceKeys.SIX, DeviceKeys.SEVEN, DeviceKeys.EIGHT, DeviceKeys.NINE, DeviceKeys.ZERO })
                     }
                 }
                 ),
@@ -48,8 +48,8 @@ namespace AuroraRgb.Profiles.Guild_Wars_2
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.Red,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.T, DeviceKeys.TAB })
+                        StoredPrimaryColor = Color.Red,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.T, DeviceKeys.TAB })
                     }
                 }
                 ),
@@ -57,8 +57,8 @@ namespace AuroraRgb.Profiles.Guild_Wars_2
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.Brown,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.O, DeviceKeys.Y, DeviceKeys.G, DeviceKeys.H, DeviceKeys.I, DeviceKeys.K, DeviceKeys.F12, DeviceKeys.F11, DeviceKeys.P, DeviceKeys.ENTER, DeviceKeys.M, DeviceKeys.LEFT_CONTROL, DeviceKeys.LEFT_ALT })
+                        StoredPrimaryColor = Color.Brown,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.O, DeviceKeys.Y, DeviceKeys.G, DeviceKeys.H, DeviceKeys.I, DeviceKeys.K, DeviceKeys.F12, DeviceKeys.F11, DeviceKeys.P, DeviceKeys.ENTER, DeviceKeys.M, DeviceKeys.LEFT_CONTROL, DeviceKeys.LEFT_ALT })
                     }
                 }
                 ),
@@ -66,8 +66,8 @@ namespace AuroraRgb.Profiles.Guild_Wars_2
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.Yellow,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.F, DeviceKeys.C })
+                        StoredPrimaryColor = Color.Yellow,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.F, DeviceKeys.C })
                     }
                 }),
                 new Layer("Wrapper Lighting", new WrapperLightsLayerHandler()),

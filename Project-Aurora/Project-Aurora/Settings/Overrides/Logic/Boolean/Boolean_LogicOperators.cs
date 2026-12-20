@@ -7,6 +7,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.Settings.Overrides.Logic;
@@ -15,7 +16,7 @@ namespace AuroraRgb.Settings.Overrides.Logic;
 /// Condition that checks a set of subconditions for atleast one of them being true.
 /// </summary>
 [Evaluatable("Or", category: EvaluatableCategory.Logic)]
-public class BooleanOr : BoolEvaluatable, IHasSubConditons {
+public partial class BooleanOr : BoolEvaluatable, IHasSubConditons {
 
     /// <summary>Creates a new Or evaluatable with no subconditions.</summary>
     public BooleanOr() { }
@@ -25,7 +26,8 @@ public class BooleanOr : BoolEvaluatable, IHasSubConditons {
     }
 
     [JsonProperty(TypeNameHandling = TypeNameHandling.None)]
-    public ObservableCollection<Evaluatable<bool>> SubConditions { get; set; } = [];
+    [ObservableProperty]
+    public partial ObservableCollection<Evaluatable<bool>> SubConditions { get; set; } = [];
 
     public override Visual GetControl() => new Control_SubconditionHolder(this, "Or");
 
@@ -51,7 +53,7 @@ public class BooleanOr : BoolEvaluatable, IHasSubConditons {
 /// Condition that checks a set of subconditions and requires them all to be true.
 /// </summary>
 [Evaluatable("And", category: EvaluatableCategory.Logic)]
-public class BooleanAnd : BoolEvaluatable, IHasSubConditons {
+public partial class BooleanAnd : BoolEvaluatable, IHasSubConditons {
 
     /// <summary>Creates a new And evaluatable with no subconditions.</summary>
     public BooleanAnd() { }
@@ -60,7 +62,8 @@ public class BooleanAnd : BoolEvaluatable, IHasSubConditons {
         SubConditions = new ObservableCollection<Evaluatable<bool>>(subconditions);
     }
     [JsonProperty(TypeNameHandling = TypeNameHandling.None)]
-    public ObservableCollection<Evaluatable<bool>> SubConditions { get; set; } = [];
+    [ObservableProperty]
+    public partial ObservableCollection<Evaluatable<bool>> SubConditions { get; set; } = [];
 
     public override Visual GetControl() => new Control_SubconditionHolder(this, "And");
 
@@ -97,7 +100,7 @@ public class BooleanAnd : BoolEvaluatable, IHasSubConditons {
 /// Condition that inverts another condition.
 /// </summary>
 [Evaluatable("Not", category: EvaluatableCategory.Logic)]
-public class BooleanNot : BoolEvaluatable {
+public partial class BooleanNot : BoolEvaluatable {
 
     /// <summary>Creates a new NOT evaluatable with the default BooleanTrue subcondition.</summary>
     public BooleanNot() { }
@@ -107,7 +110,8 @@ public class BooleanNot : BoolEvaluatable {
     }
 
     [JsonProperty]
-    public Evaluatable<bool> SubCondition { get; set; } = new BooleanConstant();
+    [ObservableProperty]
+    public partial Evaluatable<bool> SubCondition { get; set; } = new BooleanConstant();
 
     public override Visual GetControl() => new StackPanel { Orientation = Orientation.Horizontal }
         .WithChild(new TextBlock { Text = "Not", FontWeight = FontWeights.Bold, Margin = new Thickness(2, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center })
@@ -146,7 +150,11 @@ public class BooleanConstant : BoolEvaluatable
         get;
         set
         {
+            if (field == value)
+                return;
+
             field = value;
+            OnPropertyChanged();
             Invalidate();
         }
     }

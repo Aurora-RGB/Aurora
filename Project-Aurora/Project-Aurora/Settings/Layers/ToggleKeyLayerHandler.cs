@@ -13,13 +13,9 @@ namespace AuroraRgb.Settings.Layers;
 
 public sealed partial class ToggleKeyLayerHandlerProperties : LayerHandlerProperties2Color {
 
-    private Keybind[]? _triggerKeys;
     [JsonProperty("_TriggerKeys")]
-    public Keybind[] TriggerKeys
-    {
-        get => Logic?._triggerKeys ?? _triggerKeys ?? [];
-        set => _triggerKeys = value;
-    }
+    [LayerProperty(NewFallback = true)]
+    public partial Keybind[] TriggerKeys { get; set; }
 
     public override void Default() {
         base.Default();
@@ -46,11 +42,11 @@ public sealed class ToggleKeyLayerHandler() : LayerHandler<ToggleKeyLayerHandler
 
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
-            LayerEditorField.For("Default Color", (ToggleKeyLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Default Color", (ToggleKeyLayerHandlerProperties properties) => properties.StoredPrimaryColor),
             LayerEditorField.For("Toggle Color", (ToggleKeyLayerHandlerProperties properties) => properties.SecondaryColor)),
         new LayerEditorColumn(
             LayerEditorField.For("Trigger Keys", (ToggleKeyLayerHandlerProperties properties) => properties.TriggerKeys),
-            LayerEditorField.For("Affected Keys", (ToggleKeyLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (ToggleKeyLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "ToggleKeyLayer" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

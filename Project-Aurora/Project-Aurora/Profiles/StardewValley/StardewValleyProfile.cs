@@ -20,12 +20,12 @@ namespace AuroraRgb.Profiles.StardewValley
             {
                 new Layer("Title/Loading", new SolidFillLayerHandler() {
                     Properties = new SolidFillLayerHandlerProperties {
-                        _PrimaryColor = Color.DarkCyan
+                        StoredPrimaryColor = Color.DarkCyan
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanOr(new List<Evaluatable<bool>> { new BooleanGSIEnum("Game/Status", GSI.Nodes.GameStatus.TitleScreen), new BooleanGSIEnum("Game/Status", GSI.Nodes.GameStatus.Loading) }))
-                    .SetLookupTable("_PrimaryColor",new OverrideLookupTableBuilder<Color>()
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanOr(new List<Evaluatable<bool>> { new BooleanGSIEnum("Game/Status", GSI.Nodes.GameStatus.TitleScreen), new BooleanGSIEnum("Game/Status", GSI.Nodes.GameStatus.Loading) }))
+                    .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor),new OverrideLookupTableBuilder<Color>()
                         .AddEntry(Color.FromArgb(255, 255, 210, 132),
                                 new BooleanGSIEnum("Game/Status", GSI.Nodes.GameStatus.Loading))
                     )
@@ -33,16 +33,16 @@ namespace AuroraRgb.Profiles.StardewValley
 
                 new Layer("Damage", new AnimationLayerHandler {
                     Properties = new AnimationLayerHandlerProperties {
-                        _AnimationMix = new AnimationMix(new[] {
+                        StoredAnimationMix = new AnimationMix(new[] {
                             new AnimationTrack("Filled Rectangle Track", 0.5f)
                                 .SetFrame(0, new AnimationFilledRectangle(0, 0, 800, 300, Color.Red))
                                 .SetFrame(0.5f, new AnimationFilledRectangle(0, 0, 800, 300, Color.FromArgb(0, 255, 0, 0)))
                         }),
-                        _AnimationDuration = 0.5f,
-                        _AnimationRepeat = 1,
-                        _TriggerMode = AnimationTriggerMode.OnLow,
+                        StoredAnimationDuration = 0.5f,
+                        StoredAnimationRepeat = 1,
+                        StoredTriggerMode = AnimationTriggerMode.OnLow,
                         TriggerPath = new VariablePath("Player/Health/Current"),
-                        _StackMode = AnimationStackMode.Stack
+                        StoredStackMode = AnimationStackMode.Stack
                     }
                 }),
 
@@ -51,15 +51,15 @@ namespace AuroraRgb.Profiles.StardewValley
                     {
                         VariablePath = new VariablePath("Player/Health/Current"),
                         MaxVariablePath = new VariablePath("Player/Health/Max"),
-                        _PrimaryColor = Color.Lime,
+                        StoredPrimaryColor = Color.Lime,
                         SecondaryColor = Color.Red,
-                        _Sequence = new KeySequence(new[] {
+                        StoredSequence = new KeySequence(new[] {
                             DK.ONE, DK.TWO, DK.THREE, DK.FOUR, DK.FIVE, DK.SIX, DK.SEVEN, DK.EIGHT, DK.NINE, DK.ZERO
                         })
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicBoolean("_Enabled", new BooleanGSIBoolean("Player/Health/BarActive"))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanGSIBoolean("Player/Health/BarActive"))
                 ),
 
                 new Layer("Energy Bar", new PercentLayerHandler() {
@@ -67,9 +67,9 @@ namespace AuroraRgb.Profiles.StardewValley
                     {
                         VariablePath = new VariablePath("Player/Energy/Current"),
                         MaxVariablePath = new VariablePath("Player/Energy/Max"),
-                        _PrimaryColor = Color.Yellow,
+                        StoredPrimaryColor = Color.Yellow,
                         SecondaryColor = Color.Red,
-                        _Sequence = new KeySequence(new[] {
+                        StoredSequence = new KeySequence(new[] {
                             DK.F1, DK.F2, DK.F3, DK.F4, DK.F5, DK.F6, DK.F7, DK.F8, DK.F9, DK.F10, DK.F11, DK.F12
                         })
                     }
@@ -171,11 +171,11 @@ namespace AuroraRgb.Profiles.StardewValley
 
                 new Layer("Background/Season", new SolidFillLayerHandler() {
                     Properties = new SolidFillLayerHandlerProperties {
-                        _PrimaryColor = Color.Transparent
+                        StoredPrimaryColor = Color.Transparent
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetLookupTable("_PrimaryColor",new OverrideLookupTableBuilder<Color>()
+                    .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor),new OverrideLookupTableBuilder<Color>()
                         .AddEntry(Color.FromArgb(255, 252, 39, 185),
                                 new BooleanGSIEnum("World/Season", GSI.Nodes.Seasons.Spring))
                         .AddEntry(Color.FromArgb(255, 63, 217, 4),
@@ -189,11 +189,11 @@ namespace AuroraRgb.Profiles.StardewValley
 
                 new Layer("Background/Time", new SolidFillLayerHandler() {
                     Properties = new SolidFillLayerHandlerProperties {
-                        _PrimaryColor = Color.Transparent
+                        StoredPrimaryColor = Color.Transparent
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetLookupTable("_PrimaryColor",new OverrideLookupTableBuilder<Color>()
+                    .SetLookupTable(nameof(LayerHandlerProperties.StoredPrimaryColor),new OverrideLookupTableBuilder<Color>()
                         .AddEntry(Color.Violet,
                                 new BooleanGSIEnum("World/Time/Range", GSI.Nodes.TimeRange.Sunrise))
                         .AddEntry(Color.Coral,

@@ -30,8 +30,8 @@ namespace AuroraRgb.Profiles.XCOM
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.Orange,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.W, DeviceKeys.A, DeviceKeys.S, DeviceKeys.D, DeviceKeys.Q, DeviceKeys.E, DeviceKeys.HOME, DeviceKeys.Z })
+                        StoredPrimaryColor = Color.Orange,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.W, DeviceKeys.A, DeviceKeys.S, DeviceKeys.D, DeviceKeys.Q, DeviceKeys.E, DeviceKeys.HOME, DeviceKeys.Z })
                     }
                 }
                 ),
@@ -39,8 +39,8 @@ namespace AuroraRgb.Profiles.XCOM
                 {
                     Properties = new LayerHandlerProperties()
                     {
-                        _PrimaryColor = Color.DarkOrange,
-                        _Sequence = new KeySequence(new DeviceKeys[] { DeviceKeys.ENTER, DeviceKeys.ESC, DeviceKeys.V, DeviceKeys.X, DeviceKeys.BACKSPACE, DeviceKeys.F1, DeviceKeys.R, DeviceKeys.B, DeviceKeys.Y })
+                        StoredPrimaryColor = Color.DarkOrange,
+                        StoredSequence = new KeySequence(new DeviceKeys[] { DeviceKeys.ENTER, DeviceKeys.ESC, DeviceKeys.V, DeviceKeys.X, DeviceKeys.BACKSPACE, DeviceKeys.F1, DeviceKeys.R, DeviceKeys.B, DeviceKeys.Y })
                     }
                 }),
                 new Layer("Wrapper Lighting", new WrapperLightsLayerHandler()),

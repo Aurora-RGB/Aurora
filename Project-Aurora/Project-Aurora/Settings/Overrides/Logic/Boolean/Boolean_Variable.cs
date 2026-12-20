@@ -6,14 +6,17 @@ using System.Windows.Media;
 using AuroraRgb.Nodes;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic.Boolean;
 
 [Evaluatable("Boolean Global Variable", category: EvaluatableCategory.Global)]
-public class Boolean_Variable : BoolCachedEvaluatable
+public partial class Boolean_Variable : BoolCachedEvaluatable
 {
-    public Evaluatable<bool> DefaultValue { get; set; } = new BooleanConstant();
-    public Evaluatable<string> VariableName { get; set; } = new StringConstant();
+    [ObservableProperty]
+    public partial Evaluatable<bool> DefaultValue { get; set; } = new BooleanConstant();
+    [ObservableProperty]
+    public partial Evaluatable<string> VariableName { get; set; } = new StringConstant();
     
     public Boolean_Variable() { }
     

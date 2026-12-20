@@ -5,13 +5,15 @@ using System.Windows.Media;
 using AuroraRgb.Nodes;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic.Boolean;
 
 [Evaluatable("Global Variable Exists", category: EvaluatableCategory.Global)]
-public class Boolean_VariableExists : BoolCachedEvaluatable
+public partial class Boolean_VariableExists : BoolCachedEvaluatable
 {
-    public Evaluatable<string> VariableName { get; set; } = new StringConstant();
+    [ObservableProperty]
+    public partial Evaluatable<string> VariableName { get; set; } = new StringConstant();
 
     public Boolean_VariableExists()
     {

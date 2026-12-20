@@ -11,14 +11,10 @@ namespace AuroraRgb.Profiles.LeagueOfLegends.Layers;
 
 public partial class LoLBackgroundLayerHandlerProperties : LayerHandlerProperties
 {
-    private Dictionary<Champion, Color>? _championColors;
 
     [JsonProperty("_ChampionColors")]
-    public Dictionary<Champion, Color> ChampionColors
-    {
-        get => Logic?._championColors ?? _championColors ?? new Dictionary<Champion, Color>();
-        set => _championColors = value;
-    }
+    [LayerProperty(NewFallback = true)]
+    public partial Dictionary<Champion, Color> ChampionColors { get; set; }
 
     public override void Default()
     {

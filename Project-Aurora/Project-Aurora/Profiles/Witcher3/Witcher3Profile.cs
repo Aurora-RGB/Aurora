@@ -20,10 +20,10 @@ public class Witcher3Profile : ApplicationProfile
             {
                 Properties = new PercentLayerHandlerProperties
                 {
-                    _PrimaryColor =  Color.Red,
+                    StoredPrimaryColor =  Color.Red,
                     SecondaryColor = Color.DarkRed,
                     PercentType = PercentEffectType.Progressive_Gradual,
-                    _Sequence = new KeySequence(new[] {
+                    StoredSequence = new KeySequence(new[] {
                         DeviceKeys.F1, DeviceKeys.F2, DeviceKeys.F3, DeviceKeys.F4,
                         DeviceKeys.F5, DeviceKeys.F6, DeviceKeys.F7, DeviceKeys.F8,
                         DeviceKeys.F9, DeviceKeys.F10, DeviceKeys.F11, DeviceKeys.F12
@@ -38,10 +38,10 @@ public class Witcher3Profile : ApplicationProfile
             {
                 Properties = new PercentLayerHandlerProperties
                 {
-                    _PrimaryColor =  Color.Olive,
+                    StoredPrimaryColor =  Color.Olive,
                     SecondaryColor = Color.DarkOliveGreen,
                     PercentType = PercentEffectType.Progressive_Gradual,
-                    _Sequence = new KeySequence(new[] {
+                    StoredSequence = new KeySequence(new[] {
                         DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE, DeviceKeys.FOUR,
                         DeviceKeys.FIVE, DeviceKeys.SIX, DeviceKeys.SEVEN, DeviceKeys.EIGHT,
                         DeviceKeys.NINE, DeviceKeys.ZERO, DeviceKeys.MINUS, DeviceKeys.EQUALS
@@ -56,10 +56,10 @@ public class Witcher3Profile : ApplicationProfile
             {
                 Properties = new PercentLayerHandlerProperties
                 {
-                    _PrimaryColor =  Color.Orange,
+                    StoredPrimaryColor =  Color.Orange,
                     SecondaryColor = Color.DarkOrange,
                     PercentType = PercentEffectType.Progressive_Gradual,
-                    _Sequence = new KeySequence(new[] {
+                    StoredSequence = new KeySequence(new[] {
                         DeviceKeys.NUM_ONE, DeviceKeys.NUM_TWO, DeviceKeys.NUM_THREE, DeviceKeys.NUM_FOUR,
                         DeviceKeys.NUM_FIVE, DeviceKeys.NUM_SIX, DeviceKeys.NUM_SEVEN, DeviceKeys.NUM_EIGHT,
                         DeviceKeys.NUM_NINE

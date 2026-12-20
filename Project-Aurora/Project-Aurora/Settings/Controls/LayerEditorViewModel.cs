@@ -7,11 +7,9 @@ using AuroraRgb.Settings.Layers;
 using AuroraRgb.Settings.Overrides;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using PropertyChanged;
 
 namespace AuroraRgb.Settings.Controls;
 
-[DoNotNotify]
 internal sealed partial class LayerEditorViewModel : ObservableObject
 {
     [ObservableProperty]
@@ -47,32 +45,32 @@ internal sealed partial class LayerEditorViewModel : ObservableObject
 
     public bool ExclusionEnabled
     {
-        get => Handler?._EnableExclusionMask ?? false;
+        get => Handler?.StoredEnableExclusionMask ?? false;
         set
         {
             if (Handler is { } handler)
-                SetProperty(ExclusionEnabled, value, handler, static (target, enabled) => target._EnableExclusionMask = enabled);
+                SetProperty(ExclusionEnabled, value, handler, static (target, enabled) => target.StoredEnableExclusionMask = enabled);
         }
     }
 
     public KeySequence? ExclusionMask
     {
-        get => Handler?._ExclusionMask;
+        get => Handler?.StoredExclusionMask;
         set
         {
             if (Handler is { } handler && value != null)
-                SetProperty<ILayerHandler, KeySequence>(handler._ExclusionMask, value, ReferenceEqualityComparer.Instance, handler,
-                    static (target, mask) => target._ExclusionMask = mask);
+                SetProperty<ILayerHandler, KeySequence>(handler.StoredExclusionMask, value, ReferenceEqualityComparer.Instance, handler,
+                    static (target, mask) => target.StoredExclusionMask = mask);
         }
     }
 
     public double OpacityPercent
     {
-        get => (Handler?._Opacity ?? 1d) * 100;
+        get => (Handler?.StoredOpacity ?? 1d) * 100;
         set
         {
             if (Handler is { } handler
-                && SetProperty(handler._Opacity, (float)value / 100f, handler, static (target, opacity) => target._Opacity = opacity))
+                && SetProperty(handler.StoredOpacity, (float)value / 100f, handler, static (target, opacity) => target.StoredOpacity = opacity))
             {
                 OnPropertyChanged(nameof(OpacityText));
             }

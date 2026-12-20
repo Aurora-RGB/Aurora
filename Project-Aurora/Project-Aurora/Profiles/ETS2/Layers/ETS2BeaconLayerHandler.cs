@@ -15,23 +15,14 @@ namespace AuroraRgb.Profiles.ETS2.Layers;
 
 public partial class ETS2BeaconLayerProperties : LayerHandlerProperties
 {
-    private ETS2_BeaconStyle? _beaconStyle;
 
     [JsonProperty("_BeaconStyle")]
-    public ETS2_BeaconStyle BeaconStyle
-    {
-        get => Logic?._BeaconStyle ?? _beaconStyle ?? ETS2_BeaconStyle.Simple_Flash;
-        set => _beaconStyle = value;
-    }
-
-    private float? _speed;
+    [LayerProperty(ETS2_BeaconStyle.Simple_Flash)]
+    public partial ETS2_BeaconStyle BeaconStyle { get; set; }
 
     [JsonProperty("_Speed")]
-    public float Speed
-    {
-        get => Logic?._Speed ?? _speed ?? 1;
-        set => _speed = value;
-    }
+    [LayerProperty(1)]
+    public partial float Speed { get; set; }
 
     public ETS2BeaconLayerProperties()
     {
@@ -45,8 +36,8 @@ public partial class ETS2BeaconLayerProperties : LayerHandlerProperties
     public override void Default() {
         base.Default();
 
-        _Sequence = new KeySequence(new[] { DeviceKeys.F5, DeviceKeys.F6, DeviceKeys.F7, DeviceKeys.F8 });
-        _PrimaryColor = Color.FromArgb(255, 128, 0);
+        StoredSequence = new KeySequence(new[] { DeviceKeys.F5, DeviceKeys.F6, DeviceKeys.F7, DeviceKeys.F8 });
+        StoredPrimaryColor = Color.FromArgb(255, 128, 0);
         _beaconStyle = ETS2_BeaconStyle.Fancy_Flash;
         _speed = 1f;
     }
@@ -61,9 +52,9 @@ public class ETS2BeaconLayerHandler() : LayerHandler<ETS2BeaconLayerProperties>(
             LayerEditorField.For("Light Mode", (ETS2BeaconLayerProperties properties) => properties.BeaconStyle),
             LayerEditorField.For("Speed", (ETS2BeaconLayerProperties properties) => properties.Speed)
                 with { Number = new(0.1, 5, null) { Slider = true }, EnabledWhen = new(nameof(ETS2BeaconLayerProperties.BeaconStyle), ETS2_BeaconStyle.Simple_Flash) },
-            LayerEditorField.For("Color", (ETS2BeaconLayerProperties properties) => properties._PrimaryColor)),
+            LayerEditorField.For("Color", (ETS2BeaconLayerProperties properties) => properties.StoredPrimaryColor)),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (ETS2BeaconLayerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (ETS2BeaconLayerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "ETS2 - Beacon" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

@@ -20,6 +20,7 @@ using AuroraRgb.Utils;
 using AuroraRgb.Utils.Json;
 using AuroraRgb.Vorons;
 using Common.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 using IronPython.Hosting;
 using IronPython.Runtime.Types;
 using JetBrains.Annotations;
@@ -32,13 +33,20 @@ using ErrorEventArgs = Newtonsoft.Json.Serialization.ErrorEventArgs;
 namespace AuroraRgb.Profiles;
 
 [UsedImplicitly(ImplicitUseKindFlags.InstantiatedWithFixedConstructorSignature, ImplicitUseTargetFlags.WithInheritors)]
-public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INotifyPropertyChanged
+[INotifyPropertyChanged]
+public partial class Application : ObjectSettings<ApplicationSettings>, ILightEvent
 {
     #region Public Properties
-    public bool Initialized { get; private set; }
-    public bool Disposed { get; private set; }
-    public ApplicationProfile? Profile { get; private set; }
-    public ObservableCollection<ApplicationProfile> Profiles { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEnabled), nameof(IsOverlayEnabled))]
+    public partial bool Initialized { get; private set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEnabled), nameof(IsOverlayEnabled))]
+    public partial bool Disposed { get; private set; }
+    [ObservableProperty]
+    public partial ApplicationProfile? Profile { get; private set; }
+    [ObservableProperty]
+    public partial ObservableCollection<ApplicationProfile> Profiles { get; set; }
     public GameStateParameterLookup ParameterLookup { get; }
     public event EventHandler? ProfileChanged;
     public LightEventConfig Config { get; }
@@ -61,7 +69,6 @@ public class Application : ObjectSettings<ApplicationSettings>, ILightEvent, INo
     internal Dictionary<string, IEffectScript> EffectScripts { get; } = new();
     #endregion
 
-    public event PropertyChangedEventHandler? PropertyChanged;
 
     private static Uri GetBaseUri()
     {

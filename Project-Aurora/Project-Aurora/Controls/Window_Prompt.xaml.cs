@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Data;
 using AuroraRgb.Utils;
 using CommunityToolkit.Mvvm.ComponentModel;
-using PropertyChanged;
 
 namespace AuroraRgb.Controls;
 
@@ -64,7 +63,6 @@ public partial class Window_Prompt : IDisposable
     }
 }
 
-[DoNotNotify]
 internal sealed partial class PromptViewModel : ObservableObject
 {
     [ObservableProperty]

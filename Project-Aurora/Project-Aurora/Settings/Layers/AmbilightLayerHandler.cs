@@ -18,7 +18,6 @@ using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
 using Common.Utils;
 using Newtonsoft.Json;
-using PropertyChanged;
 using Point = System.Drawing.Point;
 using Raiqub.Generators.EnumUtilities;
 
@@ -72,118 +71,62 @@ public enum AmbilightFpsChoice
 
 public partial class AmbilightLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private AmbilightType? _ambilightType;
     [JsonProperty("_AmbilightType")]
-    public AmbilightType AmbilightType
-    {
-        get => Logic?._ambilightType ?? _ambilightType ?? AmbilightType.Default;
-        set => SetFieldAndRaisePropertyChanged(out _ambilightType, value);
-    }
+    [LayerProperty(AmbilightType.Default)]
+    public partial AmbilightType AmbilightType { get; set; }
 
-    private AmbilightCaptureType? _ambilightCaptureType;
     [JsonProperty("_AmbilightCaptureType")]
-    public AmbilightCaptureType AmbilightCaptureType
-    {
-        get => Logic?._ambilightCaptureType ?? _ambilightCaptureType ?? AmbilightCaptureType.EntireMonitor;
-        set => SetFieldAndRaisePropertyChanged(out _ambilightCaptureType, value);
-    }
+    [LayerProperty(AmbilightCaptureType.EntireMonitor)]
+    public partial AmbilightCaptureType AmbilightCaptureType { get; set; }
 
-    private int? _ambilightOutputId;
     [JsonProperty("_AmbilightOutputId")]
-    public int AmbilightOutputId
-    {
-        get => Logic?._ambilightOutputId ?? _ambilightOutputId ?? 0;
-        set => _ambilightOutputId = value;
-    }
+    [LayerProperty]
+    public partial int AmbilightOutputId { get; set; }
 
-    private AmbilightFpsChoice? _ambiLightUpdatesPerSecond;
     [JsonProperty("_AmbiLightUpdatesPerSecond")]
-    public AmbilightFpsChoice AmbiLightUpdatesPerSecond
-    {
-        get => Logic?._ambiLightUpdatesPerSecond ?? _ambiLightUpdatesPerSecond ?? AmbilightFpsChoice.Medium;
-        set => SetFieldAndRaisePropertyChanged(out _ambiLightUpdatesPerSecond, value);
-    }
+    [LayerProperty(AmbilightFpsChoice.Medium)]
+    public partial AmbilightFpsChoice AmbiLightUpdatesPerSecond { get; set; }
 
-    private string? _specificProcess;
     [JsonProperty("_SpecificProcess")]
-    public string SpecificProcess
-    {
-        get => Logic?._specificProcess ?? _specificProcess ?? string.Empty;
-        set => SetFieldAndRaisePropertyChanged(out _specificProcess, value);
-    }
+    [LayerProperty("")]
+    public partial string SpecificProcess { get; set; }
 
-    private Rectangle? _coordinates;
     [JsonProperty("_Coordinates")]
     [LogicOverridable("Coordinates")] 
-    public Rectangle Coordinates
-    {
-        get => Logic?._coordinates ?? _coordinates ?? Rectangle.Empty;
-        set => SetFieldAndRaisePropertyChanged(out _coordinates, value);
-    }
+    [LayerProperty]
+    public partial Rectangle Coordinates { get; set; }
 
-    private bool? _brightenImage;
     [JsonProperty("_BrightenImage")]
-    public bool BrightenImage
-    {
-        get => Logic?._brightenImage ?? _brightenImage ?? false;
-        set => SetFieldAndRaisePropertyChanged(out _brightenImage, value);
-    }
+    [LayerProperty]
+    public partial bool BrightenImage { get; set; }
 
-    private float? _brightnessChange;
     [JsonProperty("_BrightnessChange")]
-    public float BrightnessChange
-    {
-        get => Logic?._brightnessChange ?? _brightnessChange ?? 0.0f;
-        set => SetFieldAndRaisePropertyChanged(out _brightnessChange, value);
-    }
+    [LayerProperty]
+    public partial float BrightnessChange { get; set; }
 
-    private bool? _saturateImage;
     [JsonProperty("_SaturateImage")]
-    public bool SaturateImage
-    {
-        get => Logic?._saturateImage ?? _saturateImage ?? false;
-        set => SetFieldAndRaisePropertyChanged(out _saturateImage, value);
-    }
+    [LayerProperty]
+    public partial bool SaturateImage { get; set; }
 
-    private float? _saturationChange;
     [JsonProperty("_SaturationChange")]
-    public float SaturationChange
-    {
-        get => Logic?._saturationChange ?? _saturationChange ?? 0.0f;
-        set => SetFieldAndRaisePropertyChanged(out _saturationChange, value);
-    }
+    [LayerProperty]
+    public partial float SaturationChange { get; set; }
 
-    private bool? _flipVertically;
     [JsonProperty("_FlipVertically")]
-    public bool FlipVertically
-    {
-        get => Logic?._flipVertically ?? _flipVertically ?? false;
-        set => SetFieldAndRaisePropertyChanged(out _flipVertically, value);
-    }
+    [LayerProperty]
+    public partial bool FlipVertically { get; set; }
 
-    private bool? _experimentalMode;
     [JsonProperty("_ExperimentalMode")]
-    public bool ExperimentalMode
-    {
-        get => Logic?._experimentalMode ?? _experimentalMode ?? false;
-        set => SetFieldAndRaisePropertyChanged(out _experimentalMode, value);
-    }
+    [LayerProperty]
+    public partial bool ExperimentalMode { get; set; }
 
-    private bool? _hueShiftImage;
     [JsonProperty("_HueShiftImage")]
-    public bool HueShiftImage
-    {
-        get => Logic?._hueShiftImage ?? _hueShiftImage ?? false;
-        set => SetFieldAndRaisePropertyChanged(out _hueShiftImage, value);
-    }
+    [LayerProperty]
+    public partial bool HueShiftImage { get; set; }
 
-    private float? _hueShiftAngle;
     [JsonProperty("_HueShiftAngle")]
-    public float HueShiftAngle
-    {
-        get => Logic?._hueShiftAngle ?? _hueShiftAngle ?? 0.0f;
-        set => SetFieldAndRaisePropertyChanged(out _hueShiftAngle, value);
-    }
+    [LayerProperty]
+    public partial float HueShiftAngle { get; set; }
 
     public override void Default()
     {
@@ -202,14 +145,13 @@ public partial class AmbilightLayerHandlerProperties : LayerHandlerProperties2Co
         _experimentalMode = false;
         _hueShiftImage = false;
         _hueShiftAngle = 0.0f;
-        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm);
+        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm);
     }
 }
 
-[LogicOverrideIgnoreProperty("_PrimaryColor")]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredPrimaryColor))]
 [LogicOverrideIgnoreProperty("SecondaryColor")]
-[LogicOverrideIgnoreProperty("_Sequence")]
-[DoNotNotify]
+[LogicOverrideIgnoreProperty(nameof(LayerHandlerProperties.StoredSequence))]
 public sealed class AmbilightLayerHandler : LayerHandler<AmbilightLayerHandlerProperties, BitmapEffectLayer>, ILayerEditorSource
 {
     private readonly Temporary<IScreenCapture> _screenCapture;
@@ -332,7 +274,7 @@ public sealed class AmbilightLayerHandler : LayerHandler<AmbilightLayerHandlerPr
                 LayerEditorField.For("Shift Hue", (AmbilightLayerHandlerProperties properties) => properties.HueShiftImage),
                 LayerEditorField.For("Hue", (AmbilightLayerHandlerProperties properties) => properties.HueShiftAngle)
                     with { Number = new(0, 360, 1) { Slider = true }, EnabledWhen = new(nameof(AmbilightLayerHandlerProperties.HueShiftImage), true) }),
-            LayerEditorField.For("Affected Rectangle", (AmbilightLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Rectangle", (AmbilightLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "AmbilightAffectedRect" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

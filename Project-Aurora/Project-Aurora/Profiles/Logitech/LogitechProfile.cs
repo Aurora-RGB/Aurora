@@ -10,7 +10,7 @@ public class LogitechProfile : ApplicationProfile
     {
         base.Reset();
         var solidFillLayerHandler = new SolidFillLayerHandler();
-        solidFillLayerHandler.Properties._PrimaryColor = CommonColorUtils.FastColor(255, 255, 255, 24);
+        solidFillLayerHandler.Properties.StoredPrimaryColor = CommonColorUtils.FastColor(255, 255, 255, 24);
         Layers =
         [
             new Layer("Logitech Lightsync", new LogitechLayerHandler())

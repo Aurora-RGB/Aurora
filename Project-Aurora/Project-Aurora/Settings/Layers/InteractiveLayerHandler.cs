@@ -58,71 +58,50 @@ public class InputItem
 
 public sealed partial class InteractiveLayerHandlerProperties : LayerHandlerProperties2Color
 {
-    private bool? _randomPrimaryColor;
     [JsonProperty("_RandomPrimaryColor")]
-    public bool RandomPrimaryColor
-    {
-        get => Logic?._randomPrimaryColor ?? _randomPrimaryColor ?? false;
-        set => _randomPrimaryColor = value;
-    }
+    [LayerProperty]
+    public partial bool RandomPrimaryColor { get; set; }
 
-    private bool? _randomSecondaryColor;
     [JsonProperty("_RandomSecondaryColor")]
-    public bool RandomSecondaryColor
-    {
-        get => Logic?._randomSecondaryColor ?? _randomSecondaryColor ?? false;
-        set => _randomSecondaryColor = value;
-    }
+    [LayerProperty]
+    public partial bool RandomSecondaryColor { get; set; }
 
-    private float? _effectSpeed;
     [LogicOverridable("Effect Speed")]
     [JsonProperty("_EffectSpeed")]
-    public float EffectSpeed
-    {
-        get => Logic?._effectSpeed ?? _effectSpeed ?? 0.0f;
-        set => _effectSpeed = value;
-    }
+    [LayerProperty]
+    public partial float EffectSpeed { get; set; }
 
-    private bool? _waitOnKeyUp;
     [JsonProperty("_WaitOnKeyUp")]
-    public bool WaitOnKeyUp
-    {
-        get => Logic?._waitOnKeyUp ?? _waitOnKeyUp ?? false;
-        set => _waitOnKeyUp = value;
-    }
+    [LayerProperty]
+    public partial bool WaitOnKeyUp { get; set; }
 
-    private InteractiveEffects? _interactiveEffect;
     [LogicOverridable("Interactive Effect")]
     [JsonProperty("_InteractiveEffect")]
-    public InteractiveEffects InteractiveEffect
-    {
-        get => Logic?._interactiveEffect ?? _interactiveEffect ?? InteractiveEffects.None;
-        set => _interactiveEffect = value;
-    }
+    [LayerProperty(InteractiveEffects.None)]
+    public partial InteractiveEffects InteractiveEffect { get; set; }
 
-    private int? _effectWidth;
     [LogicOverridable("Effect Width")]
     [JsonProperty("_EffectWidth")]
-    public int EffectWidth
-    {
-        get => Logic?._effectWidth ?? _effectWidth ?? 0;
-        set => _effectWidth = value;
-    }
+    [LayerProperty]
+    public partial int EffectWidth { get; set; }
 
     private bool? _usePressBuffer;
     [JsonProperty("_UsePressBuffer")]
     public bool? UsePressBuffer
     {
         get => Logic?._usePressBuffer ?? _usePressBuffer ?? true;
-        set => _usePressBuffer = value ?? false;
+        set
+        {
+            if (Equals(_usePressBuffer, value ?? false))
+                return;
+
+            _usePressBuffer = value ?? false;
+            OnPropertyChanged();
+        }
     }
 
-    private DeviceKeys? _mouseEffectKey;
-    public DeviceKeys MouseEffectKey
-    {
-        get => (Logic?._mouseEffectKey ?? _mouseEffectKey) ?? DeviceKeys.NONE;
-        set => SetFieldAndRaisePropertyChanged(out _mouseEffectKey, value);
-    }
+    [LayerProperty(DeviceKeys.NONE)]
+    public partial DeviceKeys MouseEffectKey { get; set; }
 
     public override void Default()
     {
@@ -168,7 +147,7 @@ public sealed class InteractiveLayerHandler : LayerHandler<InteractiveLayerHandl
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
             LayerEditorField.For("Interactive Effect Type", (InteractiveLayerHandlerProperties properties) => properties.InteractiveEffect),
-            LayerEditorField.For("Primary Color", (InteractiveLayerHandlerProperties properties) => properties._PrimaryColor),
+            LayerEditorField.For("Primary Color", (InteractiveLayerHandlerProperties properties) => properties.StoredPrimaryColor),
             LayerEditorField.For("Use a random primary color", (InteractiveLayerHandlerProperties properties) => properties.RandomPrimaryColor),
             LayerEditorField.For("Secondary Color", (InteractiveLayerHandlerProperties properties) => properties.SecondaryColor),
             LayerEditorField.For("Use a random secondary color", (InteractiveLayerHandlerProperties properties) => properties.RandomSecondaryColor),
@@ -180,7 +159,7 @@ public sealed class InteractiveLayerHandler : LayerHandler<InteractiveLayerHandl
             LayerEditorField.For("Mitigate rapid key presses", (InteractiveLayerHandlerProperties properties) => properties.UsePressBuffer),
             LayerEditorField.For("Mouse Effect Key", (InteractiveLayerHandlerProperties properties) => properties.MouseEffectKey)),
         new LayerEditorColumn(
-            LayerEditorField.For("Excluded Keys", (InteractiveLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Excluded Keys", (InteractiveLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "Interactive Layer (Excluded Keys)" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;

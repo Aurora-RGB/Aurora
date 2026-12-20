@@ -21,7 +21,7 @@ public class RocketLeagueBMProfile : ApplicationProfile
                 Properties = new PercentGradientLayerHandlerProperties
                 {
                     PercentType = PercentEffectType.Progressive_Gradual,
-                    _Sequence = new KeySequence([
+                    StoredSequence = new KeySequence([
                         DeviceKeys.TILDE, DeviceKeys.ONE, DeviceKeys.TWO, DeviceKeys.THREE, DeviceKeys.FOUR,
                         DeviceKeys.FIVE, DeviceKeys.SIX, DeviceKeys.SEVEN, DeviceKeys.EIGHT, DeviceKeys.NINE,
                         DeviceKeys.ZERO, DeviceKeys.MINUS, DeviceKeys.EQUALS, DeviceKeys.BACKSPACE
@@ -39,7 +39,7 @@ public class RocketLeagueBMProfile : ApplicationProfile
                 Properties = new PercentGradientLayerHandlerProperties
                 {
                     PercentType = PercentEffectType.AllAtOnce,
-                    _Sequence = new KeySequence([DeviceKeys.Peripheral, DeviceKeys.Peripheral_Logo]),
+                    StoredSequence = new KeySequence([DeviceKeys.Peripheral, DeviceKeys.Peripheral_Logo]),
                     Gradient = new EffectBrush(new ColorSpectrum(Color.Yellow, Color.Red).SetColorAt(0.75f, Color.OrangeRed)),
                     BlinkThreshold = 0.0,
                     BlinkDirection = false,
@@ -53,7 +53,7 @@ public class RocketLeagueBMProfile : ApplicationProfile
                 Properties = new PercentGradientLayerHandlerProperties
                 {
                     PercentType = PercentEffectType.Progressive_Gradual,
-                    _Sequence = new KeySequence([
+                    StoredSequence = new KeySequence([
                         DeviceKeys.F1, DeviceKeys.F2, DeviceKeys.F3, DeviceKeys.F4, DeviceKeys.F5,
                         DeviceKeys.F6, DeviceKeys.F7, DeviceKeys.F8, DeviceKeys.F9, DeviceKeys.F10,
                         DeviceKeys.F11, DeviceKeys.F12
@@ -70,8 +70,8 @@ public class RocketLeagueBMProfile : ApplicationProfile
             {
                 Properties = new LayerHandlerProperties
                 {
-                    _PrimaryColor = Color.Black,
-                    _Sequence = new KeySequence([
+                    StoredPrimaryColor = Color.Black,
+                    StoredSequence = new KeySequence([
                         DeviceKeys.F1, DeviceKeys.F2, DeviceKeys.F3, DeviceKeys.F4, DeviceKeys.F5,
                         DeviceKeys.F6, DeviceKeys.F7, DeviceKeys.F8, DeviceKeys.F9, DeviceKeys.F10,
                         DeviceKeys.F11, DeviceKeys.F12
@@ -85,19 +85,19 @@ public class RocketLeagueBMProfile : ApplicationProfile
                     Properties = new PercentLayerHandlerProperties
                     {
                         PercentType = PercentEffectType.Progressive_Gradual,
-                        _Sequence =
+                        StoredSequence =
                         {
                             Freeform = new FreeFormObject(0, 0, 980, 230),
                             Type = KeySequenceType.FreeForm
                         },
                         VariablePath = new VariablePath("YourTeam/Goals"),
                         MaxVariablePath = new VariablePath("Game/TotalGoals"),
-                        _PrimaryColor = Color.Transparent,
+                        StoredPrimaryColor = Color.Transparent,
                         SecondaryColor = Color.Transparent
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicDouble(nameof(PercentLayerHandlerProperties._Value), new IfElseNumeric(new BooleanAnd([ //if match is tied 0 - 0
+                    .SetDynamicDouble(nameof(PercentLayerHandlerProperties.Value), new IfElseNumeric(new BooleanAnd([ //if match is tied 0 - 0
                                     new BooleanMathsComparison(new NumberGSINumeric("YourTeam/Goals"), new NumberConstant(0)),
                                     new BooleanMathsComparison(new NumberGSINumeric("OpponentTeam/Goals"), new NumberConstant(0))
                                 ]
@@ -106,7 +106,7 @@ public class RocketLeagueBMProfile : ApplicationProfile
                             new NumberGSINumeric("YourTeam/Goals") //otherwise set to our goals
                         )
                     )
-                    .SetDynamicDouble(nameof(PercentLayerHandlerProperties._MaxValue), new IfElseNumeric(new BooleanAnd([ //if match is tied 0 - 0
+                    .SetDynamicDouble(nameof(PercentLayerHandlerProperties.MaxValue), new IfElseNumeric(new BooleanAnd([ //if match is tied 0 - 0
                                     new BooleanMathsComparison(new NumberGSINumeric("YourTeam/Goals"), new NumberConstant(0)),
                                     new BooleanMathsComparison(new NumberGSINumeric("OpponentTeam/Goals"), new NumberConstant(0))
                                 ]
@@ -115,7 +115,7 @@ public class RocketLeagueBMProfile : ApplicationProfile
                             new NumberGSINumeric("Game/TotalGoals") //otherwise set to total goals
                         )
                     )
-                    .SetDynamicColor(nameof(PercentLayerHandlerProperties._PrimaryColor),
+                    .SetDynamicColor(nameof(PercentLayerHandlerProperties.StoredPrimaryColor),
                         new NumberGSINumeric("YourTeam/PrimaryAlpha"),
                         new NumberGSINumeric("YourTeam/PrimaryRed"),
                         new NumberGSINumeric("YourTeam/PrimaryGreen"),
@@ -125,19 +125,19 @@ public class RocketLeagueBMProfile : ApplicationProfile
                         new NumberGSINumeric("OpponentTeam/PrimaryRed"),
                         new NumberGSINumeric("OpponentTeam/PrimaryGreen"),
                         new NumberGSINumeric("OpponentTeam/PrimaryBlue"))
-                    .SetDynamicBoolean(nameof(LayerHandlerProperties._Enabled), new BooleanGSIEnum("GameStatus", RlStatus.InGame))
+                    .SetDynamicBoolean(nameof(LayerHandlerProperties.StoredEnabled), new BooleanGSIEnum("GameStatus", RlStatus.InGame))
             ),
 
             new Layer("Background Layer", new BreathingLayerHandler
                 {
                     Properties = new BreathingLayerHandlerProperties
                     {
-                        _Sequence = new KeySequence(Effects.Canvas.WholeFreeForm),
-                        _PrimaryColor = Color.Blue,
+                        StoredSequence = new KeySequence(Effects.Canvas.WholeFreeForm),
+                        StoredPrimaryColor = Color.Blue,
                     }
                 },
                 new OverrideLogicBuilder()
-                    .SetDynamicColor(nameof(BreathingLayerHandlerProperties._PrimaryColor),
+                    .SetDynamicColor(nameof(BreathingLayerHandlerProperties.StoredPrimaryColor),
                         new NumberGSINumeric("HighlightedTeam/PrimaryAlpha"),
                         new NumberGSINumeric("HighlightedTeam/PrimaryRed"),
                         new NumberGSINumeric("HighlightedTeam/PrimaryGreen"),

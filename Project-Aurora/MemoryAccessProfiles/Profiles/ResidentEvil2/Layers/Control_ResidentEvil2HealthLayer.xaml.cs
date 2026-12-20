@@ -30,7 +30,7 @@ public partial class Control_ResidentEvil2HealthLayer
                 status_style.ItemsSource = HealthDisplayTypeFactory.GetValues();
             }
 
-            status_style.SelectedItem = (DataContext as ResidentEvil2HealthLayerHandler).Properties._DisplayType ?? ResidentEvil2HealthLayerHandlerProperties.HealthDisplayType.Static;
+            status_style.SelectedItem = (DataContext as ResidentEvil2HealthLayerHandler).Properties.StoredDisplayType ?? ResidentEvil2HealthLayerHandlerProperties.HealthDisplayType.Static;
 
             settingsset = true;
         }
@@ -47,7 +47,7 @@ public partial class Control_ResidentEvil2HealthLayer
     {
         if (IsLoaded && settingsset && DataContext is ResidentEvil2HealthLayerHandler)
         {
-            (DataContext as ResidentEvil2HealthLayerHandler).Properties._DisplayType = (ResidentEvil2HealthLayerHandlerProperties.HealthDisplayType)status_style.SelectedItem;
+            (DataContext as ResidentEvil2HealthLayerHandler).Properties.StoredDisplayType = (ResidentEvil2HealthLayerHandlerProperties.HealthDisplayType)status_style.SelectedItem;
         }
     }
 }

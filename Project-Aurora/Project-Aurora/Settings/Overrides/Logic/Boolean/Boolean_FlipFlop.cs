@@ -4,6 +4,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AuroraRgb.Settings.Overrides.Logic.Boolean;
 
@@ -12,11 +13,12 @@ namespace AuroraRgb.Settings.Overrides.Logic.Boolean;
 /// While the given input is true, the state of the flip-flop is toggled.
 /// </summary>
 [Evaluatable("Flip-flop (Toggle)", category: EvaluatableCategory.Logic)]
-public class Boolean_FlipFlopT : BoolEvaluatable {
+public partial class Boolean_FlipFlopT : BoolEvaluatable {
 
     private bool _state;
 
-    public Evaluatable<bool> Toggle { get; set; }
+    [ObservableProperty]
+    public partial Evaluatable<bool> Toggle { get; set; }
 
     public Boolean_FlipFlopT() : this(EvaluatableDefaults.Get<bool>()) { }
     public Boolean_FlipFlopT(Evaluatable<bool> toggle) => Toggle = toggle;
@@ -45,12 +47,14 @@ public class Boolean_FlipFlopT : BoolEvaluatable {
 /// When 'Set' is true, the gate will start outputting true until 'Reset' becomes true.
 /// </summary>
 [Evaluatable("Flip-flop (Set-Reset)", category: EvaluatableCategory.Logic)]
-public class Boolean_FlipFlopSR : BoolEvaluatable {
+public partial class Boolean_FlipFlopSR : BoolEvaluatable {
 
     private bool _state;
 
-    public Evaluatable<bool> Set { get; set; }
-    public Evaluatable<bool> Reset { get; set; }
+    [ObservableProperty]
+    public partial Evaluatable<bool> Set { get; set; }
+    [ObservableProperty]
+    public partial Evaluatable<bool> Reset { get; set; }
 
     public Boolean_FlipFlopSR() : this(EvaluatableDefaults.Get<bool>(),EvaluatableDefaults.Get<bool>()) { }
     public Boolean_FlipFlopSR(Evaluatable<bool> set, Evaluatable<bool> reset) { Set = set; Reset = reset; }

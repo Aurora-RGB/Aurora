@@ -16,32 +16,23 @@ public partial class BlinkingLayerHandlerProperties : LayerHandlerProperties2Col
     private bool? _randomPrimaryColor;
 
     [JsonProperty("_RandomPrimaryColor")]
-    public bool RandomPrimaryColor
-    {
-        get => Logic?._randomPrimaryColor ?? _randomPrimaryColor ?? false;
-        set => SetFieldAndRaisePropertyChanged(out _randomPrimaryColor, value);
-    }
+    [LayerProperty]
+    public partial bool RandomPrimaryColor { get; set; }
 
     [JsonIgnore]
     private bool? _randomSecondaryColor;
 
     [JsonProperty("_RandomSecondaryColor")]
-    public bool RandomSecondaryColor
-    {
-        get => Logic?._randomSecondaryColor ?? _randomSecondaryColor ?? false;
-        set => SetFieldAndRaisePropertyChanged(out _randomSecondaryColor, value);
-    }
+    [LayerProperty]
+    public partial bool RandomSecondaryColor { get; set; }
 
     [JsonIgnore]
     private float? _effectSpeed;
 
     [JsonProperty("_EffectSpeed")]
     [LogicOverridable("Effect Speed")] 
-    public float EffectSpeed
-    {
-        get => Logic?._effectSpeed ?? _effectSpeed ?? 0.0f;
-        set => _effectSpeed = value;
-    }
+    [LayerProperty]
+    public partial float EffectSpeed { get; set; }
 
     public override void Default()
     {
@@ -61,7 +52,7 @@ public class BlinkingLayerHandler() : LayerHandler<BlinkingLayerHandlerPropertie
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
             new LayerEditorPanel("Colors",
-                LayerEditorField.For("Primary Color", (BlinkingLayerHandlerProperties properties) => properties._PrimaryColor)
+                LayerEditorField.For("Primary Color", (BlinkingLayerHandlerProperties properties) => properties.StoredPrimaryColor)
                     with { EnabledWhen = new(nameof(BlinkingLayerHandlerProperties.RandomPrimaryColor), false) },
                 LayerEditorField.For("Use a random primary color", (BlinkingLayerHandlerProperties properties) => properties.RandomPrimaryColor),
                 LayerEditorField.For("Secondary Color", (BlinkingLayerHandlerProperties properties) => properties.SecondaryColor)
@@ -70,7 +61,7 @@ public class BlinkingLayerHandler() : LayerHandler<BlinkingLayerHandlerPropertie
             LayerEditorField.For("Effect Speed", (BlinkingLayerHandlerProperties properties) => properties.EffectSpeed)
                 with { Number = new(Minimum: 1, Step: 0.1) }),
         new LayerEditorColumn(
-            LayerEditorField.For("Affected Keys", (BlinkingLayerHandlerProperties properties) => properties._Sequence)
+            LayerEditorField.For("Affected Keys", (BlinkingLayerHandlerProperties properties) => properties.StoredSequence)
                 with { RecordingTag = "Blinking Layer" }));
 
     public LayerEditorDefinition GetEditorDefinition() => Definition;
