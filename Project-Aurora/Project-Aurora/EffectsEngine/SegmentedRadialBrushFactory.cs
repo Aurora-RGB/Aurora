@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
 using AuroraRgb.Utils;
+using Common.Utils;
 
 namespace AuroraRgb.EffectsEngine;
 
@@ -100,7 +101,7 @@ public class SegmentedRadialBrushFactory : ICloneable {
                 // Now that stopIdx is in the right place, we can figure out which color we need.
                 var color = stops[stopIdx].Key == currentOffset
                     ? stops[stopIdx].Value // if exactly on a stop, don't need to interpolate it
-                    : ColorUtils.BlendColors( // otherwise, we need to calculate the blend between the two stops
+                    : CommonColorUtils.BlendColors( // otherwise, we need to calculate the blend between the two stops
                         stops[stopIdx].Value,
                         stops[stopIdx + 1].Value,
                         (currentOffset - stops[stopIdx].Key) / (stops[stopIdx + 1].Key - stops[stopIdx].Key)

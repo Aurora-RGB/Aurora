@@ -764,16 +764,16 @@ public sealed class BitmapEffectLayer : EffectLayer
         {
             var percent = Math.Sin(Time.GetMillisecondsSinceEpoch() % 1000.0D / 1000.0D * Math.PI);
             if (blinkBackground)
-                backgroundColor = ColorUtils.BlendColors(backgroundColor, Color.Empty, percent);
+                backgroundColor = CommonColorUtils.BlendColors(backgroundColor, Color.Empty, percent);
             else
-                foregroundColor = ColorUtils.BlendColors(backgroundColor, foregroundColor, percent);
+                foregroundColor = CommonColorUtils.BlendColors(backgroundColor, foregroundColor, percent);
         }
 
         if (percentEffectType is PercentEffectType.Highest_Key or PercentEffectType.Highest_Key_Blend && keys.Count > 0)
         {
             var activeKey = (int)Math.Ceiling(Math.Clamp(value, 0, 1) / (total / keys.Count)) - 1;
             var col = percentEffectType == PercentEffectType.Highest_Key ?
-                foregroundColor : ColorUtils.BlendColors(backgroundColor, foregroundColor, progressTotal);
+                foregroundColor : CommonColorUtils.BlendColors(backgroundColor, foregroundColor, progressTotal);
             for (var i = 0; i < keys.Count; i++)
             {
                 if (i != activeKey)
@@ -793,13 +793,13 @@ public sealed class BitmapEffectLayer : EffectLayer
                 switch (percentEffectType)
                 {
                     case PercentEffectType.AllAtOnce:
-                        SetOneKey(currentKey, ColorUtils.BlendColors(backgroundColor, foregroundColor, progressTotal));
+                        SetOneKey(currentKey, CommonColorUtils.BlendColors(backgroundColor, foregroundColor, progressTotal));
                         break;
                     case PercentEffectType.Progressive_Gradual:
                         if (i == (int)progress)
                         {
                             var percent = progress - i;
-                            SetOneKey(currentKey, ColorUtils.BlendColors(backgroundColor, foregroundColor, percent));
+                            SetOneKey(currentKey, CommonColorUtils.BlendColors(backgroundColor, foregroundColor, percent));
                         }
                         else if (i < (int)progress)
                             SetOneKey(currentKey, foregroundColor);
@@ -867,7 +867,7 @@ public sealed class BitmapEffectLayer : EffectLayer
                         var percent = progress - i;
                         SetOneKey(
                             currentKey,
-                            ColorUtils.MultiplyColorByScalar(color, percent)
+                            CommonColorUtils.MultiplyColorByScalar(color, percent)
                         );
                     }
                     else if (i < (int)progress)
@@ -914,10 +914,10 @@ public sealed class BitmapEffectLayer : EffectLayer
             switch (blinkBackground)
             {
                 case false:
-                    foregroundColor = ColorUtils.BlendColors(backgroundColor, foregroundColor, percent);
+                    foregroundColor = CommonColorUtils.BlendColors(backgroundColor, foregroundColor, percent);
                     break;
                 case true:
-                    backgroundColor = ColorUtils.BlendColors(backgroundColor, Color.Empty, percent);
+                    backgroundColor = CommonColorUtils.BlendColors(backgroundColor, Color.Empty, percent);
                     break;
             }
         }
@@ -942,7 +942,7 @@ public sealed class BitmapEffectLayer : EffectLayer
             myMatrix.RotateAt(freeform.Angle, rotatePoint, MatrixOrder.Append);
 
             g.SetTransform(myMatrix);
-            var color = ColorUtils.BlendColors(backgroundColor, foregroundColor, progressTotal);
+            var color = CommonColorUtils.BlendColors(backgroundColor, foregroundColor, progressTotal);
             _solidBrush.Color = (SimpleColor)color;
             g.DrawRectangle(_solidBrush, rect);
         }

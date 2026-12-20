@@ -2,7 +2,6 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using AuroraRgb.Bitmaps.GdiPlus;
-using AuroraRgb.Utils;
 using Common.Utils;
 using Newtonsoft.Json;
 
@@ -159,8 +158,8 @@ namespace AuroraRgb.EffectsEngine.Animations
 
             return new AnimationLine(
                     newstart, newend,
-                    ColorUtils.BlendColors(_color, otherAnim._color, amount),
-                    ColorUtils.BlendColors(_end_color, (otherAnim as AnimationLine)._end_color, amount),
+                    CommonColorUtils.BlendColors(_color, otherAnim._color, amount),
+                    CommonColorUtils.BlendColors(_end_color, (otherAnim as AnimationLine)._end_color, amount),
                     newwidth)
                 .SetAngle(newAngle);
         }

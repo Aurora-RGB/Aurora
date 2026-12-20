@@ -199,7 +199,7 @@ public class Effects(Task<DeviceManager> deviceManager)
         {
             if (_keyColors.TryGetValue(key, out var color))
             {
-                _keyColors[key] = ColorUtils.BlendColors(color, SimpleColor.Black, peripheralDarkness);
+                _keyColors[key] = CommonColorUtils.BlendColors(color, SimpleColor.Black, peripheralDarkness);
             }
         }
 

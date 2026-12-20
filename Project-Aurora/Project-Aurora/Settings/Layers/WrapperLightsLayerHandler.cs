@@ -137,7 +137,7 @@ public class WrapperLightsLayerHandler() : LayerHandler<WrapperLightsLayerHandle
 
                 boostAmount = boostAmount <= 1.0f ? 1.0f : boostAmount;
 
-                return ColorUtils.MultiplyColorByScalar(color, boostAmount);
+                return CommonColorUtils.MultiplyColorByScalar(color, boostAmount);
 
             case 1:
                 CommonColorUtils.ToHsv(color, out var hue, out var saturation, out var value);
@@ -171,7 +171,7 @@ internal class LFX_Pulse : EntireEffect
 
     public override  ref readonly DrawingColor GetCurrentColor(long time)
     {
-        _currentColor = ColorUtils.MultiplyColorByScalar(Color, Math.Pow(Math.Sin(time / 1000.0D * Math.PI), 2.0));
+        _currentColor = CommonColorUtils.MultiplyColorByScalar(Color, Math.Pow(Math.Sin(time / 1000.0D * Math.PI), 2.0));
         return ref _currentColor;
     }
 }
@@ -188,7 +188,7 @@ internal class LFX_Morph : EntireEffect
 
     public override ref readonly DrawingColor GetCurrentColor(long time)
     {
-        _currentColor = time - TimeStarted >= Duration ? _secondary : ColorUtils.BlendColors(Color, _secondary, (time - TimeStarted) % Duration);
+        _currentColor = time - TimeStarted >= Duration ? _secondary : CommonColorUtils.BlendColors(Color, _secondary, (time - TimeStarted) % Duration);
         return ref _currentColor;
     }
 }

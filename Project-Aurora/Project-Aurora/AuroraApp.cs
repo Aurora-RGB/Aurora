@@ -87,13 +87,31 @@ public sealed class AuroraApp
         await closed.Task;
     }).Task.Unwrap();
 
+    private static bool ConfirmConfigurationReset(Exception exception)
+    {
+        var result = MessageBox.Show(
+            $"Exception loading configuration. Error: {exception.Message}\r\n\r\n" +
+            $" Do you want to reset settings? (this won't reset profiles).",
+            "Aurora - Error",
+            MessageBoxButton.YesNo
+        );
+
+        if (result == MessageBoxResult.Yes)
+        {
+            return true;
+        }
+
+        App.ForceShutdownApp(-1);
+        throw new UnreachableException();
+    }
+
     public async Task OnStartup()
     {
         new UserSettingsBackup().BackupIfNew();
         SystemUtils.LogSystemInfo();
 
         //Load config
-        Global.Configuration = await ConfigManager.Load();
+        Global.Configuration = await ConfigManager.Load(ConfirmConfigurationReset);
         var startSilently = _isSilent || Global.Configuration.StartSilently;
         Global.SensitiveData = await ConfigManager.LoadSensitiveData();
 

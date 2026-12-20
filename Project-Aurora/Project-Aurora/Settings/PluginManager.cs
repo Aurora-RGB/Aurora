@@ -1,11 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Data;
 using Common.Utils;
 
 namespace AuroraRgb.Settings;
@@ -68,20 +66,6 @@ public static class PluginUtils
     public static bool Enabled(this IPlugin self)
     {
         return self.PluginHost != null;
-    }
-}
-
-public class PluginEnabledConverter : IValueConverter
-{
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-    {
-        var plugin = (IPlugin)value;
-        return plugin.Enabled();
-    }
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-    {
-        throw new NotImplementedException();
     }
 }
 

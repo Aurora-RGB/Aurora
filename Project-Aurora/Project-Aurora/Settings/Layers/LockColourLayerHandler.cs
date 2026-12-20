@@ -5,6 +5,7 @@ using AuroraRgb.EffectsEngine;
 using AuroraRgb.Profiles;
 using AuroraRgb.Utils;
 using AuroraRgb.Settings.Layers.Editor;
+using Common.Utils;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.Settings.Layers
@@ -70,7 +71,7 @@ namespace AuroraRgb.Settings.Layers
                 }
 
                 var d = Math.Pow(Math.Sin(Time.GetMillisecondsSinceEpoch() % 1500L / 1500.0D * Math.PI), 2);
-                clr = ColorUtils.MultiplyColorByScalar(clr, d);
+                clr = CommonColorUtils.MultiplyColorByScalar(clr, d);
             }
             else
                 clr = Properties.SecondaryColor;

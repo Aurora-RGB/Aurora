@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
-using System.Windows;
 using AuroraRgb.Modules.Gamebar;
 using AuroraRgb.Modules.Logitech;
 using AuroraRgb.Modules.Razer;
@@ -23,10 +21,10 @@ public static class ConfigManager
     private static readonly Dictionary<string, DateTime> LastSaveTimes = new();
     private static readonly TimeSpan SaveInterval = TimeSpan.FromMilliseconds(300);
 
-    public static async Task<Configuration> Load()
+    public static async Task<Configuration> Load(Func<Exception, bool> confirmReset)
     {
         Global.logger.Information("Loading Configuration");
-        var config = await TryLoad();
+        var config = await TryLoad(confirmReset);
 
         config.OnPostLoad();
         config.PropertyChanged += (_, _) =>
@@ -37,7 +35,7 @@ public static class ConfigManager
         return config;
     }
 
-    private static async Task<Configuration> TryLoad()
+    private static async Task<Configuration> TryLoad(Func<Exception, bool> confirmReset)
     {
         try
         {
@@ -46,20 +44,12 @@ public static class ConfigManager
         catch (Exception exc)
         {
             Global.logger.Error(exc, "Exception during ConfigManager.Load(). Error: ");
-            var result = MessageBox.Show(
-                $"Exception loading configuration. Error: {exc.Message}\r\n\r\n" +
-                $" Do you want to reset settings? (this won't reset profiles).",
-                "Aurora - Error",
-                MessageBoxButton.YesNo
-            );
-
-            if (result == MessageBoxResult.Yes)
+            if (confirmReset(exc))
             {
                 return await CreateDefaultConfigurationFile();
             }
 
-            App.ForceShutdownApp(-1);
-            throw new UnreachableException();
+            throw;
         }
     }
 

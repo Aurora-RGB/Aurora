@@ -10,7 +10,6 @@
 
     <!-- *********************************  RESOURCES  ********************************* -->
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="Theme.Colors.xaml" />
         <ResourceDictionary Source="Styles.Shared.xaml" />
     </ResourceDictionary.MergedDictionaries>
 

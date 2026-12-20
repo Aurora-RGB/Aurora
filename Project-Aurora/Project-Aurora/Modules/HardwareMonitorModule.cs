@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel;
 using System.Threading.Tasks;
-using System.Windows;
 using AuroraRgb.Modules.HardwareMonitor;
 using AuroraRgb.Nodes;
 using AuroraRgb.Utils;

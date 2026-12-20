@@ -81,7 +81,7 @@ public class BlinkingLayerHandler() : LayerHandler<BlinkingLayerHandlerPropertie
             _currentPrimaryColor = Properties.PrimaryColor;
 
         EffectLayer.Clear();
-        EffectLayer.Set(Properties.Sequence, ColorUtils.BlendColors(_currentPrimaryColor, _currentSecondaryColor, currentSine));
+        EffectLayer.Set(Properties.Sequence, CommonColorUtils.BlendColors(_currentPrimaryColor, _currentSecondaryColor, currentSine));
 
         return EffectLayer;
     }

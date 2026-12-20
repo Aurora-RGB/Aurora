@@ -86,7 +86,7 @@ public class BreathingLayerHandler() : LayerHandler<BreathingLayerHandlerPropert
             _currentPrimaryColor = Properties.PrimaryColor;
 
         EffectLayer.Clear();
-        EffectLayer.Set(Properties.Sequence, ColorUtils.BlendColors(_currentPrimaryColor, _currentSecondaryColor, smoothed));
+        EffectLayer.Set(Properties.Sequence, CommonColorUtils.BlendColors(_currentPrimaryColor, _currentSecondaryColor, smoothed));
 
         return EffectLayer;
     }

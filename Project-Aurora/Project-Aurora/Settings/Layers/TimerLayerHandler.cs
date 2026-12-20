@@ -9,6 +9,7 @@ using AuroraRgb.Profiles;
 using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Settings.Overrides;
 using AuroraRgb.Utils;
+using Common.Utils;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.Settings.Layers;
@@ -100,7 +101,7 @@ public class TimerLayerHandler : LayerHandler<TimerLayerHandlerProperties, Bitma
 
             case TimerLayerAnimationType.Fade:
                 EffectLayer.Set(Properties.Sequence,
-                    ColorUtils.BlendColors(Properties.SecondaryColor, Properties.PrimaryColor, _timer.InterpolationValue));
+                    CommonColorUtils.BlendColors(Properties.SecondaryColor, Properties.PrimaryColor, _timer.InterpolationValue));
                 break;
 
             case TimerLayerAnimationType.Progress:

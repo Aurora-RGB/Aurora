@@ -59,12 +59,12 @@
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.PanningMode="VerticalOnly"
                      SelectionChanged="lstProfiles_SelectionChanged">
                 <ListBox.ItemTemplate>
-                    <HierarchicalDataTemplate>
+                    <DataTemplate>
                         <DockPanel HorizontalAlignment="Stretch" Width="192">
                             <TextBlock Text="{Binding Path=ProfileName, Converter={StaticResource ResourceKey=TextCharacterLimitConv}}"/>
                             
                         </DockPanel>
-                    </HierarchicalDataTemplate>
+                    </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
         </DockPanel>

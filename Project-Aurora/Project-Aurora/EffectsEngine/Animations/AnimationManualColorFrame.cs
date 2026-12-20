@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.Drawing;
 using AuroraRgb.Bitmaps.GdiPlus;
-using AuroraRgb.Utils;
 using Common.Devices;
+using Common.Utils;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.EffectsEngine.Animations
@@ -81,11 +81,11 @@ namespace AuroraRgb.EffectsEngine.Animations
             {
                 if ((otherAnim as AnimationManualColorFrame)._BitmapColors.ContainsKey(kvp.Key))
                 {
-                    _combinedBitmapColors.Add(kvp.Key, ColorUtils.BlendColors(kvp.Value, (otherAnim as AnimationManualColorFrame)._BitmapColors[kvp.Key], amount));
+                    _combinedBitmapColors.Add(kvp.Key, CommonColorUtils.BlendColors(kvp.Value, (otherAnim as AnimationManualColorFrame)._BitmapColors[kvp.Key], amount));
                 }
                 else
                 {
-                    _combinedBitmapColors.Add(kvp.Key, ColorUtils.MultiplyColorByScalar(kvp.Value, 1.0 - amount));
+                    _combinedBitmapColors.Add(kvp.Key, CommonColorUtils.MultiplyColorByScalar(kvp.Value, 1.0 - amount));
                 }
             }
 
@@ -93,7 +93,7 @@ namespace AuroraRgb.EffectsEngine.Animations
             {
                 if (!_BitmapColors.ContainsKey(kvp.Key))
                 {
-                    _combinedBitmapColors.Add(kvp.Key, ColorUtils.MultiplyColorByScalar(kvp.Value, amount));
+                    _combinedBitmapColors.Add(kvp.Key, CommonColorUtils.MultiplyColorByScalar(kvp.Value, amount));
                 }
             }
 

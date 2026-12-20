@@ -64,7 +64,7 @@
                                          SelectedItem="{Binding Path=SelectedLayer, Mode=TwoWay}" DragElementTag="Dragger" SelectionMode="Single"
                                          DockPanel.Dock="Bottom" ScrollViewer.HorizontalScrollBarVisibility="Disabled" KeyDown="ReorderableListBox_KeyDown">
                 <ListBox.ItemTemplate>
-                    <HierarchicalDataTemplate>
+                    <DataTemplate>
                         <DockPanel  HorizontalAlignment="Stretch" Width="192" >
                             <CheckBox IsChecked="{Binding Path=Enabled, Mode=TwoWay}" />
                             <Border Visibility= "{Binding Error, Converter={StaticResource BooleanToVisibilityConverter}}"
@@ -76,7 +76,7 @@
                                    HorizontalAlignment="Right" Margin="0,0,5,0" ToolTip="Drag to rearrange layers"/>
                             <TextBlock Text="{Binding Path=Name, Converter={StaticResource ResourceKey=TextCharacterLimitConv}}"/>
                         </DockPanel>
-                    </HierarchicalDataTemplate>
+                    </DataTemplate>
                 </ListBox.ItemTemplate>
             </controls:ReorderableListBox>
         </DockPanel>

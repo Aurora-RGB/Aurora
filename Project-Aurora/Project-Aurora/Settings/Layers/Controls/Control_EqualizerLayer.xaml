@@ -38,14 +38,14 @@
                 <Image Grid.Row="0" Grid.Column="1" Margin="3" Width="20" Height="20" ToolTip="There must be at least 2 frequencies to sample between" Source="/AuroraRgb;component/Resources/info.png" ToolTipService.InitialShowDelay="0" />
 
                 <ListView Grid.Row="1" Grid.Column="0" Grid.RowSpan="5" x:Name="lstbx_frequencies">
-                    <ListBox.ItemTemplate>
-                        <HierarchicalDataTemplate>
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
                             <DockPanel HorizontalAlignment="Stretch">
                                 <TextBlock Text="{Binding}" />
                                 <TextBlock Text=" Hz" HorizontalAlignment="Left" />
                             </DockPanel>
-                        </HierarchicalDataTemplate>
-                    </ListBox.ItemTemplate>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
                 </ListView>
 
                 <Button Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,4,3,2" Content="Show Preview Window" Click="btn_ShowPreviewWindow_Click" />

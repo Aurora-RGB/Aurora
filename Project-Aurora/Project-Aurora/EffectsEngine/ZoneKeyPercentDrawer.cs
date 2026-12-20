@@ -6,6 +6,7 @@ using AuroraRgb.Settings;
 using AuroraRgb.Utils;
 using AuroraRgb.Utils.Rock;
 using Common.Devices;
+using Common.Utils;
 
 namespace AuroraRgb.EffectsEngine;
 
@@ -49,12 +50,12 @@ public sealed class ZoneKeyPercentDrawer(EffectLayer effectLayer) : IDisposable
                 {
                     var percent = Math.Sin(Time.GetMillisecondsSinceEpoch() % 1000.0D / 1000.0D * Math.PI);
                     if (blinkBackground)
-                        backgroundColor = ColorUtils.BlendColors(backgroundColor, Color.Empty, percent);
+                        backgroundColor = CommonColorUtils.BlendColors(backgroundColor, Color.Empty, percent);
                     else
-                        foregroundColor = ColorUtils.BlendColors(backgroundColor, foregroundColor, percent);
+                        foregroundColor = CommonColorUtils.BlendColors(backgroundColor, foregroundColor, percent);
                 }
 
-                var keyColor = ColorUtils.BlendColors(backgroundColor, foregroundColor, progressTotal);
+                var keyColor = CommonColorUtils.BlendColors(backgroundColor, foregroundColor, progressTotal);
 
                 effectLayer.Set(keys, in keyColor);
             }
@@ -79,9 +80,9 @@ public sealed class ZoneKeyPercentDrawer(EffectLayer effectLayer) : IDisposable
         {
             var percent = Math.Sin(Time.GetMillisecondsSinceEpoch() % 1000.0D / 1000.0D * Math.PI);
             if (blinkBackground)
-                backgroundColor = ColorUtils.BlendColors(backgroundColor, Color.Empty, percent);
+                backgroundColor = CommonColorUtils.BlendColors(backgroundColor, Color.Empty, percent);
             else
-                foregroundColor = ColorUtils.BlendColors(backgroundColor, foregroundColor, percent);
+                foregroundColor = CommonColorUtils.BlendColors(backgroundColor, foregroundColor, percent);
         }
 
         // Calculate freeform object's world coordinates and corners
@@ -108,7 +109,7 @@ public sealed class ZoneKeyPercentDrawer(EffectLayer effectLayer) : IDisposable
             Color keyColor;
             if (gradual)
             {
-                keyColor = ColorUtils.BlendColors(
+                keyColor = CommonColorUtils.BlendColors(
                     backgroundColor,
                     foregroundColor,
                     Math.Min(coverageRatio, 1.0)
@@ -237,15 +238,15 @@ public sealed class ZoneKeyPercentDrawer(EffectLayer effectLayer) : IDisposable
         {
             var percent = Math.Sin(Time.GetMillisecondsSinceEpoch() % 1000.0D / 1000.0D * Math.PI);
             if (blinkBackground)
-                backgroundColor = ColorUtils.BlendColors(backgroundColor, Color.Empty, percent);
+                backgroundColor = CommonColorUtils.BlendColors(backgroundColor, Color.Empty, percent);
             else
-                foregroundColor = ColorUtils.BlendColors(backgroundColor, foregroundColor, percent);
+                foregroundColor = CommonColorUtils.BlendColors(backgroundColor, foregroundColor, percent);
         }
 
         switch (percentEffectType)
         {
             case PercentEffectType.AllAtOnce:
-                effectLayer.Set(keys, ColorUtils.BlendColors(in backgroundColor, in foregroundColor, progressTotal));
+                effectLayer.Set(keys, CommonColorUtils.BlendColors(in backgroundColor, in foregroundColor, progressTotal));
                 break;
             case PercentEffectType.Progressive_Gradual:
                 for (var i = 0; i < keys.Count; i++)
@@ -254,7 +255,7 @@ public sealed class ZoneKeyPercentDrawer(EffectLayer effectLayer) : IDisposable
                     if (i == (int)progress)
                     {
                         var percent = progress - i;
-                        var blendColor = ColorUtils.BlendColors(in backgroundColor, in foregroundColor, percent);
+                        var blendColor = CommonColorUtils.BlendColors(in backgroundColor, in foregroundColor, percent);
                         effectLayer.Set(currentKey, in blendColor);
                     }
                     else if (i < (int)progress)
@@ -286,7 +287,7 @@ public sealed class ZoneKeyPercentDrawer(EffectLayer effectLayer) : IDisposable
                 var highestKey = Math.Clamp((int)Math.Ceiling(progress) - 1, 0, keys.Count - 1);
                 var color = percentEffectType == PercentEffectType.Highest_Key
                     ? foregroundColor
-                    : ColorUtils.BlendColors(in backgroundColor, in foregroundColor, progressTotal);
+                    : CommonColorUtils.BlendColors(in backgroundColor, in foregroundColor, progressTotal);
                 effectLayer.Set(keys[highestKey], in color);
                 break;
             }
@@ -362,7 +363,7 @@ public sealed class ZoneKeyPercentDrawer(EffectLayer effectLayer) : IDisposable
                         {
                             return;
                         }
-                        var partialColor = ColorUtils.MultiplyColorByScalar(color, keyCoverage);
+                        var partialColor = CommonColorUtils.MultiplyColorByScalar(color, keyCoverage);
                         effectLayer.Set(key, in partialColor);
                         return;
                     }
@@ -433,7 +434,7 @@ public sealed class ZoneKeyPercentDrawer(EffectLayer effectLayer) : IDisposable
 
             var x = GetKeyColorPosition(keyCorners, freeform);
 
-            var keyColor = ColorUtils.MultiplyColorByScalar(
+            var keyColor = CommonColorUtils.MultiplyColorByScalar(
                 spectrum.GetColorAt(x),
                 Math.Min(coverageRatio, 1.0)
             );

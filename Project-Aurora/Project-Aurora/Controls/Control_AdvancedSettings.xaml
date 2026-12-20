@@ -24,9 +24,9 @@
                 <TextBlock>Select which interfaces to expose Aurora's endpoints</TextBlock>
                 <ListBox ItemsSource="{Binding AvailableInterfaces}" Height="300" >
                     <ListBox.ItemTemplate>
-                        <HierarchicalDataTemplate>
+                        <DataTemplate>
                             <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}"/>
-                        </HierarchicalDataTemplate>
+                        </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
             </StackPanel>

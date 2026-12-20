@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using AuroraRgb.Bitmaps.GdiPlus;
-using AuroraRgb.Utils;
+using Common.Utils;
 using Newtonsoft.Json;
 
 namespace AuroraRgb.EffectsEngine.Animations
@@ -223,7 +223,7 @@ namespace AuroraRgb.EffectsEngine.Animations
 
             newframe._angle = newAngle;
             newframe._width = newWidth;
-            newframe._color = ColorUtils.BlendColors(_color, otherAnim._color, amount);
+            newframe._color = CommonColorUtils.BlendColors(_color, otherAnim._color, amount);
 
             return newframe;
         }

@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using AuroraRgb.Profiles.LeagueOfLegends.GSI.Nodes;
@@ -19,12 +20,11 @@ public partial class LoLBackgroundLayer
     public LoLBackgroundLayer()
     {
         InitializeComponent();
+        championPicker.ItemsSource = Enum.GetValues<Champion>();
     }
 
-    public LoLBackgroundLayer(LoLBackgroundLayerHandler context)
+    public LoLBackgroundLayer(LoLBackgroundLayerHandler context) : this()
     {
-        InitializeComponent();
-
         DataContext = context;
     }
 

@@ -305,8 +305,8 @@ public sealed class InteractiveLayerHandler : LayerHandler<InteractiveLayerHandl
                 arrow.SetFrame(0.33f,
                     new AnimationLines(
                         new[] {
-                            new AnimationLine(origin, origin with { X = origin.X + Effects.Canvas.Width * 0.33f }, ColorUtils.BlendColors(primaryC, secondaryC, 0.33D), Properties.EffectWidth),
-                            new AnimationLine(origin, origin with { X = origin.X - Effects.Canvas.Width * 0.33f }, ColorUtils.BlendColors(primaryC, secondaryC, 0.33D), Properties.EffectWidth)
+                            new AnimationLine(origin, origin with { X = origin.X + Effects.Canvas.Width * 0.33f }, CommonColorUtils.BlendColors(primaryC, secondaryC, 0.33D), Properties.EffectWidth),
+                            new AnimationLine(origin, origin with { X = origin.X - Effects.Canvas.Width * 0.33f }, CommonColorUtils.BlendColors(primaryC, secondaryC, 0.33D), Properties.EffectWidth)
                         }
                     )
                 );

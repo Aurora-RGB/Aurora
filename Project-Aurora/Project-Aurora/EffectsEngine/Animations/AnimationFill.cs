@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using AuroraRgb.Bitmaps.GdiPlus;
-using AuroraRgb.Utils;
+using Common.Utils;
 
 namespace AuroraRgb.EffectsEngine.Animations
 {
@@ -40,7 +40,7 @@ namespace AuroraRgb.EffectsEngine.Animations
 
             amount = GetTransitionValue(amount);
 
-            return new AnimationFill(ColorUtils.BlendColors(_color, otherAnim._color, amount));
+            return new AnimationFill(CommonColorUtils.BlendColors(_color, otherAnim._color, amount));
         }
 
         public override AnimationFrame GetCopy()
