@@ -72,19 +72,14 @@ jobs:
           include-hidden-files: true
           overwrite: true
 
-  sign:
+  sign_binaries:
     needs: build
     runs-on: windows-latest
     permissions:
       actions: read
       contents: read
-    env:
-      BUILD_NUMBER: ${{ needs.build.outputs.build_number }}
 
     steps:
-      - name: Checkout installer sources
-        uses: actions/checkout@v6
-
       - name: Download build output
         uses: actions/download-artifact@v8
         with:
@@ -140,13 +135,74 @@ jobs:
           wait-for-completion: true
           output-artifact-directory: './SignPath'
 
-      - name: Copy signed artifact
+      - name: Upload signed binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: aurora-signed-binaries
+          path: SignPath
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+
+  package_zip:
+    needs: [build, sign_binaries]
+    runs-on: windows-latest
+    permissions:
+      actions: read
+    env:
+      BUILD_NUMBER: ${{ needs.build.outputs.build_number }}
+
+    steps:
+      - name: Download build output
+        uses: actions/download-artifact@v8
+        with:
+          name: aurora-build
+          path: Build/Release/win10-x64
+
+      - name: Overlay signed binaries
+        uses: actions/download-artifact@v8
+        with:
+          name: aurora-signed-binaries
+          path: Build/Release/win10-x64
+
+      - name: Archive signed build
         shell: pwsh
         run: |
-          $destination = "Build\Release\win10-x64"
-          $source = "SignPath"
+          Compress-Archive .\Build\Release\win10-x64\* "Aurora-v$env:BUILD_NUMBER.zip"
 
-          Copy-Item "$source\*" $destination -Recurse -Force
+      - name: Upload release ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: aurora-release-zip
+          path: Aurora-v${{ env.BUILD_NUMBER }}.zip
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  sign_installer:
+    needs: [build, sign_binaries]
+    runs-on: windows-latest
+    permissions:
+      actions: read
+      contents: read
+    env:
+      BUILD_NUMBER: ${{ needs.build.outputs.build_number }}
+
+    steps:
+      - name: Checkout installer sources
+        uses: actions/checkout@v6
+
+      - name: Download build output
+        uses: actions/download-artifact@v8
+        with:
+          name: aurora-build
+          path: Build/Release/win10-x64
+
+      - name: Overlay signed binaries
+        uses: actions/download-artifact@v8
+        with:
+          name: aurora-signed-binaries
+          path: Build/Release/win10-x64
 
       # ISCC writes the uninstaller and stops until it finds a signed copy.
       - name: Generate unsigned uninstaller
@@ -255,12 +311,6 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
-      - name: Archive signed build
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Path release-assets | Out-Null
-          Compress-Archive .\Build\Release\win10-x64\* "release-assets/Aurora-v$env:BUILD_NUMBER.zip"
-
       - name: Sign installer
         uses: signpath/github-action-submit-signing-request@v2
         with:
@@ -278,17 +328,17 @@ jobs:
         shell: pwsh
         run: Get-Item -LiteralPath "release-assets/Aurora-setup-v$env:BUILD_NUMBER.exe" | Out-Null
 
-      - name: Upload signed release assets
+      - name: Upload signed installer
         uses: actions/upload-artifact@v7
         with:
-          name: aurora-release-assets
-          path: release-assets
+          name: aurora-release-installer
+          path: release-assets/Aurora-setup-v${{ env.BUILD_NUMBER }}.exe
           if-no-files-found: error
           compression-level: 0
           overwrite: true
 
   publish:
-    needs: [build, sign]
+    needs: [build, package_zip, sign_installer]
     runs-on: windows-latest
     permissions:
       contents: write
@@ -296,10 +346,16 @@ jobs:
       RELEASE_TAG: v${{ needs.build.outputs.build_number }}
 
     steps:
-      - name: Download signed release assets
+      - name: Download release ZIP
         uses: actions/download-artifact@v8
         with:
-          name: aurora-release-assets
+          name: aurora-release-zip
+          path: release-assets
+
+      - name: Download signed installer
+        uses: actions/download-artifact@v8
+        with:
+          name: aurora-release-installer
           path: release-assets
 
       - name: Generate release body
