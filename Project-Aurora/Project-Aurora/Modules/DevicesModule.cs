@@ -3,7 +3,7 @@ using AuroraRgb.Devices;
 
 namespace AuroraRgb.Modules;
 
-public sealed class DevicesModule(AuroraControlInterface auroraControlInterface) : AuroraModule
+public sealed class DevicesModule(AuroraControlInterface auroraControlInterface, Task updateCleanupTask) : AuroraModule
 {
     public Task<DeviceManager> DeviceManager => _taskSource.Task;
 
@@ -12,6 +12,8 @@ public sealed class DevicesModule(AuroraControlInterface auroraControlInterface)
 
     protected override async Task Initialize()
     {
+        await updateCleanupTask;
+
         Global.logger.Information("Loading Device Manager...");
 
         _deviceManager = new DeviceManager(auroraControlInterface);

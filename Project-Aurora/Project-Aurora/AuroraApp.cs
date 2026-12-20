@@ -20,6 +20,7 @@ public sealed class AuroraApp
     public AuroraControlInterface ControlInterface { get; }
 
     private static readonly UpdateModule UpdateModule = new();
+    private readonly UpdateCleanup _updateCleanup = new();
     private static readonly PluginsModule PluginsModule = new();
     private readonly IpcListenerModule _ipcListenerModule;
 
@@ -39,7 +40,7 @@ public sealed class AuroraApp
 
         ControlInterface = new AuroraControlInterface(this);
         _ipcListenerModule = new IpcListenerModule(ControlInterface.OnAuroraCommandReceived);
-        _devicesModule = new DevicesModule(ControlInterface);
+        _devicesModule = new DevicesModule(ControlInterface, _updateCleanup.Task);
         var lightingStateManagerModule = new LightingStateManagerModule(
             PluginsModule.PluginManager, _ipcListenerModule.IpcListener, _httpListenerModule.HttpListener,
             _devicesModule.DeviceManager, ProcessesModule.ActiveProcessMonitor, ProcessesModule.RunningProcessMonitor,
@@ -53,7 +54,7 @@ public sealed class AuroraApp
         _modules =
         [
             UpdateModule,
-            new UpdateCleanup(),
+            _updateCleanup,
             new PerformanceModeModule(),
             _devicesModule,
             new InputsModule(ProcessesModule.ActiveProcessMonitor),

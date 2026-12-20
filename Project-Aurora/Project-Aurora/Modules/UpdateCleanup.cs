@@ -1,15 +1,24 @@
 ﻿using System;
+using System.Buffers.Binary;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection.PortableExecutable;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using AuroraRgb.Devices;
 using AuroraRgb.Utils;
 
 namespace AuroraRgb.Modules;
 
 public sealed partial class UpdateCleanup : AuroraModule
 {
+    private readonly TaskCompletionSource _tcs = new();
+    
+    public Task Task => _tcs.Task;
+    
     private const string Net10MigrationKey = "net10v1";
+    private const string DmSingleFileKey = "DmSingleFile";
 
     protected override Task Initialize()
     {
@@ -19,9 +28,16 @@ public sealed partial class UpdateCleanup : AuroraModule
             Net10V1Migration();
             Global.Configuration.Migrations.Add(Net10MigrationKey);
         }
+
+        if (!Global.Configuration.Migrations.Contains(DmSingleFileKey))
+        {
+            CleanOldDeviceManagerFiles();
+        }
         CleanOldLogiDll();
         CleanLogs();
         CleanOldExe();
+        
+        _tcs.TrySetResult();
         return Task.CompletedTask;
     }
 
@@ -70,11 +86,25 @@ public sealed partial class UpdateCleanup : AuroraModule
 
     private static void Net10V1Migration()
     {
-        var files = from line in EmbeddedResource_Resources.net10_extra_files_txt.ReadAllText()
-                .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+        DeleteObsoleteFiles(Global.ExecutingDirectory, EmbeddedResource_Resources.net10_extra_files_txt.ReadAllText());
+    }
+
+    private static void CleanOldDeviceManagerFiles()
+    {
+        // kill DM process
+        var process = Process.GetProcessesByName(DeviceManager.DeviceManagerProcess).FirstOrDefault();
+        process?.Kill(true);
+        process?.WaitForExit();
+
+        DeleteObsoleteFiles(DeviceManager.DeviceManagerFolder, EmbeddedResource_Resources.device_manager_extra_files_txt.ReadAllText());
+    }
+
+    private static void DeleteObsoleteFiles(string directory, string fileList)
+    {
+        var files = from line in fileList.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
             let file = line.Trim()
             where !string.IsNullOrEmpty(file)
-            select Path.Combine(Global.ExecutingDirectory, file);
+            select Path.Combine(directory, file);
 
         foreach (var file in files.Where(File.Exists))
         {

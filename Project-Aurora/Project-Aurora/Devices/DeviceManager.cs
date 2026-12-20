@@ -23,9 +23,9 @@ public sealed class DevicesUpdatedEventArgs(ImmutableList<DeviceContainer> devic
 
 public sealed class DeviceManager : IDisposable
 {
-    private const string DeviceManagerProcess = AuroraProtocol.DevicesProcess;
+    public const string DeviceManagerProcess = AuroraProtocol.DevicesProcess;
 
-    private const string DeviceManagerFolder = @".\AuroraDeviceManager\";
+    public const string DeviceManagerFolder = @".\AuroraDeviceManager\";
     public const string DeviceManagerExe = DeviceManagerProcess + ".exe";
 
     private bool _disposed;
