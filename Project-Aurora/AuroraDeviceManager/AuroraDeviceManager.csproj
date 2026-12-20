@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFramework">
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFramework;OutDir">
 
     <PropertyGroup>
         <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
@@ -31,6 +31,18 @@
 
         <Configurations>Release;Debug</Configurations>
         <Platforms>x64</Platforms>
+    </PropertyGroup>
+
+    <!-- CI already publishes Device Manager separately. -->
+    <PropertyGroup Condition="'$(PublishSingleFile)' == 'true' And '$(CI)' != 'true'">
+        <_DeviceManagerBuildDirectory Condition="'$(OutDir)' != ''">$(OutDir)</_DeviceManagerBuildDirectory>
+        <_DeviceManagerBuildDirectory Condition="'$(_DeviceManagerBuildDirectory)' == ''">$(OutputPath)</_DeviceManagerBuildDirectory>
+        <_DeviceManagerBuildDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(_DeviceManagerBuildDirectory)'))</_DeviceManagerBuildDirectory>
+
+        <!-- Keep the ordinary build outputs out of the runnable bundle directory. -->
+        <OutDir>$(BaseIntermediateOutputPath)build\$(Platform)\$(Configuration)\</OutDir>
+        <PublishDir Condition="'$(PublishDir)' == '' And '$(_IsPublishing)' != 'true'">$(_DeviceManagerBuildDirectory)</PublishDir>
+        <RunCommand Condition="'$(_IsPublishing)' != 'true' And '$(RunCommand)' == '' And '$(StartAction)' != 'Program'">$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(PublishDir)', '$(MSBuildProjectName).exe'))</RunCommand>
     </PropertyGroup>
 
     <ItemDefinitionGroup>
@@ -195,6 +207,13 @@
         <ItemGroup>
             <ReferencePath Include="@(_VendorSdkLinkerReference)" />
         </ItemGroup>
+    </Target>
+
+    <Target Name="PublishDeviceManagerOnBuild"
+            AfterTargets="Build"
+            Condition="'$(_DeviceManagerBuildDirectory)' != '' And '$(_IsPublishing)' != 'true' And '$(DesignTimeBuild)' != 'true'"
+            DependsOnTargets="PrepareForPublish;ComputeAndCopyFilesToPublishDirectory">
+        <Message Importance="High" Text="$(MSBuildProjectName) bundle -> $(PublishedSingleFilePath)" />
     </Target>
 
 </Project>
