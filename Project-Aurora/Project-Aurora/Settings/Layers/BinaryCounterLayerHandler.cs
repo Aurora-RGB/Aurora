@@ -35,7 +35,8 @@ public class BinaryCounterLayerHandler : LayerHandler<BinaryCounterLayerHandlerP
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
             LayerEditorField.For("Color", (BinaryCounterLayerHandlerProperties properties) => properties.StoredPrimaryColor),
-            LayerEditorField.For("Value Path", (BinaryCounterLayerHandlerProperties properties) => properties.VariablePath),
+            LayerEditorField.For("Value Path", (BinaryCounterLayerHandlerProperties properties) => properties.VariablePath)
+                with { OverridePropertyName = nameof(BinaryCounterLayerHandlerProperties.Value) },
             new LayerEditorText("Enter keys in ascending binary order. The first key represents the rightmost bit.")),
         new LayerEditorColumn(
             LayerEditorField.For("Affected Keys", (BinaryCounterLayerHandlerProperties properties) => properties.StoredSequence)

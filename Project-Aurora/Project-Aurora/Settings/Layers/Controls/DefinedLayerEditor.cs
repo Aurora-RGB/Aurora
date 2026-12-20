@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
@@ -16,6 +17,7 @@ using AuroraRgb.Settings.Layers.Editor;
 using AuroraRgb.Utils;
 using Common.Devices;
 using Xceed.Wpf.Toolkit;
+using Brushes = System.Windows.Media.Brushes;
 using KeySequenceControl = AuroraRgb.Controls.KeySequence;
 using Profile = AuroraRgb.Profiles.Application;
 using GradientEditor = ColorBox.Implementation.ColorBox;
@@ -29,13 +31,17 @@ internal sealed class DefinedLayerEditor : UserControl, IProfileContainingContro
 
     private readonly List<GameStateParameterPicker> _variablePickers = [];
     private readonly List<IProfileContainingControl> _profileControls = [];
+    private readonly List<OverrideMarker> _overrideMarkers = [];
     private readonly Func<string, FrameworkElement>? _createSection;
+    private readonly LayerHandlerProperties _properties;
     private readonly Profile? _profile;
+    private Layer? _layer;
 
     public DefinedLayerEditor(LayerEditorDefinition definition, LayerHandlerProperties properties,
         Profile? profile = null, Func<string, FrameworkElement>? createSection = null)
     {
         DataContext = properties;
+        _properties = properties;
         Binding.AddSourceUpdatedHandler(this, (_, _) => properties.OnPropertiesChanged(this));
         _profile = profile;
         _createSection = createSection;
@@ -48,6 +54,44 @@ internal sealed class DefinedLayerEditor : UserControl, IProfileContainingContro
             columns.Children.Add(content);
         }
         Content = columns;
+    }
+
+    public void SetLayer(Layer? layer)
+    {
+        if (_layer != null)
+            PropertyChangedEventManager.RemoveHandler(_layer, OverridesChanged, nameof(Layer.OverrideLogic));
+
+        _layer = layer;
+        if (layer != null)
+            PropertyChangedEventManager.AddHandler(layer, OverridesChanged, nameof(Layer.OverrideLogic));
+
+        UpdateOverrideMarkers();
+    }
+
+    private void OverridesChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (Dispatcher.CheckAccess())
+            UpdateOverrideMarkers();
+        else
+            _ = Dispatcher.InvokeAsync(UpdateOverrideMarkers);
+    }
+
+    private void UpdateOverrideMarkers()
+    {
+        var overrides = _layer?.OverrideLogic?
+            .Where(entry => entry.Value != null)
+            .Select(entry => _properties.ResolveOverrideName(entry.Key))
+            .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var marker in _overrideMarkers)
+        {
+            var overridden = overrides != null &&
+                (overrides.Contains(_properties.ResolveOverrideName(marker.PropertyName)) ||
+                 (marker.OverridePropertyName is { } name && overrides.Contains(_properties.ResolveOverrideName(name))));
+            marker.Editor.IsEnabled = !overridden;
+            marker.Editor.Opacity = overridden ? 0.65 : 1;
+            marker.Stripes.Visibility = overridden ? Visibility.Visible : Visibility.Collapsed;
+        }
     }
 
     public void SetProfile(Profile profile)
@@ -79,15 +123,43 @@ internal sealed class DefinedLayerEditor : UserControl, IProfileContainingContro
                 },
                 _ => throw new ArgumentOutOfRangeException(nameof(elements), element, "Unknown layer editor element.")
             };
-            control.Margin = new Thickness(0, 0, 0, FieldSpacing);
-            if (element.VisibleWhen is { } visibility)
-                BindCondition(control, VisibilityProperty, visibility);
             if (element.EnabledWhen is { } enabled)
                 BindCondition(control, IsEnabledProperty, enabled);
+            control = element switch
+            {
+                LayerEditorField { CanvasOnly: false } field => AddOverrideMarker(control, field.PropertyPath, field.OverridePropertyName),
+                LayerEditorKeySlots slots => AddOverrideMarker(control, slots.PropertyPath),
+                _ => control
+            };
+            if (element.VisibleWhen is { } visibility)
+                BindCondition(control, VisibilityProperty, visibility);
+            control.Margin = new Thickness(0, 0, 0, FieldSpacing);
             stack.Children.Add(control);
         }
         return stack;
     }
+
+    private Grid AddOverrideMarker(FrameworkElement control, string propertyPath, string? overridePropertyName = null)
+    {
+        // An override on the parent property also controls editors for its nested values.
+        var separator = propertyPath.IndexOf('.');
+        var propertyName = separator < 0 ? propertyPath : propertyPath[..separator];
+        var editor = new Border { Child = control };
+        var foreground = new Border { IsHitTestVisible = false };
+        foreground.SetResourceReference(Border.BackgroundProperty, "LayerOverrideStripeBrush");
+        var stripes = new Border
+        {
+            Background = Brushes.Transparent,
+            Visibility = Visibility.Collapsed,
+            ToolTip = "This setting is controlled by an override. Edit or remove it in the Overrides panel.",
+            Child = foreground
+        };
+        ToolTipService.SetShowOnDisabled(stripes, true);
+        _overrideMarkers.Add(new OverrideMarker(propertyName, overridePropertyName, editor, stripes));
+        return new Grid { Children = { editor, stripes } };
+    }
+
+    private sealed record OverrideMarker(string PropertyName, string? OverridePropertyName, Border Editor, Border Stripes);
 
     private FrameworkElement CreateSection(string id)
     {

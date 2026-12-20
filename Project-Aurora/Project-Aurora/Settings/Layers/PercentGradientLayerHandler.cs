@@ -38,8 +38,10 @@ public sealed class PercentGradientLayerHandler : LayerHandler<PercentGradientLa
 
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
-            LayerEditorField.For("Current Value", (PercentGradientLayerHandlerProperties properties) => properties.VariablePath),
-            LayerEditorField.For("Maximum Value", (PercentGradientLayerHandlerProperties properties) => properties.MaxVariablePath),
+            LayerEditorField.For("Current Value", (PercentGradientLayerHandlerProperties properties) => properties.VariablePath)
+                with { OverridePropertyName = nameof(PercentLayerHandlerProperties.Value) },
+            LayerEditorField.For("Maximum Value", (PercentGradientLayerHandlerProperties properties) => properties.MaxVariablePath)
+                with { OverridePropertyName = nameof(PercentLayerHandlerProperties.MaxValue) },
             LayerEditorField.For("Percent Gradient", (PercentGradientLayerHandlerProperties properties) => properties.Gradient),
             LayerEditorField.For("Effect Type", (PercentGradientLayerHandlerProperties properties) => properties.PercentType),
             LayerEditorField.For("Blink threshold (%)", (PercentGradientLayerHandlerProperties properties) => properties.BlinkThreshold)

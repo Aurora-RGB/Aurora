@@ -66,10 +66,21 @@
                 ToolTip="Toggles the visibility of additional layer configurations">
             <Image Source="/AuroraRgb;component/Resources/LayerConfig_icon.png" Width="23" Height="23" Margin="2"/>
         </Button>
-        <Button HorizontalAlignment="Right" Margin="0,9,47,0" VerticalAlignment="Top"
+        <Button x:Name="OverridesButton" HorizontalAlignment="Right" Margin="0,9,47,0" VerticalAlignment="Top"
                 Command="{Binding ToggleOverridesCommand}" Visibility="{Binding OverridesButtonVisible, Converter={StaticResource BooleanToVisibility}}"
                 ToolTip="Show layer conditional override settings">
-            <Image Source="/AuroraRgb;component/Resources/LayerConditions_icon.png" Width="23" Height="23" Margin="2"/>
+            <Border Margin="1">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasOverrides}" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource LayerOverrideBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Image Source="/AuroraRgb;component/Resources/LayerConditions_icon.png" Width="23" Height="23" Margin="1"/>
+            </Border>
         </Button>
     </Grid>
 </UserControl>

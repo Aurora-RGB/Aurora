@@ -124,8 +124,10 @@ public class PercentLayerHandler : PercentLayerHandler<PercentLayerHandlerProper
 {
     private static readonly LayerEditorDefinition Definition = new(
         new LayerEditorColumn(
-            LayerEditorField.For("Current Value", (PercentLayerHandlerProperties properties) => properties.VariablePath),
-            LayerEditorField.For("Maximum Value", (PercentLayerHandlerProperties properties) => properties.MaxVariablePath),
+            LayerEditorField.For("Current Value", (PercentLayerHandlerProperties properties) => properties.VariablePath)
+                with { OverridePropertyName = nameof(PercentLayerHandlerProperties.Value) },
+            LayerEditorField.For("Maximum Value", (PercentLayerHandlerProperties properties) => properties.MaxVariablePath)
+                with { OverridePropertyName = nameof(PercentLayerHandlerProperties.MaxValue) },
             LayerEditorField.For("Progress Color", (PercentLayerHandlerProperties properties) => properties.StoredPrimaryColor),
             LayerEditorField.For("Background Color", (PercentLayerHandlerProperties properties) => properties.SecondaryColor),
             LayerEditorField.For("Effect Type", (PercentLayerHandlerProperties properties) => properties.PercentType),

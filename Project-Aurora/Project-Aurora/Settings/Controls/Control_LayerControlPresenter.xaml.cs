@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using AuroraRgb.EffectsEngine;
 using AuroraRgb.Settings.Layers;
+using AuroraRgb.Settings.Layers.Controls;
 
 namespace AuroraRgb.Settings.Controls;
 
@@ -48,6 +49,8 @@ public partial class Control_LayerControlPresenter
     {
         var request = ++_editorRequest;
         _viewModel.IsLoadingEditor = true;
+        if (CtrlLayerTypeConfig.Content is DefinedLayerEditor previousEditor)
+            previousEditor.SetLayer(null);
         CtrlLayerTypeConfig.Content = null;
         try
         {
@@ -58,6 +61,8 @@ public partial class Control_LayerControlPresenter
             if (request != _editorRequest)
                 return;
 
+            if (editor is DefinedLayerEditor generatedEditor)
+                generatedEditor.SetLayer(_viewModel.Layer);
             CtrlLayerTypeConfig.Content = editor;
             UpdateResourceHints(handler);
         }

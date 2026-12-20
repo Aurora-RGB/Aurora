@@ -200,7 +200,8 @@ namespace AuroraRgb.Settings.Layers {
             new LayerEditorColumn(
                 new LayerEditorPanel("Spawning",
                     LayerEditorField.For("Spawn Location", (SimpleParticleLayerProperties properties) => properties.SpawnLocation),
-                    LayerEditorField.For("Color (over time)", (SimpleParticleLayerProperties properties) => properties.ParticleColorStops),
+                    LayerEditorField.For("Color (over time)", (SimpleParticleLayerProperties properties) => properties.ParticleColorStops)
+                        with { OverridePropertyName = nameof(SimpleParticleLayerProperties.ParticleBrush) },
                     LayerEditorField.For("Spawn Time Minimum", (SimpleParticleLayerProperties properties) => properties.MinSpawnTime)
                         with { Number = new(0, null, 0.1) { MaximumPath = nameof(SimpleParticleLayerProperties.MaxSpawnTime) } },
                     LayerEditorField.For("Spawn Time Maximum", (SimpleParticleLayerProperties properties) => properties.MaxSpawnTime)

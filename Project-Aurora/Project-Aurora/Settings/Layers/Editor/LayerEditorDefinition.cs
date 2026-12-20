@@ -36,6 +36,7 @@ public sealed record LayerEditorChoice(string Label, object Value);
 public sealed record LayerEditorField(string Label, string PropertyPath, Type ValueType) : LayerEditorElement
 {
     public string? ToolTip { get; init; }
+    public string? OverridePropertyName { get; init; }
     public LayerEditorNumber? Number { get; init; }
     public string? RecordingTag { get; init; }
     public bool AllowFreeform { get; init; } = true;

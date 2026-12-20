@@ -13,6 +13,7 @@ namespace AuroraRgb.Settings.Controls;
 internal sealed partial class LayerEditorViewModel : ObservableObject
 {
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOverrides))]
     [NotifyCanExecuteChangedFor(nameof(ResetLayerCommand))]
     [NotifyCanExecuteChangedFor(nameof(ToggleSettingsCommand), nameof(ToggleOverridesCommand))]
     public partial Layer? Layer { get; set; }
@@ -42,6 +43,7 @@ internal sealed partial class LayerEditorViewModel : ObservableObject
     public bool HeaderInteractive => ActivePanel == Panel.None;
     public bool SettingsButtonVisible => !ShowOverrides;
     public bool OverridesButtonVisible => !ShowSettings;
+    public bool HasOverrides => Layer?.OverrideLogic?.Values.Any(overrideLogic => overrideLogic != null) == true;
 
     public bool ExclusionEnabled
     {
@@ -95,10 +97,15 @@ internal sealed partial class LayerEditorViewModel : ObservableObject
 
     private void LayerPropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
-        if (args.PropertyName == nameof(Layer.Handler))
+        switch (args.PropertyName)
         {
-            ActivePanel = Panel.None;
-            Handler = Layer?.Handler;
+            case nameof(Layer.Handler):
+                ActivePanel = Panel.None;
+                Handler = Layer?.Handler;
+                break;
+            case nameof(Layer.OverrideLogic):
+                OnPropertyChanged(nameof(HasOverrides));
+                break;
         }
     }
 

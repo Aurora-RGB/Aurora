@@ -19,6 +19,17 @@
                 <SolidColorBrush x:Key="{x:Type s:String}" Color="#55DB3453" />
             </ResourceDictionary>
             <SolidColorBrush x:Key="OverridesTypeFallbackColor" Color="#88DBDBDB" />
+            <SolidColorBrush x:Key="LayerOverrideBrush" Color="#C2890C" />
+            <DrawingBrush x:Key="LayerOverrideStripeBrush" Opacity="0.46" TileMode="Tile"
+                          Viewport="0,0,12,12" ViewportUnits="Absolute" Viewbox="0,0,12,12" ViewboxUnits="Absolute">
+                <DrawingBrush.Drawing>
+                    <GeometryDrawing Geometry="M -1,1 L 1,-1 M -1,13 L 13,-1 M 11,13 L 13,11">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="{StaticResource LayerOverrideBrush}" Thickness="1.6" />
+                        </GeometryDrawing.Pen>
+                    </GeometryDrawing>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
             <ResourceDictionary.MergedDictionaries>
                 <!--  FluentWPF Controls  -->
                 <ResourceDictionary Source="pack://application:,,,/FluentWPF;component/Styles/Controls.xaml" />
