@@ -32,6 +32,7 @@ public sealed partial class UpdateCleanup : AuroraModule
         if (!Global.Configuration.Migrations.Contains(DmSingleFileKey))
         {
             CleanOldDeviceManagerFiles();
+            Global.Configuration.Migrations.Add(DmSingleFileKey);
         }
         CleanOldLogiDll();
         CleanLogs();
