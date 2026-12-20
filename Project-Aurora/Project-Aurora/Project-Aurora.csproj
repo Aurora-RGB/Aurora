@@ -161,6 +161,7 @@
         <EmbeddedResource Include="Profiles\Payday 2\GSI\mod\Aurora.xml" />
         <EmbeddedResource Include="Profiles\Witcher3\GSI\Resources\witcher3-mod.zip" />
         <EmbeddedResource Include="Resources\aurora_icon.ico" />
+        <EmbeddedResource Include="Resources\device_manager_extra_files.txt" />
         <EmbeddedResource Include="Resources\net10_extra_files.txt" />
         <EmbeddedResource Include="Resources\Win32\Aurora-LightFXWrapper.dll" />
         <EmbeddedResource Include="Resources\Win64\Aurora-LightFXWrapper.dll" />
