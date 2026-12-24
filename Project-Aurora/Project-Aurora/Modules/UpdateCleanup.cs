@@ -14,9 +14,9 @@ namespace AuroraRgb.Modules;
 public sealed partial class UpdateCleanup : AuroraModule
 {
     private readonly TaskCompletionSource _tcs = new();
-    
+
     public Task Task => _tcs.Task;
-    
+
     private const string Net10MigrationKey = "net10v1";
     private const string DmSingleFileKey = "DmSingleFile";
 
@@ -29,7 +29,8 @@ public sealed partial class UpdateCleanup : AuroraModule
             Global.Configuration.Migrations.Add(Net10MigrationKey);
         }
 
-        if (!Global.Configuration.Migrations.Contains(DmSingleFileKey))
+        //TODO wait for RGB.NET v4
+        if (false && !Global.Configuration.Migrations.Contains(DmSingleFileKey))
         {
             CleanOldDeviceManagerFiles();
             Global.Configuration.Migrations.Add(DmSingleFileKey);
