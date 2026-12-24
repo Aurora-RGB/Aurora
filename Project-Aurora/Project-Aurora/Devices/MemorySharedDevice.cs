@@ -104,7 +104,7 @@ public sealed class MemorySharedDevice : IDevice
 
     public IEnumerable<string> GetDevices()
     {
-        return DeviceInformation.Devices.Split(Constants.StringSplit);
+        return DeviceInformation.Devices?.Split(Constants.StringSplit) ?? Enumerable.Empty<string>();
     }
 
     public void Dispose()

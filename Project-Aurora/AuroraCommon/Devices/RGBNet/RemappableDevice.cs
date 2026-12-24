@@ -4,16 +4,11 @@ using RGB.NET.Core;
 namespace Common.Devices.RGBNet;
 
 [method: JsonConstructor]
-public class RemappableDevice(bool isEnabled, string deviceId, string deviceSummary, List<LedId> rgbNetLeds,
-    DeviceCalibration calibration, bool remapEnabled, string? legacyId = null,
-    Dictionary<LedId, DeviceKeys>? defaultKeys = null, Dictionary<LedId, LedId>? legacyLedIds = null)
+public class RemappableDevice(bool isEnabled, string deviceId, string deviceSummary, List<LedId> rgbNetLeds, DeviceCalibration calibration, bool remapEnabled)
 {
     public bool IsEnabled { get; } = isEnabled;
 
     public string DeviceId { get; } = deviceId;
-    public string? LegacyId { get; } = legacyId;
-    public Dictionary<LedId, LedId>? LegacyLedIds { get; } = legacyLedIds;
-    public Dictionary<LedId, DeviceKeys>? DefaultKeys { get; } = defaultKeys;
     public string DeviceSummary { get; } = deviceSummary;
 
     // $"[{rgbDevice.DeviceInfo.DeviceType}] {rgbDevice.DeviceInfo.DeviceName}"

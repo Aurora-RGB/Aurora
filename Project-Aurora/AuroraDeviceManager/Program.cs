@@ -35,28 +35,24 @@ measurer.Measure("new DeviceManager()");
 
 //Load config
 Global.Logger.Information("Loading Configuration");
-using var configManager = new ConfigManager();
+var configManager = new ConfigManager();
 var loadConfigTask = configManager.Load(deviceManager);
 measurer.Measure("= configManager.Load(deviceManager)");
 
 var endTaskSource = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-using var pipe = new AuroraPipe(deviceManager);
+var pipe = new AuroraPipe(deviceManager);
 pipe.Shutdown += (_, _) => endTaskSource.TrySetResult();
 measurer.Measure("new AuroraPipe(deviceManager)");
 
-using var colors = new MemorySharedArrayRead<SimpleColor>(Constants.DeviceLedMap);
+var colors = new MemorySharedArrayRead<SimpleColor>(Constants.DeviceLedMap);
 var deviceKeys = new Dictionary<DeviceKeys, SimpleColor>();
 measurer.Measure("new MemorySharedArray<SimpleColor>(Constants.DeviceLedMap)");
 colors.Updated += OnColorsOnUpdated;
 
 await loadConfigTask;
 measurer.Measure("await loadConfigTask");
-var initialization = deviceManager.InitializeDevices();
-if (await Task.WhenAny(initialization, endTaskSource.Task) == initialization)
-{
-    await initialization;
-    measurer.Measure("await deviceManager.InitializeDevices()");
-}
+await deviceManager.InitializeDevices();
+measurer.Measure("await deviceManager.InitializeDevices()");
 measurer.Dispose();
 
 await endTaskSource.Task;

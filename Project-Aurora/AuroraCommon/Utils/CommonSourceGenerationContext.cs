@@ -11,12 +11,4 @@ namespace Common.Utils;
 [JsonSerializable(typeof(CalibrationCurve))]
 [JsonSerializable(typeof(ColorMatrix))]
 [JsonSerializable(typeof(ColorSample))]
-[JsonSerializable(typeof(SimpleColor))]
-[JsonSerializable(typeof(DeviceKeys))]
-[JsonSerializable(typeof(bool))]
-[JsonSerializable(typeof(int))]
-[JsonSerializable(typeof(long))]
-[JsonSerializable(typeof(float))]
-[JsonSerializable(typeof(double))]
-[JsonSerializable(typeof(string))]
 public partial class CommonSourceGenerationContext : JsonSerializerContext;

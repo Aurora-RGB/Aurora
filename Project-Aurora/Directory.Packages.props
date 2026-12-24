@@ -15,6 +15,7 @@
     <PackageVersion Include="Extended.Wpf.Toolkit" Version="5.1.2" />
     <PackageVersion Include="FastMember" Version="1.5.0" />
     <PackageVersion Include="FluentWPF" Version="0.10.2" />
+    <PackageVersion Include="Fody" Version="6.9.3" />
     <PackageVersion Include="hidlibrary" Version="3.3.40" />
     <PackageVersion Include="iCUE-ReverseEngineeredServer" Version="0.3.0" />
     <PackageVersion Include="IronPython" Version="3.4.2" />
@@ -40,22 +41,21 @@
     <PackageVersion Include="Nito.AsyncEx.Coordination" Version="5.1.2" />
     <PackageVersion Include="obs-websocket-dotnet" Version="5.7.0" />
     <PackageVersion Include="Octokit" Version="14.0.0" />
+    <PackageVersion Include="OpenRGB.NET" Version="3.1.1" />
+    <PackageVersion Include="PropertyChanged.Fody" Version="4.1.0" />
     <PackageVersion Include="Raffinert.EmbeddedResourceAccessGenerator" Version="1.0.10" />
     <PackageVersion Include="Raiqub.Generators.EnumUtilities" Version="1.13.4" />
     <PackageVersion Include="RawInput.Sharp" Version="0.2.0" />
-    <PackageVersion Include="RGB.NET.Core" Version="4.0.0-prerelease.2" />
-    <PackageVersion Include="RGB.NET.Devices.Asus" Version="4.0.0-prerelease.2" />
-    <PackageVersion Include="RGB.NET.Devices.CoolerMaster" Version="4.0.0-prerelease.2" />
-    <PackageVersion Include="RGB.NET.Devices.Corsair" Version="4.0.0-prerelease.2" />
-    <PackageVersion Include="RGB.NET.Devices.CorsairLegacy" Version="4.0.0-prerelease.2" />
-    <PackageVersion Include="RGB.NET.Devices.Logitech" Version="4.0.0-prerelease.2" />
-    <PackageVersion Include="RGB.NET.Devices.Msi" Version="4.0.0-prerelease.2" />
-    <PackageVersion Include="RGB.NET.Devices.Nanoleaf" Version="4.0.0-prerelease.2" />
-    <PackageVersion Include="RGB.NET.Devices.OpenRGB" Version="4.0.0-prerelease.2" />
-    <PackageVersion Include="RGB.NET.Devices.PlayStation" Version="4.0.0-prerelease.2" />
-    <PackageVersion Include="RGB.NET.Devices.Razer" Version="4.0.0-prerelease.2" />
-    <PackageVersion Include="RGB.NET.Devices.SteelSeries" Version="4.0.0-prerelease.2" />
-    <PackageVersion Include="RGB.NET.Devices.Wooting" Version="4.0.0-prerelease.2" />
+    <PackageVersion Include="RGB.NET.Core" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.Asus" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.CoolerMaster" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.CorsairLegacy" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.Logitech" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.Msi" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.OpenRGB" Version="2.0.0-prerelease.83" />
+    <PackageVersion Include="RGB.NET.Devices.Razer" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.SteelSeries" Version="3.2.0" />
+    <PackageVersion Include="RGB.NET.Devices.Wooting" Version="3.2.0" />
     <PackageVersion Include="SemanticVersioning" Version="3.0.0" />
     <PackageVersion Include="Serilog" Version="4.4.2" />
     <PackageVersion Include="Serilog.Aggregating.Filter" Version="1.1.0" />
@@ -72,5 +72,6 @@
     <PackageVersion Include="VdfConverter" Version="1.0.3" />
     <PackageVersion Include="Vortice.XInput" Version="3.8.3" />
     <PackageVersion Include="Vulcan.NET" Version="2.2.0" />
+    <PackageVersion Include="WPFToolkits" Version="3.5.50211.1" />
   </ItemGroup>
 </Project>

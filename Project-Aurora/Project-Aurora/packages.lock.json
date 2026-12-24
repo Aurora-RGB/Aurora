@@ -265,14 +265,23 @@
         "resolved": "0.2.0",
         "contentHash": "w3CWKEvnVTwJnwZofLOHpsGh0G244Eyljv4p4edvenLaHy6LDF9FhYECf6mcI9Dbz7kNy2PlSggq0YkALnGi1w=="
       },
+      "RGB.NET.Devices.CorsairLegacy": {
+        "type": "Direct",
+        "requested": "[3.2.0, )",
+        "resolved": "3.2.0",
+        "contentHash": "KZKWE7tv2TJlP/RqM39RrkMe8u72yp3I60ztYCzkQutj3F8DsmAA/j7EhQcg7YWhQf9NxIbNqGvzSQy61O4Kow==",
+        "dependencies": {
+          "RGB.NET.Core": "3.2.0"
+        }
+      },
       "RGB.NET.Devices.Logitech": {
         "type": "Direct",
-        "requested": "[4.0.0-prerelease.2, )",
-        "resolved": "4.0.0-prerelease.2",
-        "contentHash": "Ug/LrmM0J4EeSRfP+ChW2Jb65P6mW7yZxhMbZhRH2MPnCTMVk4mxYyPMCxLNmOZSV4J2VcuWzkvlR+qtu+CFOw==",
+        "requested": "[3.2.0, )",
+        "resolved": "3.2.0",
+        "contentHash": "AYeVRIXK6MYcTT5VtVERcOcF43ZcGvZU7liZ4WamrGPI5QevDFDzcNh3uj+6INf+C7kfZHliWVgpdEj8+cBhSg==",
         "dependencies": {
-          "RGB.NET.Core": "4.0.0-prerelease.2",
-          "RGB.NET.HID": "4.0.0-prerelease.2"
+          "RGB.NET.Core": "3.2.0",
+          "RGB.NET.HID": "3.2.0"
         }
       },
       "SemanticVersioning": {
@@ -407,11 +416,6 @@
         "type": "Transitive",
         "resolved": "2.6.4",
         "contentHash": "UcGvtnXFcatwHBXr+ei8GEXvg//wjGmDGQ6Xvb+7M4vHjURAhSLIJ+dSZv0BnAhQEpNlH8G4P7JxYnMH8Aph4g=="
-      },
-      "HPPH": {
-        "type": "Transitive",
-        "resolved": "2.0.0",
-        "contentHash": "jg1PHVl8zf4JDoSscUbrM6xeGYr+0QEyQk0Y3WEk5z1Iqy7XzWXv4THtc6oeqNFnkA1xjQh1Pf1589o4NpUmfQ=="
       },
       "MdXaml.Plugins": {
         "type": "Transitive",
@@ -635,11 +639,11 @@
       },
       "RGB.NET.HID": {
         "type": "Transitive",
-        "resolved": "4.0.0-prerelease.2",
-        "contentHash": "z5b1U7oJzjVFkJ7k9kbwDNQckvfGOttbPmSn2Ifu/jIRyzsK29MYdHj2XKNWirJDzKylBDcS+z+IibmMRh/InQ==",
+        "resolved": "3.2.0",
+        "contentHash": "Sqdp1XH4Ad69LK/K6ETuZUsVV9rdYW8E/jQrm7UjDPhBnOgq6NxZapkTeE1UaqEplHI6ZnHFVHeyq9BghZfKOA==",
         "dependencies": {
-          "HidSharp": "2.6.4",
-          "RGB.NET.Core": "4.0.0-prerelease.2"
+          "HidSharp": "2.1.0",
+          "RGB.NET.Core": "3.2.0"
         }
       },
       "runtime.android-arm.runtime.native.System.IO.Ports": {
@@ -823,7 +827,7 @@
           "Aurora.Ipc": "[1.0.0, )",
           "IronPython": "[3.4.2, )",
           "Microsoft.Win32.SystemEvents": "[11.0.1, )",
-          "RGB.NET.Core": "[4.0.0-prerelease.2, )",
+          "RGB.NET.Core": "[3.2.0, )",
           "Raiqub.Generators.EnumUtilities": "[1.13.4, )",
           "Serilog": "[4.4.2, )",
           "SmartThreadPool.dll": "[2.3.0, )"
@@ -869,12 +873,9 @@
       },
       "RGB.NET.Core": {
         "type": "CentralTransitive",
-        "requested": "[4.0.0-prerelease.2, )",
-        "resolved": "4.0.0-prerelease.2",
-        "contentHash": "BqlQ9mHoz1r6AeIdnirIrwfPksbaTDNDUYa0mahovD81sL8ptyD1ArIaDHEMv5IMncVH+UyZLJM7TmFwsSSPtQ==",
-        "dependencies": {
-          "HPPH": "2.0.0"
-        }
+        "requested": "[3.2.0, )",
+        "resolved": "3.2.0",
+        "contentHash": "ycTnq9J9heDMvsxodvUohlBSYsNaLm2tY+cJY26QcB6SVL4iKPi0YjW3Ifmp/OX3kR+ZAuHprjIqPIzIQHjgKQ=="
       },
       "Serilog": {
         "type": "CentralTransitive",

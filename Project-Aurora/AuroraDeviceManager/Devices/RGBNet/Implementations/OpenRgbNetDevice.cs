@@ -1,38 +1,63 @@
+﻿using System.Net;
+using AuroraDeviceManager.Utils;
 using Common.Devices;
-using Common.Devices.RGBNet;
 using RGB.NET.Core;
 using RGB.NET.Devices.OpenRGB;
 
 namespace AuroraDeviceManager.Devices.RGBNet.Implementations;
 
-public sealed class OpenRgbNetDevice : RgbNetDevice
-{
+public class OpenRgbNetDevice : RgbNetDevice
+{ 
     public override string DeviceName => "OpenRGB (RGB.NET)";
 
-    protected override IRGBDeviceProvider CreateProvider()
+    protected override OpenRGBDeviceProvider Provider => OpenRGBDeviceProvider.Instance;
+    
+    private readonly OpenRGBServerDefinition _openRgbServerDefinition = new()
     {
-        var config = Global.DeviceConfig;
-        return new OpenRGBDeviceProvider(new OpenRGBDeviceProviderOptions
-        {
-            StartTimeout = StartTimeout,
-            ClientName = "Aurora (RGB.NET)",
-            Servers = [new OpenRGBServerDefinition(config.VarRegistry.GetString($"{DeviceName}_ip"),
-                config.VarRegistry.GetVariable<int>($"{DeviceName}_port"))],
-            IncludeDevicesWithoutDirectMode = config.DangerousOpenRgbNonDirectEnable
-        });
-    }
+        ClientName = "Aurora (RGB.NET)"
+    };
 
-    protected override DeviceKeys GetDefaultKey(LedId led) =>
-        RgbNetKeyMappings.KeyNames.TryGetValue(led, out var key)
-            ? key
-            : Global.DeviceConfig.VarRegistry.GetVariable<DeviceKeys>($"{DeviceName}_fallback_key");
+    protected override Task ConfigureProvider(CancellationToken cancellationToken)
+    {
+        base.ConfigureProvider(cancellationToken);
+        
+        var ip = Global.DeviceConfig.VarRegistry.GetString($"{DeviceName}_ip");
+        var port = Global.DeviceConfig.VarRegistry.GetVariable<int>($"{DeviceName}_port");
+
+        if (ip == IPAddress.Loopback.ToString())
+        {
+            var isOpenRgbRunning = ProcessUtils.IsProcessRunning("OpenRGB");
+            if (!isOpenRgbRunning)
+            {
+                //TODO check sdk enabled
+                throw new DeviceProviderException(new ApplicationException("OpenRGB is not running!"), false);
+            }
+        }
+
+        if (Global.DeviceConfig.DangerousOpenRgbNonDirectEnable)
+        {
+            Provider.ForceAddAllDevices = true;
+        }
+
+        _openRgbServerDefinition.Ip = ip;
+        _openRgbServerDefinition.Port = port;
+
+        Provider.AddDeviceDefinition(_openRgbServerDefinition);
+        return Task.CompletedTask;
+    }
 
     protected override void RegisterVariables(VariableRegistry variableRegistry)
     {
         base.RegisterVariables(variableRegistry);
+        
+        variableRegistry.Register($"{DeviceName}_sleep", 0, "Sleep for", 1000, 0);
         variableRegistry.Register($"{DeviceName}_ip", "127.0.0.1", "IP Address");
         variableRegistry.Register($"{DeviceName}_port", 6742, "Port", 65535, 1024);
-        variableRegistry.Register($"{DeviceName}_fallback_key", DeviceKeys.Peripheral_Logo,
-            "Key to use for unknown LEDs. Select NONE to disable");
+        variableRegistry.Register($"{DeviceName}_fallback_key", DeviceKeys.Peripheral_Logo, "Key to use for unknown leds. Select NONE to disable");
+    }
+
+    public override bool HotplugEnabled()
+    {
+        return true;
     }
 }

@@ -1,4 +1,4 @@
-using System.IO.Pipes;
+﻿using System.IO.Pipes;
 using System.Text;
 using System.Text.Json;
 using AuroraDeviceManager.Devices.RGBNet;
@@ -152,6 +152,8 @@ public sealed class DeviceManager : IDisposable
 
         _disposed = true;
         SystemEvents.PowerModeChanged -= SystemEvents_PowerModeChanged;
+        _tokenSource?.Cancel();
+        _tokenSource?.Dispose();
         _deviceInformations.Dispose();
         foreach (var deviceContainer in DeviceContainers)
         {
@@ -160,67 +162,101 @@ public sealed class DeviceManager : IDisposable
         DeviceContainers.Clear();
     }
 
-    private readonly SemaphoreSlim _blinkLock = new(1);
+    private CancellationTokenSource? _tokenSource;
     private const int BlinkCount = 7;
 
-    private IEnumerable<RgbNetDevice> RgbNetControllers =>
-        InitializedDeviceContainers.Select(container => container.Device).OfType<RgbNetDevice>();
-
+    /// <summary>
+    /// Drives an RGB.NET device to a solid raw color (bypassing normal rendering and calibration)
+    /// so the assisted calibration wizard can show a test color. Held until the next preview or
+    /// <see cref="EndCalibration"/>.
+    /// </summary>
     public void PreviewDeviceColor(string deviceId, SimpleColor color)
     {
-        foreach (var controller in RgbNetControllers)
+        foreach (var auroraDevice in InitializedDeviceContainers.Select(container => container.Device).OfType<RgbNetDevice>())
         {
-            if (controller.WithDevice(deviceId, entry =>
-                {
-                    var rgbColor = RgbNetColor.FromArgb(color.A, color.R, color.G, color.B);
-                    foreach (var led in entry.Device.Leds)
-                        led.Color = rgbColor;
-                }, render: true))
+            foreach (var rgbNetDevice in auroraDevice.DeviceList.Where(rgbDevice => rgbDevice.DeviceInfo.DeviceName == deviceId))
             {
-                return;
-            }
-        }
-    }
-
-    public void EndCalibration()
-    {
-        foreach (var controller in RgbNetControllers)
-            controller.EndPreview();
-    }
-
-    public async Task BlinkDevice(string deviceId, LedId ledId)
-    {
-        await _blinkLock.WaitAsync();
-        RgbNetDevice? controller = null;
-        try
-        {
-            controller = RgbNetControllers.FirstOrDefault(candidate => candidate.WithDevice(deviceId, _ => { }));
-            if (controller == null)
-                return;
-
-            var white = RgbNetColor.FromRgb(255, 255, 255);
-            var black = RgbNetColor.FromRgb(0, 0, 0);
-            for (var i = 0; i < BlinkCount && !_disposed; i++)
-            {
-                var highlight = i % 2 == 1;
-                if (!controller.WithDevice(deviceId, entry =>
-                    {
-                        foreach (var led in entry.Device.Leds)
-                            led.Color = highlight && led.Id == ledId ? white : black;
-                    }, render: true))
+                auroraDevice.Disabled = true;
+                var rgbColor = new RgbNetColor(color.A, color.R, color.G, color.B);
+                foreach (var led in rgbNetDevice)
                 {
-                    break;
+                    led.Color = rgbColor;
                 }
 
-                await Task.Delay(200);
+                rgbNetDevice.Update(true);
             }
         }
-        finally
+    }
+
+    /// <summary>Re-enables normal rendering on all devices after an assisted calibration session.</summary>
+    public void EndCalibration()
+    {
+        foreach (var auroraDevice in InitializedDeviceContainers.Select(container => container.Device).OfType<RgbNetDevice>())
         {
-            controller?.EndPreview();
-            _blinkLock.Release();
+            auroraDevice.Disabled = false;
         }
     }
+
+    public void BlinkDevice(string deviceId, LedId led)
+    {
+        foreach (var auroraDevice in InitializedDeviceContainers.Select(container => container.Device).OfType<RgbNetDevice>())
+        {
+            foreach (var rgbNetDevice in auroraDevice.DeviceList.Where(rgbDevice => rgbDevice.DeviceInfo.DeviceName == deviceId))
+            {
+                _tokenSource?.Cancel();
+                auroraDevice.Disabled = true;
+                BlinkKey(rgbNetDevice, led)
+                    .ContinueWith(_ =>
+                        {
+                            auroraDevice.Disabled = false;
+                            return Task.CompletedTask;
+                        }
+                    );
+            }
+        }
+    }
+
+    private async Task BlinkKey(IRGBDevice device, LedId ledId)
+    {
+        if (_tokenSource is { Token.IsCancellationRequested: false })
+            await _tokenSource.CancelAsync();
+
+        var led = device[ledId];
+        if (led == null)
+        {
+            return;
+        }
+
+        _tokenSource?.Dispose();
+        _tokenSource = new CancellationTokenSource();
+        var token = _tokenSource.Token;
+        try
+        {
+            for (var i = 0; i < BlinkCount; i++)
+            {
+                if (token.IsCancellationRequested)
+                    return;
+
+                // set everything to black
+                foreach (var light in device)
+                    light.Color = new RgbNetColor(0, 0, 0);
+
+                // set this one key to white
+                if (i % 2 == 1)
+                {
+                    led.Color = new RgbNetColor(255, 255, 255);
+                }
+
+                device.Update();
+                await Task.Delay(200, token); // ms
+            }
+        }
+        catch (Exception e)
+        {
+            Global.Logger.Error(e, "Error while blinking device led");
+        }
+    }
+
     public async Task ShareRemappableDevices()
     {
         Global.Logger.Information("Updating CurrentDevices.json");
@@ -229,15 +265,13 @@ public sealed class DeviceManager : IDisposable
 
         var remappableDevices = (
             from rgbNetController in rgbNetControllers
-            from entry in rgbNetController.GetConnectedDevices()
-            let device = entry.Device
-            let isEnabled = RgbNetDevice.IsEnabled(Global.DeviceConfig, entry)
-            let calibration = RgbNetDevice.GetCalibration(Global.DeviceConfig, entry)
-            let summary = $"{rgbNetController.DeviceName}: [{device.DeviceInfo.DeviceType}] {device.DeviceInfo.DeviceName}"
-            let layout = device.Leds
-            let leds = layout.Select(led => led.Id).ToList()
-            select new RemappableDevice(isEnabled, entry.Id, summary, leds, calibration, true, entry.LegacyId,
-                rgbNetController.GetDefaultKeys(layout), entry.LegacyLedIds)
+            from device in rgbNetController.DeviceList
+            let deviceId = device.DeviceInfo.DeviceName
+            let isEnabled = !Global.DeviceConfig.DisabledControllerDevices.Contains(deviceId)
+            let calibration = Global.DeviceConfig.DeviceColorCalibrations.GetValueOrDefault(deviceId, DeviceCalibration.Identity)
+            let deviceSummary = $"{rgbNetController.DeviceName}: [{device.DeviceInfo.DeviceType}] {deviceId}"
+            let rgbNetLeds = device.Select(l => l.Id).ToList()
+            select new RemappableDevice(isEnabled, deviceId, deviceSummary, rgbNetLeds, calibration, !rgbNetController.NeedsLayout())
         ).ToList();
 
         // Non-RGB.NET devices have no remappable leds but can still be calibrated.
@@ -260,23 +294,51 @@ public sealed class DeviceManager : IDisposable
 
     public void RemapKey(string deviceId, LedId deviceLed, DeviceKeys? remappedKey)
     {
-        foreach (var controller in RgbNetControllers)
+        var rgbNetControllers = InitializedDeviceContainers.Select(dc => dc.Device).OfType<RgbNetDevice>();
+        
+        foreach (var rgbNetDevice in rgbNetControllers)
+        foreach (var device in rgbNetDevice.DeviceList.Where(device => device.DeviceInfo.DeviceName == deviceId))
         {
-            if (controller.WithDevice(deviceId, entry =>
-                {
-                    if (entry.Device.Leds[deviceLed] == null)
-                        return;
-
-                    var mapping = DeviceMappingConfig.Config.GetOrMigrate(entry.Id, entry.LegacyId, entry.LegacyLedIds);
-                    if (remappedKey is { } key)
-                        mapping.KeyMapper[deviceLed] = key;
-                    else
-                        mapping.KeyMapper.Remove(deviceLed);
-                }))
+            if (!rgbNetDevice.DeviceKeyRemap.TryGetValue(device, out var deviceKeyMap))
             {
-                return;
+                deviceKeyMap = new Dictionary<LedId, DeviceKeys>();
+                rgbNetDevice.DeviceKeyRemap[device] = deviceKeyMap;
+            }
+
+            var led = device[deviceLed];
+            if (led == null)
+            {
+                //in case somehow this device doesn't have this led
+                Global.Logger.Warning("Device {DeviceId} does not have led {LedId}", deviceId, deviceLed);
+                continue;
+            }
+            
+            var deviceRemap = GetDeviceRemap(device);
+            if (remappedKey == null)
+            {
+                deviceKeyMap.Remove(led.Id);
+                deviceRemap.KeyMapper.Remove(led.Id);
+            }
+            else
+            {
+                deviceKeyMap[led.Id] = (DeviceKeys)remappedKey;
+                deviceRemap.KeyMapper[led.Id] = (DeviceKeys)remappedKey;
             }
         }
+    }
+
+    private DeviceRemap GetDeviceRemap(IRGBDevice device)
+    {
+        var remaps = DeviceMappingConfig.Config.Devices
+            .Find(netConfigDevice => netConfigDevice.Name.Equals(device.DeviceInfo.DeviceName));
+        if (remaps != null)
+        {
+            return remaps;
+        }
+
+        var rgbNetConfigDevice = new DeviceRemap(device.DeviceInfo.DeviceName);
+        DeviceMappingConfig.Config.Devices.Add(rgbNetConfigDevice);
+        return rgbNetConfigDevice;
     }
 
     public async Task Enable(string deviceController)
@@ -291,32 +353,19 @@ public sealed class DeviceManager : IDisposable
 
     public async Task EnableDevice(string deviceId)
     {
-        var config = Global.DeviceConfig;
-        config.DisabledControllerDevices.Remove(deviceId);
-        foreach (var controller in RgbNetControllers)
-        {
-            if (controller.WithDevice(deviceId, entry =>
-                {
-                    if (entry.LegacyId != null)
-                        config.DisabledControllerDevices.Remove(entry.LegacyId);
-                }))
-            {
-                break;
-            }
-        }
+        Global.DeviceConfig.DisabledControllerDevices.Remove(deviceId);
         await ShareRemappableDevices();
         await ConfigManager.SaveDeviceConfig();
     }
 
     public async Task DisableDevice(string deviceId)
     {
-        if (!Global.DeviceConfig.DisabledControllerDevices.Contains(deviceId))
-            Global.DeviceConfig.DisabledControllerDevices.Add(deviceId);
+        Global.DeviceConfig.DisabledControllerDevices.Add(deviceId);
         await ShareRemappableDevices();
         await ConfigManager.SaveDeviceConfig();
     }
 
-    private readonly byte[] _end = [.. "\n"u8];
+    private readonly byte[] _end = "\n"u8.ToArray();
 
     private async Task SendCommand(string command)
     {
@@ -325,7 +374,7 @@ public sealed class DeviceManager : IDisposable
 
     private async Task SendCommand(byte[] command)
     {
-        await using var client = new NamedPipeClientStream(".", Constants.AuroraInterfacePipe, PipeDirection.Out, PipeOptions.Asynchronous);
+        using var client = new NamedPipeClientStream(".", Constants.AuroraInterfacePipe, PipeDirection.Out, PipeOptions.Asynchronous);
         await client.ConnectAsync(2000);
         if (!client.IsConnected)
             return;

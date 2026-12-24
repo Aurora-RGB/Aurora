@@ -50,7 +50,7 @@ public static class YeeLightConnector
 
         var light = new YeeLightAPI.YeeLightDevice(lightIp);
 
-        var connected = await ConnectLight(light).ConfigureAwait(false);
+        var connected = await LightConnectAndEnableMusicMode(light).ConfigureAwait(false);
         if (connected)
         {
             lights.Add(light);
@@ -61,17 +61,17 @@ public static class YeeLightConnector
         }
     }
 
-    internal static async Task<bool> ConnectLight(YeeLightAPI.YeeLightDevice light, bool musicOnly = false,
-        int connectionTries = 200)
+    private static async Task<bool> LightConnectAndEnableMusicMode(YeeLightAPI.YeeLightDevice light)
     {
         var localMusicModeListenPort = GetFreeTcpPort(); // This can be any free port
 
+        using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, 0);
         var lightIp = light.GetLightIPAddressAndPort().ipAddress;
-        using var socket = new Socket(lightIp.AddressFamily, SocketType.Dgram, 0);
         await socket.ConnectAsync(lightIp, LightListenPort).ConfigureAwait(false);
         var localIp = ((IPEndPoint)socket.LocalEndPoint).Address;
 
         light.Connect();
+        int connectionTries = 200;
         do
         {
             await Task.Delay(200).ConfigureAwait(false);
@@ -85,14 +85,11 @@ public static class YeeLightConnector
         try
         {
             light.SetMusicMode(localIp, (ushort)localMusicModeListenPort, true);
-            return light.IsConnected() && (!musicOnly || light.IsMusicMode());
+            return light.IsConnected();
         }
         catch
         {
             LogError($"Couldn't set MusicMode for device with address '{lightIp}'");
-            if (musicOnly)
-                return light.IsConnected() && light.IsMusicMode();
-
             try
             {
                 light.Connect();

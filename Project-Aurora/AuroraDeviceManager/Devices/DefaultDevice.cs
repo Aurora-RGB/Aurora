@@ -101,9 +101,9 @@ public abstract class DefaultDevice : IDevice, IDisposable
         return Task.FromResult(true);
     }
 
-    public virtual string GetDevices()
+    public virtual string? GetDevices()
     {
-        return string.Empty;
+        return null;
     }
 
     /// <summary>
