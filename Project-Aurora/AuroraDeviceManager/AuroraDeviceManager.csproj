@@ -17,7 +17,8 @@
         <LangVersion>latest</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <OutputPath>$(SolutionDir)..\Build\$(Configuration)\win10-x64\AuroraDeviceManager</OutputPath>
+        <OutputPath>$(MSBuildProjectDirectory)\..\Build\$(Configuration)\win10-x64\AuroraDeviceManager</OutputPath>
+        <OutputPath Condition="'$(AuroraDeviceManagerOutputPath)' != ''">$(AuroraDeviceManagerOutputPath)</OutputPath>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
         <WarningsAsErrors>CA2244</WarningsAsErrors>
