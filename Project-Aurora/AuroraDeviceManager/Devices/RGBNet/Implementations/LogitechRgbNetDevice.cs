@@ -17,14 +17,16 @@ public sealed class LogitechRgbNetDevice() : RgbNetDevice(true)
     {
         await base.ConfigureProvider(cancellationToken);
         
-        // normalise dll path
-        var relativeDllPath = "x64/LogitechLedEnginesWrapper.dll";
-        var absoluteDllPath = Path.GetFullPath(relativeDllPath);
-        LogitechDeviceProvider.PossibleX64NativePaths.Clear();
-        LogitechDeviceProvider.PossibleX64NativePaths.Add(absoluteDllPath);
+        var ghubRunning = ProcessUtils.IsProcessRunning("lghub_agent");
+        var ghubSdk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            "LGHUB", "sdks", "sdk_legacy_led_x64.dll");
+        var paths = LogitechDeviceProvider.PossibleX64NativePaths;
+        paths.Clear();
+        if (ghubRunning && File.Exists(ghubSdk))
+            paths.Add(ghubSdk);
+        paths.Add(Path.Combine(AppContext.BaseDirectory, "x64", "LogitechLedEnginesWrapper.dll"));
 
-        var isSdkRunning = ProcessUtils.IsProcessRunning("lghub_agent") || ProcessUtils.IsProcessRunning("lcore");
-        if (!isSdkRunning)
+        if (!ghubRunning && !ProcessUtils.IsProcessRunning("lcore"))
         {
             _sdkDetectedOff = true;
             throw new DeviceProviderException(new ApplicationException("LGS or GHUB need to be running!"), false);
@@ -40,6 +42,9 @@ public sealed class LogitechRgbNetDevice() : RgbNetDevice(true)
 
     protected override void OnInitialized()
     {
+        foreach (var (_, trigger) in Provider.UpdateTriggers)
+            trigger.Start();
+
         SystemEvents.SessionSwitch += SystemEventsOnSessionSwitch;
     }
 

@@ -4,6 +4,7 @@ using Common;
 using Common.Devices;
 using Common.Devices.RGBNet;
 using RGB.NET.Core;
+using RGB.NET.Devices.Logitech;
 
 namespace AuroraDeviceManager.Devices.RGBNet;
 
@@ -18,7 +19,10 @@ public class RgbNetDeviceUpdater(ConcurrentDictionary<IRGBDevice, Dictionary<Led
     
     internal void UpdateDevice(Dictionary<DeviceKeys, SimpleColor> keyColors, IRGBDevice device)
     {
-        if (needsLayout)
+        // G910 keyboards need full frames using only the LEDs reported by RGB.NET.
+        var isG910 = device.DeviceInfo is LogitechRGBDeviceInfo
+            { DeviceType: RGBDeviceType.Keyboard, Model: "G910" or "G910v2" };
+        if (needsLayout && !isG910)
         {
             UpdateReverse(keyColors, device);
         }
@@ -27,7 +31,7 @@ public class RgbNetDeviceUpdater(ConcurrentDictionary<IRGBDevice, Dictionary<Led
             UpdateStraight(keyColors, device);
         }
 
-        device.Update(_flush);
+        device.Update(_flush || isG910);
         _flush = false;
     }
 
